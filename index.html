@@ -101,9 +101,15 @@ try{ITEMS=JSON.parse(localStorage.getItem("zulse-items")||"{}");KEY=localStorage
 const col=f=>COL[Math.max(0,FOLD.findIndex(x=>x.n===f))%COL.length];
 const ago=t=>{const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" d ago"};
 
+let keyP=null;
 async function api(u,retry){
   const r=await fetch("/api/fetch?url="+encodeURIComponent(u),{headers:KEY?{"x-key":KEY}:{}});
-  if(r.status===401&&!retry){KEY=prompt("Access key")||"";try{localStorage.setItem("zulse-key",KEY)}catch(e){}return api(u,1)}
+  if(r.status===401){
+    if(!keyP)keyP=new Promise(res=>setTimeout(()=>{const k=prompt(KEY?"That key didn’t work. Enter your access key again:":"Enter your access key:");KEY=(k||"").trim();try{localStorage.setItem("zulse-key",KEY)}catch(e){}keyP=null;res()},0));
+    await keyP;
+    if(!retry&&KEY)return api(u,1);
+    window.BADKEY=true;throw new Error("key");
+  }
   if(!r.ok)throw new Error("fail");return r.text();
 }
 function opml(x){
@@ -136,14 +142,14 @@ function parse(t,fd,fo){
 }
 async function load(){
   const jobs=[];FOLD.forEach(fo=>fo.feeds.forEach(fd=>jobs.push([fo.n,fd])));
-  let i=0,done=0;lastRun=Date.now();
+  let i=0,done=0;lastRun=Date.now();window.BADKEY=false;
   const w=async()=>{while(i<jobs.length){const[fo,fd]=jobs[i++];
     try{ITEMS[fd.url]=parse(await api(fd.url),fd,fo)}catch(e){ITEMS[fd.url]=ITEMS[fd.url]||[]}
     done++;$("#stat").textContent="Updating "+done+"/"+jobs.length;
     if(done===jobs.length||(!LOADED&&done===12)){LOADED=true;if(!$("#rd").classList.contains("open"))draw()}}};
   await Promise.all(Array.from({length:6},w));
   try{localStorage.setItem("zulse-items",JSON.stringify(ITEMS))}catch(e){}
-  $("#stat").textContent="Updated "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+  $("#stat").textContent=window.BADKEY?"Wrong access key. Tap Refresh to try again":"Updated "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
 }
 function all(){const o=[];for(const u in ITEMS)o.push(...ITEMS[u]);o.forEach(a=>REG[a.id]=a);return o}
 const bgi=a=>a.img?`<img class="bg" src="${esc(a.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:"";

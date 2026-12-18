@@ -31,7 +31,7 @@ async function get(u, hops = 0) {
 http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   if (url.pathname === "/api/fetch") {
-    if (KEY && req.headers["x-key"] !== KEY) { res.writeHead(401); return res.end("key"); }
+    if (KEY && (req.headers["x-key"] || "").trim().toLowerCase() !== KEY.trim().toLowerCase()) { res.writeHead(401); return res.end("key"); }
     const target = url.searchParams.get("url") || "";
     const hit = cache.get(target);
     try {
