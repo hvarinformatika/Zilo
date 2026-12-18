@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+<head>
+<title>Inoreader</title>
+</head>
+<body>
+<outline text="Bleacher Report" htmlUrl="https://www.youtube.com/channel/UC9-OpMMVoNP5o10_Iyq7Ndw/videos" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC9-OpMMVoNP5o10_Iyq7Ndw" title="Bleacher Report" type="rss" />
+<outline text="Apple" title="Apple">
+<outline xmlUrl="https://www.macrumors.com/macrumors.xml" text="MacRumors: Mac News and Rumors - Front Page" type="rss" title="MacRumors: Mac News and Rumors - Front Page" htmlUrl="https://www.macrumors.com/" />
+<outline title="AppleInsider - Frontpage News" xmlUrl="https://www.appleinsider.com/appleinsider.rss" type="rss" htmlUrl="https://appleinsider.com/" text="AppleInsider - Frontpage News" />
+<outline type="rss" xmlUrl="https://www.cultofmac.com/feed/" title="Cult of Mac" text="Cult of Mac" htmlUrl="http://www.cultofmac.com/" />
+<outline xmlUrl="https://9to5mac.com/feed/" text="9to5Mac" title="9to5Mac" type="rss" htmlUrl="https://9to5mac.com/" />
+<outline title="iPhone Hacks | #1 iPhone, iPad, iOS Blog" type="rss" text="iPhone Hacks | #1 iPhone, iPad, iOS Blog" htmlUrl="http://www.iphonehacks.com/" xmlUrl="http://feeds.iphonehacks.com/iphonehacks" />
+<outline text="MacRumors: Mac News and Rumors - iOS Blog" title="MacRumors: Mac News and Rumors - iOS Blog" type="rss" htmlUrl="https://www.macrumors.com/" xmlUrl="https://www.macrumors.com/iphone/iphone.xml" />
+</outline>
+<outline title="CRO VIJESTI" text="CRO VIJESTI">
+<outline type="rss" htmlUrl="https://www.tportal.hr/" xmlUrl="https://www.tportal.hr/rss/naslovnicarss.xml" text="tportal.hr" title="tportal.hr" />
+<outline xmlUrl="https://www.vecernji.hr/rss" type="rss" title="Vecernji.hr najnovije vijesti" text="Vecernji.hr najnovije vijesti" htmlUrl="https://www.vecernji.hr/" />
+<outline type="rss" title="24sata.hr najnovije vijest" htmlUrl="https://www.24sata.hr/" xmlUrl="https://www.24sata.hr/feeds/najnovije.xml" text="24sata.hr najnovije vijest" />
+<outline htmlUrl="https://www.gp1.hr/" text="GP1.hr | Najbrži hrvatski F1 portal | GP1.hr | Najbrži hrvatski F1 portal" type="rss" title="GP1.hr | Najbrži hrvatski F1 portal | GP1.hr | Najbrži hrvatski F1 portal" xmlUrl="https://www.gp1.hr/feed/" />
+<outline htmlUrl="https://www.telegram.hr/" xmlUrl="https://www.telegram.hr/feed/" type="rss" title="Telegram.hr" text="Telegram.hr" />
+<outline text="Net.hr" htmlUrl="https://net.hr/" title="Net.hr" xmlUrl="https://net.hr/feed/" type="rss" />
+<outline text="bug.hr" htmlUrl="http://www.bug.hr/" type="rss" title="bug.hr" xmlUrl="https://www.bug.hr/rss" />
+<outline xmlUrl="https://www.index.hr/rss" title="Index.hr RSS Feed" htmlUrl="http://www.index.hr/rss/" type="rss" text="Index.hr RSS Feed" />
+<outline htmlUrl="https://www.jutarnji.hr/feed" xmlUrl="https://www.jutarnji.hr/feed/" title="Naslovnica" type="rss" text="Naslovnica" />
+</outline>
+<outline title="Gaming " text="Gaming ">
+<outline type="rss" title="Xbox Live's Major Nelson" text="Xbox Live's Major Nelson" htmlUrl="https://majornelson.com/" xmlUrl="https://feeds.feedburner.com/MajorNelson" />
+<outline xmlUrl="https://kotaku.com/rss" text="Kotaku" title="Kotaku" htmlUrl="http://kotaku.com/" type="rss" />
+<outline type="rss" title="GameSpot" htmlUrl="http://www.gamespot.com/feeds/mashup/" text="GameSpot" xmlUrl="https://www.gamespot.com/feeds/mashup" />
+<outline title="Adventure Gamers - What's New?" text="Adventure Gamers - What's New?" htmlUrl="https://www.adventuregamers.com/whatsnew" type="rss" xmlUrl="https://www.adventuregamers.com/rss/" />
+<outline type="rss" htmlUrl="https://www.polygon.com/" xmlUrl="https://www.polygon.com/rss/index.xml" title="Polygon -  All" text="Polygon -  All" />
+<outline type="rss" text="IGN" htmlUrl="https://www.ign.com" title="IGN" xmlUrl="https://feeds.ign.com/ign/all" />
+<outline text="GamesRadar - Updates" type="rss" xmlUrl="https://www.gamesradar.com/all-platforms/news/rss/" title="GamesRadar - Updates" htmlUrl="https://www.gamesradar.com/all-platforms/news/rss/" />
+<outline text="IGN News" htmlUrl="http://www.ign.com/articles" xmlUrl="http://feeds.ign.com/ign/news" title="IGN News" type="rss" />
+<outline type="rss" title="Gizmodo" htmlUrl="http://gizmodo.com/" xmlUrl="https://gizmodo.com/tag/nintendo/index.xml" text="Gizmodo" />
+<outline title="HCL.hr" htmlUrl="https://www.hcl.hr" type="rss" text="HCL.hr" xmlUrl="https://www.hcl.hr/feed/" />
+<outline xmlUrl="https://www.eurogamer.net/?format=rss" type="rss" title="Eurogamer.net" text="Eurogamer.net" htmlUrl="https://www.eurogamer.net/" />
+<outline title="IGN Adria" type="rss" xmlUrl="https://adria.ign.com/feed.xml" text="IGN Adria" htmlUrl="https://adria.ign.com/" />
+<outline text="destructoid" type="rss" title="destructoid" xmlUrl="https://feeds.feedburner.com/destructoid" htmlUrl="https://www.destructoid.com/?mode=atom" />
+</outline>
+<outline title="Music" text="Music">
+<outline xmlUrl="https://feeds2.feedburner.com/PitchforkLatestNews" text="Latest News - Pitchfork" htmlUrl="https://pitchfork.com/news/" type="rss" title="Latest News - Pitchfork" />
+<outline htmlUrl="http://www.billboard.com/" text="Billboard.com Music News" xmlUrl="https://www.billboard.com/feed/" type="rss" title="Billboard.com Music News" />
+<outline type="rss" text="Consequence of Sound" title="Consequence of Sound" htmlUrl="https://consequenceofsound.net/" xmlUrl="https://consequenceofsound.net/feed/" />
+<outline type="rss" htmlUrl="http://www.rollingstone.com/music?utm_source=yahoomusic&amp;utm_medium=referral" title="RollingStone.com: Music" xmlUrl="https://www.rollingstone.com/feed/" text="RollingStone.com: Music" />
+<outline type="rss" text="SPIN - Music News, Album Reviews, Concert Photos, MP3s, Videos and More" htmlUrl="http://www.spin.com/rss.xml" xmlUrl="https://www.spin.com/feed" title="SPIN - Music News, Album Reviews, Concert Photos, MP3s, Videos and More" />
+<outline xmlUrl="https://pitchfork.com/rss/reviews/albums/" type="rss" htmlUrl="https://pitchfork.com/reviews/albums/" text="Album Reviews - Pitchfork" title="Album Reviews - Pitchfork" />
+<outline type="rss" text="CDM Create Digital Music" htmlUrl="https://cdm.link/" title="CDM Create Digital Music" xmlUrl="https://cdm.link/feed/" />
+<outline text="Bedroom Producers Blog" type="rss" title="Bedroom Producers Blog" xmlUrl="https://bedroomproducersblog.com/feed/" htmlUrl="https://bedroomproducersblog.com/" />
+<outline htmlUrl="https://www.metalsucks.net/" text="MetalSucks" xmlUrl="https://www.metalsucks.net/feed/" type="rss" title="MetalSucks" />
+</outline>
+<outline title="News" text="News">
+<outline xmlUrl="https://www.theguardian.com/uk/rss" title="The Guardian World News" type="rss" text="The Guardian World News" htmlUrl="http://www.theguardian.com/uk" />
+<outline htmlUrl="http://www.huffingtonpost.com/" title="Huffington Post" xmlUrl="https://www.huffpost.com/section/front-page/feed" text="Huffington Post" type="rss" />
+<outline title="BBC" text="BBC" htmlUrl="https://www.bbc.com" type="rss" xmlUrl="https://feeds.bbci.co.uk/news/rss.xml" />
+<outline htmlUrl="https://www.nytimes.com/pages/index.html?partner=rss&amp;emc=rss" type="rss" text="The New York Times" title="The New York Times" xmlUrl="https://www.nytimes.com/services/xml/rss/nyt/HomePage.xml" />
+<outline htmlUrl="https://news.yahoo.com/topstories/" text="Yahoo News - Top Stories" title="Yahoo News - Top Stories" type="rss" xmlUrl="https://rss.news.yahoo.com/rss/topstories" />
+<outline xmlUrl="https://feeds.feedburner.com/foxnews/latest" title="FOXNews.com" type="rss" htmlUrl="https://www.foxnews.com/" text="FOXNews.com" />
+<outline text="Washington Post: Breaking News, World, US, DC News &amp; Analysis" title="Washington Post: Breaking News, World, US, DC News &amp; Analysis" xmlUrl="https://feeds.washingtonpost.com/rss/world" type="rss" htmlUrl="https://www.washingtonpost.com/?wprss=rss_homepage" />
+<outline text="TED" type="rss" htmlUrl="https://www.youtube.com/channel/UCAuUUnT6oDeKwE6v1NGQxug/videos" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCAuUUnT6oDeKwE6v1NGQxug" title="TED" />
+<outline htmlUrl="https://abcnews.go.com/" text="ABC News" title="ABC News" type="rss" xmlUrl="https://feeds.abcnews.com/abcnews/topstories" />
+<outline xmlUrl="https://www.telegraph.co.uk/rss" text="The Telegraph - Telegraph online, Daily Telegraph, Sunday Telegraph" title="The Telegraph - Telegraph online, Daily Telegraph, Sunday Telegraph" type="rss" htmlUrl="https://www.telegraph.co.uk/" />
+<outline title="Reuters" type="rss" xmlUrl="http://feeds.reuters.com/reuters/topNews?irpc=69" text="Reuters" htmlUrl="http://www.reuters.com/" />
+<outline title="NBC News Top Stories" text="NBC News Top Stories" htmlUrl="https://www.nbcnews.com/" xmlUrl="https://feeds.nbcnews.com/nbcnews/public/news" type="rss" />
+<outline type="rss" title="FOX News" text="FOX News" xmlUrl="https://feeds.foxnews.com/foxnews/scitech" htmlUrl="https://www.foxnews.com/" />
+<outline type="rss" xmlUrl="https://feeds.guardian.co.uk/theguardian/world/rss" title="World news | The Guardian" text="World news | The Guardian" htmlUrl="https://www.theguardian.com/world" />
+<outline title="The Huffington Post | Full News Feed" text="The Huffington Post | Full News Feed" type="rss" xmlUrl="http://feeds.huffingtonpost.com/huffingtonpost/LatestNews" htmlUrl="http://www.huffingtonpost.com/thenewswire/" />
+<outline text="CNN" htmlUrl="https://www.cnn.com/index.html" title="CNN" xmlUrl="http://rss.cnn.com/rss/cnn_topstories.rss" type="rss" />
+<outline htmlUrl="https://www.aljazeera.com/default.html" title="AL JAZEERA ENGLISH (AJE)" xmlUrl="https://www.aljazeera.com/Services/Rss/?PostingId=2007731105943979989" text="AL JAZEERA ENGLISH (AJE)" type="rss" />
+</outline>
+<outline title="Sport" text="Sport">
+<outline title="BBC Sport - Sport" xmlUrl="https://feeds.bbci.co.uk/sport/rss.xml" text="BBC Sport - Sport" type="rss" htmlUrl="http://www.bbc.co.uk/sport/0/" />
+<outline type="rss" xmlUrl="https://sports.espn.go.com/espn/rss/news" text="ESPN" title="ESPN" htmlUrl="https://espn.go.com/" />
+<outline xmlUrl="https://www.f1technical.net/rss/news.xml" title="F1Technical.net . Motorsport news" htmlUrl="https://www.f1technical.net/news/" type="rss" text="F1Technical.net . Motorsport news" />
+<outline htmlUrl="http://deadspin.com/" title="Deadspin" text="Deadspin" xmlUrl="https://deadspin.com/rss" type="rss" />
+<outline type="rss" xmlUrl="http://feeds.guardian.co.uk/theguardian/sport/rss" text="Sport | The Guardian" title="Sport | The Guardian" htmlUrl="http://www.theguardian.com/uk/sport" />
+<outline type="rss" htmlUrl="https://www.bbc.co.uk/sport/0/formula1/" text="BBC Sport - Formula 1" xmlUrl="https://newsrss.bbc.co.uk/rss/sportonline_world_edition/motorsport/formula_one/rss.xml" title="BBC Sport - Formula 1" />
+<outline text="Sky Sports | Football News" xmlUrl="https://www.skysports.com/rss/0,20514,11095,00.xml" htmlUrl="https://www1.skysports.com/" type="rss" title="Sky Sports | Football News" />
+<outline htmlUrl="https://bleacherreport.com/" title="Bleacher Report - NFL" xmlUrl="https://bleacherreport.com/articles/feed?tag_id=16" text="Bleacher Report - NFL" type="rss" />
+<outline title="FOXSports.com News" text="FOXSports.com News" type="rss" xmlUrl="http://msn.foxsports.com/feedout/syndicatedContent?categoryId=0" htmlUrl="http://feeds.foxsports.com/" />
+<outline title="Yahoo Sports - Top News" text="Yahoo Sports - Top News" type="rss" htmlUrl="https://sports.yahoo.com/" xmlUrl="https://sports.yahoo.com/top/rss.xml" />
+<outline type="rss" text="F1 news - AUTOSPORT.com" title="F1 news - AUTOSPORT.com" htmlUrl="https://www.autosport.com/" xmlUrl="https://www.autosport.com/rss/f1news.xml" />
+<outline xmlUrl="https://feeds.feedburner.com/f1fanatic" htmlUrl="https://www.f1fanatic.co.uk/" text="F1 Fanatic - The Formula 1 Blog" title="F1 Fanatic - The Formula 1 Blog" type="rss" />
+<outline type="rss" xmlUrl="https://bleacherreport.com/articles/feed" title="Bleacher Report - Front Page" htmlUrl="https://bleacherreport.com/" text="Bleacher Report - Front Page" />
+<outline type="rss" title="BBC Sport - Tennis" text="BBC Sport - Tennis" htmlUrl="http://www.bbc.co.uk/sport/0/tennis/" xmlUrl="http://news.bbc.co.uk/rss/sportonline_world_edition/tennis/rss091.xml" />
+<outline xmlUrl="http://sports.espn.go.com/espn/rss/nhl/news" title="ESPN.com - NHL" text="ESPN.com - NHL" type="rss" htmlUrl="http://espn.go.com/nhl/" />
+<outline text="Pitpass - the latest hottest F1 news" type="rss" htmlUrl="https://www.pitpass.com/" title="Pitpass - the latest hottest F1 news" xmlUrl="https://www.pitpass.com/fes_php/fes_usr_sit_newsfeed.php" />
+<outline xmlUrl="https://www.motogp.com/en/news/rss" type="rss" htmlUrl="https://www.motogp.com/en/news/rss" text="news RSS on motogp.com - The Official MotoGP Website" title="news RSS on motogp.com - The Official MotoGP Website" />
+<outline title="Yahoo Sports - NHL News" xmlUrl="https://sports.yahoo.com/nhl/rss.xml" htmlUrl="https://sports.yahoo.com/nhl" text="Yahoo Sports - NHL News" type="rss" />
+<outline xmlUrl="http://www1.skysports.com/feeds/12433/news.xml" title="SkySports | News" htmlUrl="http://www1.skysports.com/" type="rss" text="SkySports | News" />
+<outline text="Bleacher Report - NBA" xmlUrl="https://bleacherreport.com/articles/feed?tag_id=19" title="Bleacher Report - NBA" type="rss" htmlUrl="https://bleacherreport.com/" />
+<outline xmlUrl="http://rss.crash.net/crash_motogp.xml" htmlUrl="http://www.crash.net/MotoGP" type="rss" title="Crash.Net MotoGP Newsfeed" text="Crash.Net MotoGP Newsfeed" />
+<outline htmlUrl="https://www.autosport.com/" type="rss" title="MOTOGP news - AUTOSPORT.com" xmlUrl="https://www.autosport.com/rss/motogpnews.xml" text="MOTOGP news - AUTOSPORT.com" />
+<outline xmlUrl="http://rss.crash.net/crash_f1.xml" text="Crash.Net Formula One Newsfeed" title="Crash.Net Formula One Newsfeed" type="rss" htmlUrl="http://www.crash.net/F1" />
+<outline htmlUrl="https://bleacherreport.com/" text="Bleacher Report - NHL" title="Bleacher Report - NHL" type="rss" xmlUrl="https://bleacherreport.com/articles/feed?tag_id=17" />
+<outline text="MotoGP" title="MotoGP" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC8pYaQzbBBXg9GIOHRvTmDQ" type="rss" htmlUrl="https://www.youtube.com/channel/UC8pYaQzbBBXg9GIOHRvTmDQ/videos" />
+<outline text="Tennis - ATP World Tour" type="rss" htmlUrl="https://http//www.atpworldtour.com" xmlUrl="https://www.atpworldtour.com/en/media/rss-feed/xml-feed" title="Tennis - ATP World Tour" />
+<outline htmlUrl="https://www.motorsport.com/category/motogp/news/?utm_source=RSS&amp;utm_medium=referral&amp;utm_campaign=RSS-MOTOGP&amp;utm_term=News&amp;utm_content=www" text="Motorsport.com - MOTOGP - Stories" type="rss" xmlUrl="https://www.motorsport.com/rss/category/motogp/news/" title="Motorsport.com - MOTOGP - Stories" />
+<outline title="Motorsport.com - RALLY - Stories" htmlUrl="https://www.motorsport.com/category/rally/news/?utm_source=RSS&amp;utm_medium=referral&amp;utm_campaign=RSS-RALLY&amp;utm_term=News&amp;utm_content=www" type="rss" text="Motorsport.com - RALLY - Stories" xmlUrl="https://www.motorsport.com/rss/category/rally/news/" />
+<outline xmlUrl="https://feeds.bbci.co.uk/sport/football/rss.xml" text="BBC Sport - Football" type="rss" title="BBC Sport - Football" htmlUrl="http://www.bbc.co.uk/sport/0/football/" />
+<outline type="rss" xmlUrl="https://www.motorsport.com/rss/f1/news" text="Motorsport.com - Formula 1 - Stories" htmlUrl="https://www.motorsport.com/f1/news/?utm_source=RSS&amp;utm_medium=referral&amp;utm_campaign=RSS-F1&amp;utm_term=News&amp;utm_content=www" title="Motorsport.com - Formula 1 - Stories" />
+</outline>
+<outline text="Tech" title="Tech">
+<outline type="rss" xmlUrl="https://www.cnet.com/rss/news/" htmlUrl="http://news.cnet.com/" title="CNET News.com" text="CNET News.com" />
+<outline xmlUrl="https://techcrunch.com/feed/" text="TechCrunch" title="TechCrunch" type="rss" htmlUrl="http://techcrunch.com/" />
+<outline text="Engadget" htmlUrl="http://www.engadget.com/" xmlUrl="https://www.engadget.com/rss.xml" title="Engadget" type="rss" />
+<outline htmlUrl="http://lifehacker.com/" xmlUrl="https://lifehacker.com/feed" type="rss" text="Lifehacker" title="Lifehacker" />
+<outline htmlUrl="http://www.theverge.com/" type="rss" xmlUrl="https://www.theverge.com/rss/index.xml" title="The Verge -  All Posts" text="The Verge -  All Posts" />
+<outline text="Android Authority" title="Android Authority" htmlUrl="https://www.androidauthority.com/" xmlUrl="https://www.androidauthority.com/feed/" type="rss" />
+<outline xmlUrl="https://gizmodo.com/rss" type="rss" title="Gizmodo" htmlUrl="http://gizmodo.com/" text="Gizmodo" />
+<outline type="rss" title="WIRED" htmlUrl="https://www.wired.com/" text="WIRED" xmlUrl="https://www.wired.com/feed/rss" />
+<outline xmlUrl="https://mashable.com/feeds/rss/entertainment" text="Mashable" type="rss" htmlUrl="https://mashable.com/stories/?utm_campaign=Mash-Prod-RSS-Feedburner-All-Partial&amp;utm_cid=Mash-Prod-RSS-Feedburner-All-Partial&amp;utm_medium=feed&amp;utm_source=rss" title="Mashable" />
+<outline xmlUrl="https://feeds.feedburner.com/DroidLife" text="Droid Life" type="rss" title="Droid Life" htmlUrl="https://www.droid-life.com/" />
+<outline title="Android News, Rumours, and Updates" type="rss" htmlUrl="https://www.talkandroid.com/" text="Android News, Rumours, and Updates" xmlUrl="https://www.talkandroid.com/feed/" />
+<outline type="rss" title="Android Central - Android Forums - News - Reviews - Help and Android Wallpapers" htmlUrl="https://www.androidcentral.com/" text="Android Central - Android Forums - News - Reviews - Help and Android Wallpapers" xmlUrl="https://www.androidcentral.com/feed" />
+<outline title="Techradar - All the latest technology news" type="rss" text="Techradar - All the latest technology news" htmlUrl="https://www.techradar.com/us/rss" xmlUrl="https://www.techradar.com/rss" />
+</outline>
+</body>
+</opml>
