@@ -23,8 +23,12 @@ async function get(u, hops = 0) {
   const b = Buffer.from(await r.arrayBuffer());
   if (b.length > 3e6) throw new Error("too large");
   const type = r.headers.get("content-type") || "";
-  const m = /charset=([\w-]+)/i.exec(type) || /encoding=["']([\w-]+)/i.exec(b.subarray(0, 200).toString("latin1"));
-  let text; try { text = new TextDecoder(m ? m[1] : "utf-8").decode(b); } catch { text = b.toString("utf8"); }
+  let text;
+  try { text = new TextDecoder("utf-8", { fatal: true }).decode(b); }
+  catch {
+    const m = /charset=([\w-]+)/i.exec(type) || /encoding=["']([\w-]+)/i.exec(b.subarray(0, 200).toString("latin1")) || /<meta[^>]+charset=["']?([\w-]+)/i.exec(b.subarray(0, 2048).toString("latin1"));
+    try { text = new TextDecoder(m ? m[1] : "windows-1252").decode(b); } catch { text = b.toString("latin1"); }
+  }
   return text;
 }
 
