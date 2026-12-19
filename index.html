@@ -10,7 +10,7 @@
 :root{--bg:#F2F4F8;--s:#fff;--ink:#0F1630;--mute:#5B6482;--line:#DDE1EC;--ac:#2F5DFF;--acc:#DCE4FF;--onacc:#0B1E66;--gb:rgba(255,255,255,.7)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);-webkit-text-size-adjust:100%}
-body{margin:0;color:var(--ink);font:15px/1.4 "Bricolage Grotesque",system-ui,-apple-system,sans-serif;max-width:640px;margin-inline:auto;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px));overflow-x:hidden;overflow-x:clip}
+body{margin:0;color:var(--ink);font:15px/1.4 "Bricolage Grotesque",system-ui,-apple-system,sans-serif;max-width:640px;margin-inline:auto;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px));overflow-x:hidden}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
 button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .glass{background:var(--s);background:color-mix(in srgb,var(--s) 55%,transparent);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid var(--gb);box-shadow:inset 0 1px 0 var(--gb),0 8px 28px rgba(0,0,0,.16)}
@@ -21,7 +21,7 @@ header.sc{background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdr
 .lt{padding:0 16px 8px;margin-top:-4px}.lt small{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--mute)}
 .lt h1{margin:2px 0 0;font-size:38px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
 .sec{margin:10px 16px 8px;font-size:20px;font-weight:800;letter-spacing:-.01em}
-.chips{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;padding:10px 16px 14px;scrollbar-width:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 16px 14px;scrollbar-width:none}
 .chip{flex:none;padding:8px 16px;border-radius:99px;background:color-mix(in srgb,var(--ink) 7%,transparent);font-weight:700;font-size:14px;transition:background .2s,color .2s,transform .15s}
 .chip:active{transform:scale(.94)}.chip.on{background:var(--acc);color:var(--onacc)}
 .in>*{animation:up .5s cubic-bezier(.2,.8,.2,1) both}.in>:nth-child(2){animation-delay:.05s}.in>:nth-child(3){animation-delay:.1s}.in>:nth-child(4){animation-delay:.15s}.in>:nth-child(5){animation-delay:.2s}.in>:nth-child(n+6){animation-delay:.25s}
@@ -38,7 +38,7 @@ header.sc{background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdr
 .pub i{width:8px;height:8px;border-radius:50%;display:inline-block}
 .hero .pub{align-self:flex-start;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .list{padding:0 16px;display:grid;gap:14px}
-.card{position:relative;background:var(--s);border-radius:24px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 10px 24px -16px rgba(0,0,0,.35)}
+.card{position:relative;background:var(--s);border-radius:24px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 10px 24px -16px rgba(0,0,0,.35);content-visibility:auto;contain-intrinsic-size:auto 130px}
 .card .row{display:flex;gap:14px;padding:16px 16px 40px;text-align:left;width:100%;transition:transform .2s cubic-bezier(.3,1.4,.5,1)}
 .card.big .row{flex-direction:column;padding:0 0 40px;gap:0}
 .card .im{position:relative;aspect-ratio:16/9;background:var(--acc);overflow:hidden}
@@ -50,10 +50,10 @@ header.sc{background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdr
 .mo{position:absolute;bottom:6px;left:6px;padding:6px 12px;color:var(--mute);font-weight:800;font-size:18px;letter-spacing:.1em}
 .fold{padding:20px 16px 4px;font-size:21px;font-weight:800;display:flex;align-items:center;gap:8px}
 .fold i{width:12px;height:12px;border-radius:5px;display:inline-block}
-.src{padding:10px 0 2px}
+.src{padding:10px 0 2px;content-visibility:auto;contain-intrinsic-size:auto 190px}
 .src b{display:block;padding:0 16px 6px;font-size:14px;color:var(--mute);font-weight:700}
-.strip{display:flex;gap:10px;overflow-x:auto;padding:0 16px;scrollbar-width:none;min-height:148px;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
-.tile{flex:none;width:148px;height:148px;border-radius:22px;padding:12px}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:0 16px;scrollbar-width:none;min-height:148px;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+.tile{flex:none;width:148px;height:148px;border-radius:22px;padding:12px;scroll-snap-align:start}
 .tile span{font-size:12.5px;font-weight:700;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;background:rgba(8,12,28,.52);padding:5px 8px;border-radius:10px;color:#fff}
 .empty{padding:40px 24px;text-align:center;color:var(--mute)}.note{padding:0 16px;font-size:13px;color:var(--mute)}
 .sk{height:120px;margin:0 16px 14px;border-radius:24px;background:linear-gradient(100deg,color-mix(in srgb,var(--ink) 6%,transparent) 30%,color-mix(in srgb,var(--ink) 12%,transparent) 50%,color-mix(in srgb,var(--ink) 6%,transparent) 70%) 0 0/300% 100%;animation:sh 1.3s infinite linear}
@@ -75,7 +75,7 @@ nav span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.01em}
 .rfade{position:absolute;left:0;right:0;bottom:0;height:calc(110px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--s) 72%);pointer-events:none}
 .back{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;z-index:3;width:40px;height:40px;border-radius:50%;font-size:26px;line-height:1}
 .cover{position:relative;height:min(58vh,420px);background:linear-gradient(150deg,var(--c),#0F1630);overflow:hidden}
-.cover img{width:100%;height:112%;object-fit:cover;display:block;will-change:transform}
+.cover img{width:100%;height:112%;object-fit:cover;display:block;animation:fi .4s;will-change:transform}
 .cover:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,var(--s))}
 .cover.no{height:150px}
 .art{max-width:680px;margin:-56px auto 0;padding:0 22px 150px;position:relative;z-index:1}
@@ -128,8 +128,7 @@ nav span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.01em}
 @keyframes pop{0%{transform:scale(.93)}100%{transform:none}}
 .fade{animation:up .4s cubic-bezier(.2,.8,.2,1) both}
 .tb{transition:transform .35s cubic-bezier(.3,.9,.3,1),opacity .25s}.tb.hid{transform:translate(-50%,170%);opacity:0;pointer-events:none}
-#fly{position:fixed;z-index:45;background-size:cover;background-position:center;background-color:#222;pointer-events:none;will-change:transform,clip-path}
-#grow{position:fixed;inset:0;z-index:39;background:var(--s);pointer-events:none;will-change:clip-path}
+#fly{position:fixed;z-index:45;background-size:cover;background-position:center;background-color:#222;pointer-events:none}
 .fab{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);z-index:31;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;transition:transform .35s cubic-bezier(.3,1.4,.5,1),opacity .25s}
 .fab[hidden],body.sel .fab{display:none}.fab.gone{transform:scale(.4) translateY(30px);opacity:0;pointer-events:none}
 .fab svg{width:22px;height:22px;fill:none;stroke:var(--ac);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -146,16 +145,9 @@ nav span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.01em}
 #ptr.spin svg{animation:rot .8s linear infinite}@keyframes rot{to{transform:rotate(270deg)}}
 .ord{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-weight:700}
 .ord button{width:44px;height:38px;border-radius:12px;background:color-mix(in srgb,var(--ink) 8%,transparent);margin-left:6px}.ord button:disabled{opacity:.3}
-.srch{display:flex;gap:8px}.srch input{flex:1;min-width:0;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);font:inherit;font-size:16px}
-.srch .go{padding:0 16px;border-radius:14px;background:var(--acc);color:var(--onacc);font-weight:800}
-.cr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-weight:700}
-.cr button{flex:none;padding:7px 14px;border-radius:99px;background:var(--acc);color:var(--onacc);font-weight:800;font-size:13px}
-.cr button.on{background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--mute)}
-.cr[hidden],.ch[hidden]{display:none}.sheet .ch{margin:16px 0 2px;color:var(--ink)}
-.ib.plus{font-size:24px;line-height:1;font-weight:500}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
-<header id="hd"><span id="ht">Today</span><div class="hb"><button class="ib glass plus" data-add aria-label="Add sources">+</button><button class="ib glass" id="rf" aria-label="Refresh">↻</button><button class="ib glass" data-set aria-label="Appearance">◐</button></div></header>
+<header id="hd"><span id="ht">Today</span><div class="hb"><button class="ib glass" id="rf" aria-label="Refresh">↻</button><button class="ib glass" data-set aria-label="Appearance">◐</button></div></header>
 <main id="main"></main>
 <nav class="glass" id="nav"><div class="ind" id="ind"></div>
 <button data-v="home" class="on"><svg viewBox="0 0 24 24"><path d="M5 4h11a1 1 0 0 1 1 1v14H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1zM17 8h3v9a2 2 0 0 1-2 2M8 8h6M8 12h6M8 16h4"/></svg><span>For You</span></button>
@@ -176,11 +168,11 @@ function ok(L,C,H){const a=C*Math.cos(H*Math.PI/180),b=C*Math.sin(H*Math.PI/180)
 const DK={midnight:{bg:"#0B0F1E",s:"#151B30",line:"#262E4A",ink:"#EEF1FA",mute:"#9AA3C2"},black:{bg:"#000000",s:"#121214",line:"#26262A",ink:"#F4F4F5",mute:"#9B9BA3"},graphite:{bg:"#1C1C1E",s:"#2C2C2E",line:"#3A3A3C",ink:"#F2F2F7",mute:"#A1A1A6"}};
 const LT={cool:{bg:"#F2F4F8",s:"#FFFFFF",line:"#DDE1EC",ink:"#0F1630",mute:"#5B6482"},paper:{bg:"#F4EFE6",s:"#FFFBF4",line:"#E3DACA",ink:"#2A2118",mute:"#7A6C58"},white:{bg:"#FFFFFF",s:"#F5F5F7",line:"#E5E5EA",ink:"#111111",mute:"#6E6E73"}};
 const HUES=[265,25,155,55,305,350];
-let S={v:"home",f:"All",fs:20,serif:true,saved:{},pref:{},hide:{},mode:"auto",lt:"dyn",dk:"dyn",hue:265,w:0,rd:"hide",read:{},order:[],setup:0,subs:[],off:{}};
+let S={v:"home",f:"All",fs:20,serif:true,saved:{},pref:{},hide:{},mode:"auto",lt:"dyn",dk:"dyn",hue:265,w:0,rd:"hide",read:{},order:[],setup:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem("zulse")||"{}"))}catch(e){}
 if(S.lt==="cool"&&S.dk==="midnight"){S.lt="dyn";S.dk="dyn"}
-if(S.lt!=="dyn"&&!LT[S.lt])S.lt="dyn";if(S.dk!=="dyn"&&!DK[S.dk])S.dk="dyn";if(typeof S.hue!=="number")S.hue=265;if(!["hide","dim","show"].includes(S.rd))S.rd="hide";if(!S.read||typeof S.read!=="object")S.read={};if(!Array.isArray(S.order))S.order=[];if(!Array.isArray(S.subs))S.subs=[];if(!S.off||typeof S.off!=="object")S.off={};
-const persist=()=>{try{localStorage.setItem("zulse",JSON.stringify({fs:S.fs,serif:S.serif,saved:S.saved,pref:S.pref,hide:S.hide,mode:S.mode,lt:S.lt,dk:S.dk,hue:S.hue,w:S.w,rd:S.rd,read:S.read,order:S.order,setup:S.setup,subs:S.subs,off:S.off}))}catch(e){}};
+if(S.lt!=="dyn"&&!LT[S.lt])S.lt="dyn";if(S.dk!=="dyn"&&!DK[S.dk])S.dk="dyn";if(typeof S.hue!=="number")S.hue=265;if(!["hide","dim","show"].includes(S.rd))S.rd="hide";if(!S.read||typeof S.read!=="object")S.read={};if(!Array.isArray(S.order))S.order=[];
+const persist=()=>{try{localStorage.setItem("zulse",JSON.stringify({fs:S.fs,serif:S.serif,saved:S.saved,pref:S.pref,hide:S.hide,mode:S.mode,lt:S.lt,dk:S.dk,hue:S.hue,w:S.w,rd:S.rd,read:S.read,order:S.order,setup:S.setup}))}catch(e){}};
 let CM={};
 function theme(){
   const dk=S.mode==="dark"||(S.mode==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches),h=S.hue,k=dk?S.dk:S.lt;let p;
@@ -204,7 +196,7 @@ async function wallHue(file){
   return best<0?null:best*10+5;
 }
 const FC=f=>{if(CM[f])return CM[f];const i=Math.max(0,FOLD.findIndex(x=>x.n===f));return CM[f]=ok(.48,.14,(S.hue+60+i*47)%360)};
-let FOLD=[],ITEMS={},LOADED=false,REG={},lastRun=0,KEY="",IO=null,keyP=null,ST="",VER=0,CACHE={},SEL=null,CTX=[],CI=0,LP=null,BASE=[],DIRTY=false;
+let FOLD=[],ITEMS={},LOADED=false,REG={},lastRun=0,KEY="",IO=null,keyP=null,ST="",VER=0,CACHE={},SEL=null,CTX=[],CI=0,LP=null;
 try{ITEMS=JSON.parse(localStorage.getItem("zulse-items")||"{}");KEY=localStorage.getItem("zulse-key")||""}catch(e){}
 const col=FC;
 const FO=()=>{const o=S.order||[];return [...FOLD].sort((a,b)=>{const x=o.indexOf(a.n),y=o.indexOf(b.n);return (x<0?999:x)-(y<0?999:y)||FOLD.indexOf(a)-FOLD.indexOf(b)})};
@@ -213,11 +205,11 @@ const ago=t=>{if(!t)return"";const m=Math.max(1,Math.round((Date.now()-t)/6e4));
 const hq=u=>u?u.replace(/-\d{2,4}x\d{2,4}(\.(?:jpe?g|png|webp))/i,"$1").replace(/(ichef\.bbci\.co\.uk\/[^?]*?\/)\d{2,4}\//,"$1976/").replace(/([?&])(width|w)=\d+/i,"$1$2=1200"):u;
 const short=t=>{const w=t.split(" ");return w.length>6?w.slice(0,6).join(" ")+"…":t};
 const setStat=t=>{ST=t;const e=$("#stat");if(e)e.textContent=t?" · "+t:""};
-async function api(u,retry,auth){
-  const r=await fetch("/api/fetch?url="+encodeURIComponent(u),{headers:{...(KEY?{"x-key":KEY}:{}),...(auth?{"x-auth":auth}:{})}});
+async function api(u,retry){
+  const r=await fetch("/api/fetch?url="+encodeURIComponent(u),{headers:KEY?{"x-key":KEY}:{}});
   if(r.status===401){
     if(!keyP)keyP=new Promise(res=>setTimeout(()=>{const k=prompt(KEY?"That key didn’t work. Enter your access key again:":"Enter your access key:");KEY=(k||"").trim();try{localStorage.setItem("zulse-key",KEY)}catch(e){}keyP=null;res()},0));
-    await keyP;if(!retry&&KEY)return api(u,1,auth);window.BADKEY=true;throw new Error("key");
+    await keyP;if(!retry&&KEY)return api(u,1);window.BADKEY=true;throw new Error("key");
   }
   if(!r.ok)throw new Error("fail");return r.text();
 }
@@ -261,7 +253,7 @@ async function loadRun(){
   try{localStorage.setItem("zulse-items",JSON.stringify(ITEMS,(k,v)=>k==="fh"?undefined:v))}catch(e){}
   setStat(window.BADKEY?"Wrong access key. Tap ↻":"Updated "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}));
 }
-function all(){const o=[];FOLD.forEach(fo=>fo.feeds.forEach(fd=>{if(ITEMS[fd.url])o.push(...ITEMS[fd.url])}));o.forEach(a=>REG[a.id]=a);return o}
+function all(){const o=[];for(const u in ITEMS)o.push(...ITEMS[u]);o.forEach(a=>REG[a.id]=a);return o}
 const bgi=(a,hi)=>a.img?`<img class="bg" src="${esc(hi?hq(a.img):a.img)}" data-f="${hi?esc(a.img):""}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.f){this.src=this.dataset.f;this.dataset.f=''}else this.remove()">`:"";
 const pub=a=>`<span class="pub"><i style="background:${col(a.f)}"></i>${esc(a.src)}</span>`;
 function home(){
@@ -316,55 +308,47 @@ function setHTML(){
 }
 const RD=$("#rd"),MN=$("#main"),SC=$("#sc"),P=$("#ptr"),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
 let closing=false,ignUntil=0,OPENED=[],ORG=null,openedAt=0,g=null,WEL=false,pt=null,toastT=0,undoFn=null;
-const under=(p,an)=>{SC.style.transition=an?"opacity .45s":"none";SC.style.opacity=p*.35};
+const under=(p,an)=>{MN.style.transition=an?"transform .55s cubic-bezier(.3,1.35,.5,1)":"none";MN.style.transform=`scale(${1-.06*p})`;SC.style.transition=an?"opacity .45s":"none";SC.style.opacity=p*.35};
 const slide=(p,an)=>{RD.style.transition=an?"transform .42s cubic-bezier(.22,.8,.2,1)":"none";RD.style.transform=`translate3d(${(1-p)*100}%,0,0)`;under(p,an)};
 const insetOf=r=>`inset(${r.top}px ${innerWidth-r.right}px ${innerHeight-r.bottom}px ${r.left}px round 26px)`;
 const boxOf=id=>{const el=[...MN.querySelectorAll("[data-o]")].find(e=>e.dataset.o===id);return el&&(el.closest(".card,.hero,.tile")||el)};
 const imgOf=b=>b&&b.querySelector("img.bg,.im img,.sq img");
 const covRect=()=>({left:0,top:0,width:innerWidth,height:Math.min(innerHeight*.58,420)});
-let HID=null;
-function fly(small,big,url,rs,rb,rev,dur){
+function fly(from,url,to,r1,r2){
   const f=document.createElement("div");f.id="fly";
-  const W=big.width,H=big.height,s=Math.max(small.width/W,small.height/H),
-    tx=small.left+small.width/2-(big.left+W/2),ty=small.top+small.height/2-(big.top+H/2),
-    cw=small.width/s,ch=small.height/s,il=(W-cw)/2,it=(H-ch)/2;
-  const A=`translate3d(${tx}px,${ty}px,0) scale(${s})`,Ac=`inset(${it}px ${il}px ${it}px ${il}px round ${rs/s}px)`,Z="translate3d(0px,0px,0) scale(1)",Zc=`inset(0px 0px 0px 0px round ${rb}px)`;
-  f.style.cssText=`left:${big.left}px;top:${big.top}px;width:${W}px;height:${H}px;background-image:url("${String(url).replace(/"/g,"%22")}");transform:${rev?Z:A};clip-path:${rev?Zc:Ac}`;
+  f.style.cssText=`left:${from.left}px;top:${from.top}px;width:${from.width}px;height:${from.height}px;border-radius:${r1}px;background-image:url("${String(url).replace(/"/g,"%22")}")`;
   document.body.appendChild(f);f.offsetWidth;
-  const e=`${dur}s cubic-bezier(.2,.9,.2,1)`;f.style.transition=`transform ${e},clip-path ${e}`;
-  f.style.transform=rev?A:Z;f.style.clipPath=rev?Ac:Zc;
-  setTimeout(()=>{f.style.transition="opacity .2s";f.style.opacity="0";setTimeout(()=>f.remove(),220)},dur*1000+40);return f;
+  const e="cubic-bezier(.2,.9,.2,1)";f.style.transition=`left .55s ${e},top .55s ${e},width .55s ${e},height .55s ${e},border-radius .55s,opacity .25s`;
+  f.style.left=to.left+"px";f.style.top=to.top+"px";f.style.width=to.width+"px";f.style.height=to.height+"px";f.style.borderRadius=r2+"px";
+  setTimeout(()=>{f.style.opacity="0";setTimeout(()=>f.remove(),260)},580);return f;
 }
-function growEl(){let g=$("#grow");if(!g){g=document.createElement("div");g.id="grow";document.body.appendChild(g)}return g}
-function zoomIn(r,im,box){
-  const g=growEl();g.style.transition="none";g.style.opacity="1";g.style.clipPath=insetOf(r);
-  RD.style.transition="none";RD.style.clipPath="none";RD.style.opacity="0";RD.style.transform="translate3d(0,22px,0)";
+function zoomIn(r,im){
+  MN.style.transformOrigin=`50% ${scrollY+innerHeight/2}px`;
+  RD.style.transition="none";RD.style.transformOrigin=`${r.left+r.width/2}px ${r.top+r.height/2}px`;RD.style.clipPath=insetOf(r);RD.style.transform="scale(.92)";RD.style.opacity="0";
   RD.classList.add("open");RD.offsetWidth;
-  g.style.transition="clip-path .5s cubic-bezier(.2,.9,.2,1)";g.style.clipPath="inset(0px 0px 0px 0px round 0px)";
-  RD.style.transition="opacity .32s .14s,transform .5s cubic-bezier(.2,.9,.2,1) .05s";RD.style.opacity="1";RD.style.transform="none";under(1,true);
-  if(box){HID=box;box.style.transition="none";box.style.opacity="0"}
-  const src=im&&(im.currentSrc||im.src);if(src)fly(im.getBoundingClientRect(),covRect(),src,22,0,false,.5);
-  setTimeout(()=>{if(!closing){const x=$("#grow");if(x)x.remove()}},580);
+  RD.style.transition="clip-path .55s cubic-bezier(.2,.9,.2,1),transform .55s cubic-bezier(.2,.9,.2,1),opacity .25s";
+  RD.style.clipPath="inset(0px 0px 0px 0px round 0px)";RD.style.transform="none";RD.style.opacity="1";under(1,true);
+  if(im&&(im.currentSrc||im.src))fly(im.getBoundingClientRect(),im.currentSrc||im.src,covRect(),22,0);
+  setTimeout(()=>{if(RD.classList.contains("open")&&!closing)RD.style.clipPath="none"},620);
 }
 function closeR(mode){
   if(!RD.classList.contains("open")||closing)return;
   const cur=S.cur;closing=true;S.cur=null;
   if(mode==="none"){fin();return}
   let box=null,r=null;
-  if(mode==="zoom"){box=cur&&boxOf(cur.id);
-    if(box){let rr=box.getBoundingClientRect();if(!(rr.bottom>40&&rr.top<innerHeight-40)){try{box.scrollIntoView({block:"center",inline:"center"})}catch(e){}}
-      r=box.getBoundingClientRect();if(!(r.width>0))r=null}}
+  if(mode==="zoom"){box=cur&&boxOf(cur.id);r=box&&box.getBoundingClientRect();if(r&&!(r.width>0&&r.bottom>30&&r.top<innerHeight-30))r=null}
   if(r){
-    const cv=$("#cv img"),im=imgOf(box),g=growEl(),src=(cv&&cv.src)||(cur&&cur.img);
-    g.style.transition="none";g.style.opacity="1";g.style.clipPath="inset(0px 0px 0px 0px round 0px)";RD.style.transition="none";RD.style.clipPath="none";g.offsetWidth;
-    g.style.transition="clip-path .5s cubic-bezier(.3,.9,.25,1)";g.style.clipPath=insetOf(r);
-    RD.style.transition="opacity .22s,transform .45s cubic-bezier(.3,.9,.25,1)";RD.style.opacity="0";RD.style.transform="translate3d(0,26px,0) scale(.97)";under(0,true);
-    if(src)fly(im?im.getBoundingClientRect():r,covRect(),src,22,0,true,.5);
-    setTimeout(()=>{box.style.transition="none";box.style.opacity="";if(S.rd!=="hide"){box.classList.remove("pop");void box.offsetWidth;box.classList.add("pop")}},470);
+    const rs=$("#rs"),cv=$("#cv img"),im=imgOf(box);
+    RD.style.transition="none";RD.style.clipPath="inset(0px 0px 0px 0px round 0px)";RD.style.transform="none";RD.offsetWidth;
+    RD.style.transformOrigin=`${r.left+r.width/2}px ${r.top+r.height/2}px`;
+    RD.style.transition="clip-path .5s cubic-bezier(.3,.9,.25,1),transform .5s cubic-bezier(.3,.9,.25,1),opacity .3s .2s";
+    RD.style.clipPath=insetOf(r);RD.style.transform="scale(.92)";RD.style.opacity="0";under(0,true);
+    if(rs&&rs.scrollTop<8&&cv&&im)fly(covRect(),cv.src,im.getBoundingClientRect(),0,22);
+    setTimeout(()=>{box.classList.remove("pop");void box.offsetWidth;box.classList.add("pop")},330);
   }else slide(0,true);
-  setTimeout(fin,r?570:440);
+  setTimeout(fin,r?530:440);
 }
-function fin(){RD.classList.remove("open");RD.style.cssText="";SC.style.opacity=0;if(HID){HID.style.transition="none";HID.style.opacity="";HID=null}const g=$("#grow");if(g)g.remove();closing=false;sweep()}
+function fin(){RD.classList.remove("open");RD.style.cssText="";MN.style.transform="";MN.style.transition="";SC.style.opacity=0;closing=false;sweep()}
 function collapse(b){
   const tile=b.classList.contains("tile"),h=b.offsetHeight,w=b.offsetWidth;
   b.style.overflow="hidden";b.style.transition="none";if(tile)b.style.width=w+"px";else b.style.height=h+"px";b.offsetWidth;
@@ -410,7 +394,7 @@ const endP=()=>{const q=g;g=null;if(!q||!q.on)return;const v=Math.abs(q.dx)/(Dat
     else{const rs=$("#rs");if(rs){rs.style.transition="transform .4s cubic-bezier(.3,1.4,.5,1),opacity .25s";rs.style.transform="";rs.style.opacity=""}}}};
 RD.addEventListener("pointerup",endP);RD.addEventListener("pointercancel",endP);
 function ptr(d,an){P.style.transition=an?"transform .45s cubic-bezier(.3,1.4,.5,1),opacity .3s":"none";P.style.transform=`translateY(${d-70}px)`;P.style.opacity=Math.min(1,d/40);P.firstElementChild.style.strokeDashoffset=56*(1-Math.min(1,d/70));MN.style.transition=an?"transform .45s cubic-bezier(.3,1.4,.5,1)":"none";MN.style.transform=d?`translate3d(0,${d}px,0)`:""}
-document.addEventListener("touchstart",e=>{if(e.target.closest(".strip,.chips")||scrollY>0||RD.classList.contains("open")||$("#set").classList.contains("on")||SEL||S.v==="saved"||e.touches.length!==1){pt=null;return}pt={y:e.touches[0].clientY,x:e.touches[0].clientX,d:0,on:false}},{passive:true});
+document.addEventListener("touchstart",e=>{if(scrollY>0||RD.classList.contains("open")||$("#set").classList.contains("on")||SEL||S.v==="saved"||e.touches.length!==1){pt=null;return}pt={y:e.touches[0].clientY,x:e.touches[0].clientX,d:0,on:false}},{passive:true});
 document.addEventListener("touchmove",e=>{if(!pt)return;const dy=e.touches[0].clientY-pt.y,dx=e.touches[0].clientX-pt.x;
   if(!pt.on){if(dy>8&&dy>Math.abs(dx)*1.5&&scrollY<=0)pt.on=true;else{if(dy<-4||Math.abs(dx)>10)pt=null;return}}
   if(e.cancelable)e.preventDefault();pt.d=Math.min(130,dy*.5);ptr(pt.d,false)},{passive:false});
@@ -428,7 +412,7 @@ async function openR(a,srcEl,dir,ctx){
   S.cur=a;const was=RD.classList.contains("open");
   S.read[a.id]=Date.now();OPENED.push(a.id);ORG=a.id;VER++;
   const ks=Object.keys(S.read);if(ks.length>1500)ks.sort((x,y)=>S.read[x]-S.read[y]).slice(0,300).forEach(k=>delete S.read[k]);
-  setTimeout(persist,800);
+  persist();
   if(!was){CTX=ctx&&ctx.length?ctx:[a.id];CI=Math.max(0,CTX.indexOf(a.id))}
   else if(!dir){CTX=[...CTX.slice(0,CI+1),a.id];CI=CTX.length-1}
   let origin="",yt="";
@@ -437,7 +421,7 @@ async function openR(a,srcEl,dir,ctx){
   if(!was){
     history.pushState({r:1},"");openedAt=Date.now();
     const box=srcEl&&(srcEl.closest(".card,.hero,.tile")||srcEl),r=box&&box.getBoundingClientRect();
-    if(r&&r.width>0)zoomIn(r,imgOf(box),box);
+    if(r&&r.width>0)zoomIn(r,imgOf(box));
     else{MN.style.transformOrigin=`50% ${scrollY+innerHeight/2}px`;RD.style.clipPath="none";RD.style.opacity="1";RD.classList.add("open");slide(0,false);RD.offsetWidth;slide(1,true)}
   }else{
     history.replaceState({r:1},"");
@@ -447,11 +431,10 @@ async function openR(a,srcEl,dir,ctx){
   rs.addEventListener("scroll",()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const st=rs.scrollTop,mx=rs.scrollHeight-rs.clientHeight,tb=$(".tb");
     pg.style.transform=`scaleX(${mx>0?Math.min(1,Math.max(0,st/mx)):0})`;const im=$("#cv img");if(im)im.style.transform=`translate3d(0,${st*.3}px,0)${st<0?` scale(${1-st/700})`:""}`;
     if(tb){if(st>lastSt+8&&st>140){tb.classList.add("hid");$(".aa").classList.remove("on")}else if(st<lastSt-8||st<140||st>=mx-40)tb.classList.remove("hid")}lastSt=st})},{passive:true});
-  const cover=urls=>{const cv=$("#cv"),go=i=>{if(i>=urls.length||S.cur!==a)return;const im=new Image();im.referrerPolicy="no-referrer";im.decoding="async";im.src=urls[i];
-    im.decode().then(()=>{if(S.cur!==a)return;cv.innerHTML="";cv.appendChild(im);cv.classList.remove("no")}).catch(()=>go(i+1))};go(0)};
-  const cardImg=srcEl&&imgOf(srcEl.closest(".card,.hero,.tile")||srcEl),cs=cardImg&&(cardImg.currentSrc||cardImg.src)||"";
+  const cover=urls=>{const cv=$("#cv"),go=i=>{if(i>=urls.length||S.cur!==a)return;const im=new Image();im.referrerPolicy="no-referrer";im.decoding="async";
+    im.onload=()=>{if(S.cur!==a)return;cv.innerHTML="";cv.appendChild(im);cv.classList.remove("no")};im.onerror=()=>go(i+1);im.src=urls[i]};go(0)};
   if(yt)cover([`https://i.ytimg.com/vi/${yt}/maxresdefault.jpg`,`https://i.ytimg.com/vi/${yt}/hqdefault.jpg`]);
-  else if(a.img)cover([cs||hq(a.img),a.img].filter(Boolean));
+  else if(a.img)cover([hq(a.img),a.img]);
   const more=()=>{if(S.cur!==a||!$("#more"))return;all();
     const L=Object.values(REG).filter(x=>x.f===a.f&&x.id!==a.id&&x.ts&&vis(x)).sort((x,y)=>y.ts-x.ts).slice(0,3);
     $("#more").innerHTML=`<a class="orig" href="${esc(a.link)}" target="_blank" rel="noopener">${yt?"Watch":"Read"} on ${esc(a.src)}</a>`+(L.length?`<h3 class="up">More in ${esc(a.f)}</h3>`+L.map(b=>`<button class="nx" data-o="${esc(b.id)}"><b>${esc(b.t)}</b><span>${esc(b.src)} · ${ago(b.ts)}</span></button>`).join(""):"")};
@@ -499,71 +482,10 @@ async function openR(a,srcEl,dir,ctx){
   }
   more();
 }
-const CAT=[["News","BBC News","https://feeds.bbci.co.uk/news/rss.xml"],["News","The Guardian","https://www.theguardian.com/world/rss"],["News","The New York Times","https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml"],["News","NPR","https://feeds.npr.org/1001/rss.xml"],["News","Al Jazeera","https://www.aljazeera.com/xml/rss/all.xml"],["News","CNN","http://rss.cnn.com/rss/edition.rss"],["News","Sky News","https://feeds.skynews.com/feeds/rss/home.xml"],["News","The Washington Post","https://feeds.washingtonpost.com/rss/world"],["News","Vox","https://www.vox.com/rss/index.xml"],
-["Tech","The Verge","https://www.theverge.com/rss/index.xml"],["Tech","TechCrunch","https://techcrunch.com/feed/"],["Tech","Ars Technica","https://feeds.arstechnica.com/arstechnica/index"],["Tech","WIRED","https://www.wired.com/feed/rss"],["Tech","Engadget","https://www.engadget.com/rss.xml"],["Tech","CNET","https://www.cnet.com/rss/news/"],["Tech","The Next Web","https://thenextweb.com/feed"],["Tech","Hacker News","https://hnrss.org/frontpage"],
-["Apple","MacRumors","https://feeds.macrumors.com/MacRumors-All"],["Apple","9to5Mac","https://9to5mac.com/feed/"],["Apple","AppleInsider","https://appleinsider.com/rss/news/"],["Apple","Cult of Mac","https://www.cultofmac.com/feed"],
-["Gaming","IGN","https://feeds.feedburner.com/ign/all"],["Gaming","GameSpot","https://www.gamespot.com/feeds/mashup/"],["Gaming","Kotaku","https://kotaku.com/rss"],["Gaming","Polygon","https://www.polygon.com/rss/index.xml"],["Gaming","Eurogamer","https://www.eurogamer.net/feed"],["Gaming","PC Gamer","https://www.pcgamer.com/rss/"],["Gaming","Rock Paper Shotgun","https://www.rockpapershotgun.com/feed"],["Gaming","Destructoid","https://www.destructoid.com/feed/"],
-["Sport","ESPN","https://www.espn.com/espn/rss/news"],["Sport","BBC Sport","https://feeds.bbci.co.uk/sport/rss.xml"],["Sport","Sky Sports","https://www.skysports.com/rss/12040"],["Sport","Guardian Sport","https://www.theguardian.com/sport/rss"],["Sport","Motorsport.com F1","https://www.motorsport.com/rss/f1/news/"],["Sport","Bleacher Report","https://bleacherreport.com/articles/feed"],
-["Music","Pitchfork","https://pitchfork.com/feed/feed-news/rss"],["Music","Rolling Stone","https://www.rollingstone.com/feed/"],["Music","Billboard","https://www.billboard.com/feed/"],["Music","Consequence","https://consequence.net/feed/"],["Music","NME","https://www.nme.com/feed"],
-["Science","NASA","https://www.nasa.gov/news-release/feed/"],["Science","Nature","https://www.nature.com/nature.rss"],["Science","New Scientist","https://www.newscientist.com/feed/home/"],["Science","Space.com","https://www.space.com/feeds/all"],
-["Business","CNBC","https://www.cnbc.com/id/100003114/device/rss/rss.html"],["Business","Financial Times","https://www.ft.com/rss/home"],["Business","Forbes","https://www.forbes.com/real-time/feed2/"],
-["Entertainment","Variety","https://variety.com/feed/"],["Entertainment","The Hollywood Reporter","https://www.hollywoodreporter.com/feed/"],["Entertainment","Deadline","https://deadline.com/feed/"]];
-const isSub=u=>!S.off[u]&&(S.subs.some(x=>x.url===u)||BASE.some(fo=>fo.feeds.some(f=>f.url===u)));
-function togSub(f){
-  if(isSub(f.url)){S.off[f.url]=1;S.subs=S.subs.filter(x=>x.url!==f.url)}
-  else{delete S.off[f.url];if(!S.subs.some(x=>x.url===f.url)&&!BASE.some(fo=>fo.feeds.some(x=>x.url===f.url)))S.subs.push(f)}
-  persist();DIRTY=true;
-}
-function build(){
-  const m=new Map();
-  BASE.forEach(fo=>{const fs=fo.feeds.filter(f=>!S.off[f.url]);if(fs.length)m.set(fo.n,{n:fo.n,feeds:[...fs]})});
-  S.subs.forEach(f=>{if(S.off[f.url])return;let fo=m.get(f.folder);if(!fo){fo={n:f.folder,feeds:[]};m.set(f.folder,fo)}if(!fo.feeds.some(x=>x.url===f.url))fo.feeds.push({name:f.name,url:f.url})});
-  FOLD=[...m.values()];CM={};
-}
-function addMany(list){
-  let n=0;list.forEach(f=>{delete S.off[f.url];if(!S.subs.some(x=>x.url===f.url)&&!BASE.some(fo=>fo.feeds.some(x=>x.url===f.url))){S.subs.push(f);n++}});
-  persist();build();VER++;draw();load();toast(n?n+" sources added":"You already follow all of these");
-}
-async function importAcc(kind,token){
-  shut();toast("Importing subscriptions…");
-  try{
-    const txt=await api(kind==="ino"?"https://www.inoreader.com/reader/api/0/subscription/list?output=json":"https://cloud.feedly.com/v3/subscriptions",0,token),j=JSON.parse(txt),arr=kind==="ino"?j.subscriptions:j;
-    const list=(arr||[]).map(x=>({name:dec(x.title||x.website||"Feed"),url:String(x.id||"").replace(/^feed\//,""),folder:dec(((x.categories||[])[0]||{}).label||"Imported")})).filter(x=>/^https?:\/\//.test(x.url));
-    if(!list.length)throw new Error("empty");addMany(list);
-  }catch(e){toast("Couldn’t import. Check your sign-in or token.")}
-}
-async function inoLogin(){
-  let c={};try{c=await (await fetch("/api/config")).json()}catch(e){}
-  if(c.ino){location.href="/auth/inoreader/login";return}
-  sheet(`<div class="sheet glass"><b>Set up Inoreader sign-in</b><p style="margin:0 0 12px;color:var(--mute);line-height:1.45">Inoreader needs an app key from you, once. 1) On inoreader.com open Preferences → Developers and create an app. 2) Set its redirect URI to ${esc(location.origin)}/auth/inoreader/callback. 3) In Render, add the environment variables INOREADER_ID and INOREADER_SECRET with the values Inoreader gives you, then redeploy. 4) Tap Inoreader again here.</p><p style="margin:0 0 12px;color:var(--mute);line-height:1.45">No key? Export an OPML file from Inoreader and use the OPML file option instead.</p><button class="done" data-cl>Done</button></div>`);
-}
-async function lookup(q){
-  const out=$("#qres");q=(q||"").trim();if(!q)return;out.innerHTML=`<p class="note" style="padding:8px 0">Looking…</p>`;
-  let u=q;if(!/^https?:\/\//i.test(u))u="https://"+u;
-  const isFeed=t=>/<(rss|feed|rdf:RDF)[\s>]/i.test(t.slice(0,2500)),ttl=(t,def)=>{try{const x=new DOMParser().parseFromString(t,"text/xml").querySelector("channel>title,feed>title");return x?dec(x.textContent.trim()):def}catch(e){return def}};
-  try{
-    const html=await api(u),base=new URL(u);
-    if(isFeed(html)){found([{name:ttl(html,base.hostname),url:u}]);return}
-    const d=new DOMParser().parseFromString(html,"text/html");
-    const site=dec(((d.querySelector('meta[property="og:site_name"]')||{}).content||(d.title||base.hostname).split(/[|\-–—]/)[0]).trim());
-    const ls=[...d.querySelectorAll('link[rel~="alternate"][type*="rss"],link[rel~="alternate"][type*="atom"]')].map(l=>{let h="";try{h=new URL(l.getAttribute("href"),u).href}catch(e){}return{name:(l.getAttribute("title")||"").trim(),url:h}}).filter(x=>x.url);
-    if(ls.length){found(ls.slice(0,4).map(l=>({name:l.name&&!/comment/i.test(l.name)&&l.name.toLowerCase()!==site.toLowerCase()?site+" – "+dec(l.name):site,url:l.url})));return}
-    for(const p of ["/feed","/rss","/feed.xml","/rss.xml","/atom.xml"]){try{const t=await api(base.origin+p);if(isFeed(t)){found([{name:ttl(t,site),url:base.origin+p}]);return}}catch(e){}}
-    out.innerHTML=`<p class="note" style="padding:8px 0">No feed found on that site.</p>`;
-  }catch(e){out.innerHTML=`<p class="note" style="padding:8px 0">Couldn’t reach that address.</p>`}
-}
-function found(list){$("#qres").innerHTML=list.map(x=>`<div class="cr"><span>${esc(x.name)}<small style="display:block;font-weight:500;color:var(--mute);font-size:12px">${esc(x.url.replace(/^https?:\/\//,"").slice(0,46))}</small></span><button data-addf="${esc(JSON.stringify(x))}" class="${isSub(x.url)?"on":""}">${isSub(x.url)?"Subscribed":"Subscribe"}</button></div>`).join("")}
-function addHTML(){
-  let h=`<div class="sheet glass"><b>Add sources</b><div class="srch"><input id="q" type="text" placeholder="Search or paste a website address" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button class="go" data-find>Find</button></div><div id="qres"></div><b>Import from an account</b><div class="seg"><button class="sg" data-ino>Inoreader</button><button class="sg" data-fdl>Feedly</button><label class="sg" style="cursor:pointer">OPML file<input type="file" id="opml" accept=".opml,.xml,text/xml" hidden></label></div><b>Popular sources</b>`;
-  let last="";CAT.forEach((c,i)=>{if(c[0]!==last){last=c[0];h+=`<b class="ch" data-c="${esc(c[0])}">${esc(c[0])}</b>`}
-    h+=`<div class="cr" data-n="${esc(c[1].toLowerCase())}" data-c="${esc(c[0])}"><span>${esc(c[1])}</span><button data-cat="${i}" class="${isSub(c[2])?"on":""}">${isSub(c[2])?"Subscribed":"Subscribe"}</button></div>`});
-  return h+`<button class="act" data-subs>Manage my subscriptions</button><button class="done" data-cl>Done</button></div>`;
-}
-const subsHTML=()=>`<div class="sheet glass"><b>My subscriptions</b>${FO().map(fo=>`<b class="ch">${esc(fo.n)}</b>`+fo.feeds.map(f=>`<div class="cr"><span>${esc(f.name)}</span><button data-rm="${esc(f.url)}">Remove</button></div>`).join("")).join("")}<button class="act" data-hideb>Remove all bundled sources</button><button class="act" data-restb>Restore removed sources</button><button class="done" data-cl>Done</button></div>`;
 const ordHTML=()=>`<div class="sheet glass"><b>Reorder topics</b>${FO().map((f,i,a)=>`<div class="ord"><span>${esc(f.n)}</span><span><button data-mv="${esc(f.n)}|-1" ${i?"":"disabled"}>▲</button><button data-mv="${esc(f.n)}|1" ${i<a.length-1?"":"disabled"}>▼</button></span></div>`).join("")}<button class="done" data-cl>Done</button></div>`;
 const fabHTML=()=>`<div class="sheet glass"><b>Mark as read</b><button class="act" data-mk="all">Mark all articles as read</button><button class="act" data-mk="hide">Hide articles I’ve already read</button><button class="act" data-mk="sel">Select articles…</button><button class="done" data-cl>Cancel</button></div>`;
 const welcomeHTML=()=>`<div class="sheet glass"><b>Match your wallpaper</b><p style="margin:0 0 16px;color:var(--mute)">A web app can’t see your wallpaper on its own. Pick a screenshot of your Home Screen or Lock Screen once and Zulse will use its colors from then on. You can change this any time in the ◐ settings.</p><label class="done" style="display:block;text-align:center;cursor:pointer">Choose screenshot<input type="file" accept="image/*" id="wp" hidden></label><button class="act" data-skip>Not now</button></div>`;
-const sheet=h=>{$("#set").innerHTML=h;$("#set").classList.add("on")},shut=()=>{$("#set").classList.remove("on");if(DIRTY){DIRTY=false;build();VER++;draw();load()}};
+const sheet=h=>{$("#set").innerHTML=h;$("#set").classList.add("on")},shut=()=>$("#set").classList.remove("on");
 document.addEventListener("click",e=>{
   if(e.target.id==="set"){shut();return}
   const t=e.target.closest("button");if(!t)return;const d=t.dataset;
@@ -571,16 +493,6 @@ document.addEventListener("click",e=>{
   else if(d.f){S.f=d.f;draw()}
   else if(d.o){if(SEL)pick(t);else{const a=REG[d.o];if(a)openR(a,t,0,RD.classList.contains("open")?null:ctxOf(t))}}
   else if(d.ord!==undefined)sheet(ordHTML())
-  else if(d.add!==undefined)sheet(addHTML())
-  else if(d.find!==undefined)lookup($("#q")&&$("#q").value)
-  else if(d.cat!==undefined){const c=CAT[+d.cat];togSub({name:c[1],url:c[2],folder:c[0]});const on=isSub(c[2]);t.classList.toggle("on",on);t.textContent=on?"Subscribed":"Subscribe"}
-  else if(d.addf){const f=JSON.parse(d.addf);f.folder="My Sources";togSub(f);const on=isSub(f.url);t.classList.toggle("on",on);t.textContent=on?"Subscribed":"Subscribe"}
-  else if(d.ino!==undefined)inoLogin()
-  else if(d.fdl!==undefined){const tk=prompt("Paste your Feedly access token (from feedly.com/v3/auth/dev):");if(tk&&tk.trim())importAcc("fdl",tk.trim())}
-  else if(d.subs!==undefined)sheet(subsHTML())
-  else if(d.rm){S.off[d.rm]=1;S.subs=S.subs.filter(x=>x.url!==d.rm);persist();DIRTY=true;const row=t.closest(".cr");if(row)row.remove()}
-  else if(d.hideb!==undefined){if(confirm("Remove every source that came with the app? Sources you added stay.")){BASE.forEach(fo=>fo.feeds.forEach(f=>S.off[f.url]=1));persist();DIRTY=true;shut()}}
-  else if(d.restb!==undefined){S.off={};persist();DIRTY=true;shut()}
   else if(d.mv){const[nm,dr]=[d.mv.slice(0,d.mv.lastIndexOf("|")),+d.mv.slice(d.mv.lastIndexOf("|")+1)],o=FO().map(x=>x.n),i=o.indexOf(nm),j=i+dr;if(i>=0&&j>=0&&j<o.length){[o[i],o[j]]=[o[j],o[i]];S.order=o;persist();VER++;draw();$("#set").innerHTML=ordHTML()}}
   else if(t.id==="fab")sheet(fabHTML())
   else if(d.mk){shut();if(d.mk==="all")markIds(all().filter(a=>(S.v==="home"?(S.f==="All"||a.f===S.f):true)&&vis(a)&&a.ts).map(a=>a.id));else if(d.mk==="hide"){S.rd="hide";persist();VER++;draw();toast("Read articles hidden")}else selOn()}
@@ -606,15 +518,7 @@ document.addEventListener("click",e=>{
   else if(d.mode||d.lt||d.dk||d.hue!==undefined){if(d.mode)S.mode=d.mode;if(d.lt)S.lt=d.lt;if(d.dk)S.dk=d.dk;if(d.hue!==undefined){S.hue=+d.hue;S.w=0}persist();theme();draw();$("#set").innerHTML=setHTML()}
   else if(t.id==="rf")load();
 });
-document.addEventListener("input",e=>{
-  if(e.target.id!=="q")return;const v=e.target.value.toLowerCase().trim();
-  document.querySelectorAll(".sheet .cr[data-n]").forEach(r=>r.hidden=!!v&&!r.dataset.n.includes(v));
-  document.querySelectorAll(".sheet .ch[data-c]").forEach(h=>h.hidden=![...document.querySelectorAll(`.cr[data-c="${CSS.escape(h.dataset.c)}"]`)].some(r=>!r.hidden));
-  $("#qres").innerHTML=v.includes(".")&&!v.includes(" ")?`<button class="act" data-find>Look up “${esc(v)}”</button>`:"";
-});
-document.addEventListener("keydown",e=>{if(e.target.id==="q"&&e.key==="Enter"){e.preventDefault();lookup(e.target.value)}});
 document.addEventListener("change",async e=>{
-  if(e.target.id==="opml"&&e.target.files[0]){try{const fl=opml(await e.target.files[0].text()),list=[];fl.forEach(fo=>fo.feeds.forEach(f=>list.push({name:f.name,url:f.url,folder:fo.n})));shut();addMany(list)}catch(x){toast("Couldn’t read that file")}return}
   if(e.target.id!=="wp"||!e.target.files[0])return;
   try{const h=await wallHue(e.target.files[0]);if(h!=null){S.hue=h;S.w=1;S.setup=1;persist();theme();VER++;draw();if(WEL){WEL=false;shut()}else $("#set").innerHTML=setHTML()}}catch(x){}
 });
@@ -626,9 +530,8 @@ addEventListener("scroll",()=>{const y=scrollY;$("#hd").classList.toggle("sc",y>
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-lastRun>5*6e4&&FOLD.length)load()});
 setInterval(()=>{if(!document.hidden&&FOLD.length&&Date.now()-lastRun>10*6e4)load()},6e4);
 (async()=>{
-  try{BASE=opml(await (await fetch("/feeds.opml")).text());build()}catch(e){$("#main").innerHTML=`<p class="empty">Couldn’t load feeds.opml</p>`;return}
+  try{FOLD=opml(await (await fetch("/feeds.opml")).text())}catch(e){$("#main").innerHTML=`<p class="empty">Couldn’t load feeds.opml</p>`;return}
   if(Object.keys(ITEMS).length)LOADED=true;
-  {const m=/#ino=([^&]+)/.exec(location.hash);if(m){history.replaceState(null,"",location.pathname);setTimeout(()=>importAcc("ino",decodeURIComponent(m[1])),600)}}
   draw(true);load();
   if(!S.setup)setTimeout(()=>{WEL=true;sheet(welcomeHTML())},1400);
 })();
