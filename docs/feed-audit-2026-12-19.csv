@@ -1,0 +1,276 @@
+set,topic,source,requested_url,http_status,result,items,newest_article_age_days,redirected_url
+existing,News,BBC News,https://feeds.bbci.co.uk/news/rss.xml,200,ok,26,0,
+existing,News,The Guardian,https://www.theguardian.com/world/rss,200,ok,45,0,
+existing,News,The New York Times,https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml,403,http,,,
+existing,News,NPR,https://feeds.npr.org/1001/rss.xml,200,ok,10,0,
+existing,News,Al Jazeera,https://www.aljazeera.com/xml/rss/all.xml,200,ok,25,0,
+existing,News,CNN,http://rss.cnn.com/rss/edition.rss,200,stale,50,984,
+existing,News,Sky News,https://feeds.skynews.com/feeds/rss/home.xml,200,ok,10,0,
+existing,News,The Washington Post,https://feeds.washingtonpost.com/rss/world,200,ok,10,0,
+existing,News,Vox,https://www.vox.com/rss/index.xml,200,ok,10,0,
+existing,Tech,The Verge,https://www.theverge.com/rss/index.xml,200,ok,10,0,
+existing,Tech,TechCrunch,https://techcrunch.com/feed/,0,error,,,
+existing,Tech,Ars Technica,https://feeds.arstechnica.com/arstechnica/index,200,ok,20,0,
+existing,Tech,WIRED,https://www.wired.com/feed/rss,0,error,,,
+existing,Tech,Engadget,https://www.engadget.com/rss.xml,200,ok,20,0,
+existing,Tech,CNET,https://www.cnet.com/rss/news/,403,http,,,
+existing,Tech,The Next Web,https://thenextweb.com/feed,200,ok,10,0,
+existing,Tech,Hacker News,https://hnrss.org/frontpage,503,http,,,
+existing,Tech,MIT Technology Review,https://www.technologyreview.com/feed/,200,ok,10,1,
+existing,Tech,IEEE Spectrum,https://spectrum.ieee.org/feeds/feed.rss,200,ok,30,0,
+existing,Tech,NYT Technology,https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml,403,http,,,
+existing,Tech,Lobsters,https://lobste.rs/rss,200,ok,25,0,
+existing,Tech,TechCrunch – AI,https://techcrunch.com/category/artificial-intelligence/feed/,200,ok,20,0,
+existing,Tech,OpenAI News,https://openai.com/news/rss.xml,200,ok,1481,1,
+existing,Tech,Google AI,https://blog.google/technology/ai/rss/,200,ok,20,1,https://blog.google/innovation-and-ai/technology/ai/rss/
+existing,Apple,MacRumors,https://feeds.macrumors.com/MacRumors-All,200,ok,20,0,
+existing,Apple,9to5Mac,https://9to5mac.com/feed/,200,ok,100,0,
+existing,Apple,AppleInsider,https://appleinsider.com/rss/news/,200,ok,50,0,
+existing,Apple,Cult of Mac,https://www.cultofmac.com/feed,200,ok,55,1,
+existing,Apple,Six Colors,https://sixcolors.com/feed/,200,ok,75,0,
+existing,Apple,Daring Fireball,https://daringfireball.net/feeds/main,200,ok,48,0,
+existing,Gaming,IGN,https://www.ign.com/rss/articles/feed,403,http,,,
+existing,Gaming,GameSpot,https://www.gamespot.com/feeds/mashup/,200,ok,15,0,
+existing,Gaming,Kotaku,https://kotaku.com/feed,200,ok,20,0,
+existing,Gaming,Polygon,https://www.polygon.com/rss/index.xml,200,ok,10,0,https://www.polygon.com/feed/
+existing,Gaming,Eurogamer,https://www.eurogamer.net/feed,200,ok,100,0,
+existing,Gaming,PC Gamer,https://www.pcgamer.com/rss/,200,ok,50,0,
+existing,Gaming,Rock Paper Shotgun,https://www.rockpapershotgun.com/feed,200,ok,100,0,
+existing,Gaming,Destructoid,https://www.destructoid.com/feed/,200,ok,30,0,
+existing,Gaming,Xbox Wire,https://news.xbox.com/en-us/feed,200,ok,10,0,https://news.xbox.com/en-us/feed/
+existing,Gaming,PlayStation Blog,https://feeds.feedburner.com/psblog,200,ok,10,0,
+existing,Gaming,Nintendo Life,https://www.nintendolife.com/feed,403,http,,,
+existing,Gaming,Push Square,https://www.pushsquare.com/feed,403,http,,,
+existing,Gaming,Pure Xbox,https://www.purexbox.com/feed,0,error,,,
+existing,Sport,ESPN,https://sports.espn.go.com/espn/rss/news,200,ok,38,0,https://www.espn.com/espn/rss/news
+existing,Sport,ESPN (via Google News),https://news.google.com/rss/search?q=when:7d+site:espn.com&hl=en-US&gl=US&ceid=US:en,200,ok,100,0,
+existing,Sport,BBC Sport,https://feeds.bbci.co.uk/sport/rss.xml,200,ok,50,0,
+existing,Sport,Sky Sports,https://www.skysports.com/rss/12040,200,ok,20,0,
+existing,Sport,Guardian Sport,https://www.theguardian.com/sport/rss,200,ok,47,0,https://www.theguardian.com/uk/sport/rss
+existing,Sport,Motorsport.com F1,https://www.motorsport.com/rss/f1/news/,200,ok,50,0,
+existing,Sport,Bleacher Report,https://feeds.bleacherreport.com/articles,200,ok,662,0,
+existing,Sport,The Athletic – Latest,https://www.nytimes.com/athletic/rss/news/,403,http,,,
+existing,Sport,The Athletic – Football,https://www.nytimes.com/athletic/rss/football/,403,http,,,
+existing,Sport,The Athletic – Premier League,https://www.nytimes.com/athletic/rss/premier-league/,403,http,,,
+existing,Sport,The Athletic – NBA,https://www.nytimes.com/athletic/rss/nba/,403,http,,,
+existing,Sport,The Athletic – NFL,https://www.nytimes.com/athletic/rss/nfl/,403,http,,,
+existing,Sport,The Athletic – MLB,https://www.nytimes.com/athletic/rss/mlb/,403,http,,,
+existing,Sport,The Athletic – NHL,https://www.nytimes.com/athletic/rss/nhl/,403,http,,,
+existing,Sport,CBS Sports,https://www.cbssports.com/rss/headlines/,200,ok,36,0,
+existing,Sport,CBS Sports – NBA,https://www.cbssports.com/rss/headlines/nba/,200,ok,36,0,
+existing,Sport,CBS Sports – NFL,https://www.cbssports.com/rss/headlines/nfl/,200,ok,36,0,
+existing,Sport,CBS Sports – Soccer,https://www.cbssports.com/rss/headlines/soccer/,200,ok,36,0,
+existing,Sport,CBS Sports – MLB,https://www.cbssports.com/rss/headlines/mlb/,200,ok,36,0,
+existing,Sport,CBS Sports – NHL,https://www.cbssports.com/rss/headlines/nhl/,200,ok,36,1,
+existing,Sport,Sky Sports – Football,https://www.skysports.com/rss/11095,200,ok,20,0,
+existing,Sport,Sky Sports – Premier League,https://www.skysports.com/rss/11661,200,ok,20,0,
+existing,Sport,Sky Sports – NFL,https://www.skysports.com/rss/12118,200,ok,20,1,
+existing,Sport,Sky Sports – Tennis,https://www.skysports.com/rss/12110,200,ok,20,3,
+existing,Sport,Yahoo Sports,https://sports.yahoo.com/rss/,200,ok,50,0,
+existing,Sport,Sports Illustrated,https://www.si.com/feed,200,ok,83,0,
+existing,Sport,BBC Tennis,https://feeds.bbci.co.uk/sport/tennis/rss.xml,200,ok,53,3,
+existing,Sport,Le Monde – Tennis,https://www.lemonde.fr/en/tennis/rss_full.xml,200,ok,20,24,
+existing,Music,Pitchfork,https://pitchfork.com/rss/news/,200,ok,30,0,https://pitchfork.com/feed/feed-news/rss
+existing,Music,Rolling Stone,https://www.rollingstone.com/feed/,200,ok,10,0,
+existing,Music,Billboard,https://www.billboard.com/feed/,200,ok,10,0,
+existing,Music,Consequence,https://consequence.net/feed/,200,ok,15,0,
+existing,Music,NME,https://www.nme.com/feed,200,ok,10,0,
+existing,Music,Pitchfork – All,https://pitchfork.com/feed/rss,200,ok,30,0,
+existing,Music,Pitchfork – Album reviews,https://pitchfork.com/feed/feed-album-reviews/rss,200,ok,30,0,
+existing,Music,Le Monde – Music,https://www.lemonde.fr/en/music/rss_full.xml,200,ok,20,8,
+existing,Science,NASA,https://www.nasa.gov/news-release/feed/,200,ok,10,0,
+existing,Science,Nature,https://www.nature.com/nature.rss,200,ok,75,1,
+existing,Science,New Scientist,https://www.newscientist.com/feed/home/,200,ok,10,0,https://www.newscientist.com/feed/
+existing,Science,Space.com,https://www.space.com/feeds/all,200,ok,50,0,https://www.space.com/feeds.xml
+existing,Science,Le Monde – Science,https://www.lemonde.fr/en/science/rss_full.xml,200,ok,20,3,
+existing,Science,Le Monde – Space & Astronomy,https://www.lemonde.fr/en/space-and-astronomy/rss_full.xml,200,ok,20,3,
+existing,Science,Le Monde – Archaeology,https://www.lemonde.fr/en/archeology/rss_full.xml,200,ok,20,18,
+existing,Business,CNBC,https://www.cnbc.com/id/100003114/device/rss/rss.html,200,ok,30,0,
+existing,Business,Financial Times,https://www.ft.com/rss/home,200,ok,9,0,https://www.ft.com/rss/home/international
+existing,Business,Forbes,https://www.forbes.com/real-time/feed2/,404,http,,,
+existing,Entertainment,Variety,https://variety.com/feed/,200,ok,10,0,
+existing,Entertainment,The Hollywood Reporter,https://www.hollywoodreporter.com/feed/,200,ok,10,0,
+existing,Entertainment,Deadline,https://deadline.com/feed/,200,ok,12,0,
+existing,CRO VIJESTI,HRT Vijesti,https://feed.hrt.hr/vijesti/page.xml,200,ok,33,0,
+existing,CRO VIJESTI,HRT Rijeka,https://feed.hrt.hr/rijeka/latest.xml,200,ok,50,0,
+existing,CRO VIJESTI,HRT Split,https://feed.hrt.hr/split/latest.xml,200,ok,50,1,
+existing,CRO VIJESTI,HRT Sport,https://feed.hrt.hr/sport/page.xml,200,ok,32,0,
+existing,CRO VIJESTI,N1 Hrvatska,https://n1info.hr/feed/,200,ok,50,0,
+existing,CRO VIJESTI,Index Vijesti,https://www.index.hr/rss/vijesti,200,ok,150,0,
+existing,CRO VIJESTI,Poslovni dnevnik,https://www.poslovni.hr/feed/,200,ok,20,0,
+existing,Motorsport,Formula 1 – Latest,https://www.formula1.com/en/latest/all.xml,200,ok,10,,
+existing,Motorsport,The Race,https://the-race.com/feed/,200,ok,15,0,https://www.the-race.com/rss/
+existing,Motorsport,Autosport – All,https://www.autosport.com/rss/feed/all,200,ok,50,0,https://www.autosport.com/rss/all/news/
+existing,Motorsport,Autosport – F1,https://www.autosport.com/rss/f1/news/,200,ok,50,0,
+existing,Motorsport,Autosport – MotoGP,https://www.autosport.com/rss/motogp/news/,200,ok,50,0,
+existing,Motorsport,Motorsport.com – All,https://www.motorsport.com/rss/all/news/,200,ok,50,0,
+existing,Motorsport,Sky Sports – F1,https://www.skysports.com/rss/12433,200,ok,20,1,
+existing,Motorsport,BBC Formula 1,https://feeds.bbci.co.uk/sport/formula1/rss.xml,200,ok,49,1,
+existing,Cycling,Pinkbike,https://www.pinkbike.com/pinkbike_xml_feed.php,200,ok,30,0,
+existing,Cycling,Cyclingnews,https://www.cyclingnews.com/feeds.xml,200,ok,50,0,
+existing,Cycling,Road.cc,https://road.cc/rss,200,ok,25,0,https://road.cc/feed
+existing,Cycling,Le Monde – Cycling,https://www.lemonde.fr/en/cycling/rss_full.xml,200,ok,20,3,
+existing,Culture,Le Monde – Culture,https://www.lemonde.fr/en/culture/rss_full.xml,200,ok,20,0,
+existing,Culture,Le Monde – Books,https://www.lemonde.fr/en/books/rss_full.xml,200,ok,20,5,
+existing,Culture,Le Monde – Cinema,https://www.lemonde.fr/en/cinema/rss_full.xml,200,ok,20,0,
+existing,Starter,Bleacher Report,https://www.youtube.com/feeds/videos.xml?channel_id=UC9-OpMMVoNP5o10_Iyq7Ndw,200,ok,15,0,
+existing,Starter,MacRumors: Mac News and Rumors - Front Page,https://www.macrumors.com/macrumors.xml,200,ok,20,0,https://feeds.macrumors.com/MacRumors-Front
+existing,Starter,AppleInsider - Frontpage News,https://www.appleinsider.com/appleinsider.rss,200,ok,50,0,https://appleinsider.com/rss/news
+existing,Starter,Cult of Mac,https://www.cultofmac.com/feed/,200,ok,55,1,https://www.cultofmac.com/feed
+existing,Starter,"iPhone Hacks | #1 iPhone, iPad, iOS Blog",http://feeds.iphonehacks.com/iphonehacks,503,http,,,
+existing,Starter,MacRumors: Mac News and Rumors - iOS Blog,https://www.macrumors.com/iphone/iphone.xml,200,stale,20,1901,https://feeds.macrumors.com/MacRumors-iPhone
+existing,Starter,tportal.hr,https://www.tportal.hr/rss/naslovnicarss.xml,200,ok,20,0,https://www.tportal.hr/rss-najnovije.xml
+existing,Starter,Vecernji.hr najnovije vijesti,https://www.vecernji.hr/rss,200,ok,20,0,https://www.vecernji.hr/feeds/latest
+existing,Starter,24sata.hr najnovije vijest,https://www.24sata.hr/feeds/najnovije.xml,200,ok,20,0,
+existing,Starter,GP1.hr | Najbrži hrvatski F1 portal | GP1.hr | Najbrži hrvatski F1 portal,https://www.gp1.hr/feed/,200,ok,10,1,
+existing,Starter,Telegram.hr,https://www.telegram.hr/feed/,200,ok,10,0,
+existing,Starter,Net.hr,https://net.hr/feed/,200,ok,50,0,https://net.hr/najnovije/rss.xml
+existing,Starter,bug.hr,https://www.bug.hr/rss,200,ok,50,0,
+existing,Starter,Index.hr RSS Feed,https://www.index.hr/rss,200,ok,150,0,
+existing,Starter,Naslovnica,https://www.jutarnji.hr/feed/,200,ok,50,0,https://www.jutarnji.hr/feed
+existing,Starter,Xbox Live's Major Nelson,https://feeds.feedburner.com/MajorNelson,200,ok,10,0,
+existing,Starter,Kotaku,https://kotaku.com/rss,200,ok,20,0,https://kotaku.com/feed
+existing,Starter,GameSpot,https://www.gamespot.com/feeds/mashup,200,ok,15,0,https://www.gamespot.com/feeds/mashup/
+existing,Starter,Adventure Gamers - What's New?,https://www.adventuregamers.com/rss/,200,ok,10,1,https://adventuregamers.com/feed
+existing,Starter,IGN,https://feeds.ign.com/ign/all,403,http,,,
+existing,Starter,GamesRadar - Updates,https://www.gamesradar.com/all-platforms/news/rss/,200,ok,20,0,
+existing,Starter,IGN News,http://feeds.ign.com/ign/news,403,http,,,
+existing,Starter,Gizmodo,https://gizmodo.com/tag/nintendo/index.xml,403,http,,,
+existing,Starter,HCL.hr,https://www.hcl.hr/feed/,200,ok,10,0,
+existing,Starter,Eurogamer.net,https://www.eurogamer.net/?format=rss,200,ok,100,0,https://www.eurogamer.net/feed
+existing,Starter,IGN Adria,https://adria.ign.com/feed.xml,403,http,,,
+existing,Starter,destructoid,https://feeds.feedburner.com/destructoid,404,http,,,
+existing,Starter,Latest News - Pitchfork,https://feeds2.feedburner.com/PitchforkLatestNews,200,stale,25,5027,
+existing,Starter,Consequence of Sound,https://consequenceofsound.net/feed/,200,ok,15,0,https://consequence.net/feed/
+existing,Starter,"SPIN - Music News, Album Reviews, Concert Photos, MP3s, Videos and More",https://www.spin.com/feed,403,http,,,
+existing,Starter,Album Reviews - Pitchfork,https://pitchfork.com/rss/reviews/albums/,404,http,,,
+existing,Starter,CDM Create Digital Music,https://cdm.link/feed/,200,ok,10,0,
+existing,Starter,Bedroom Producers Blog,https://bedroomproducersblog.com/feed/,200,ok,16,0,
+existing,Starter,MetalSucks,https://www.metalsucks.net/feed/,200,ok,50,3,
+existing,Starter,The Guardian World News,https://www.theguardian.com/uk/rss,200,ok,143,0,
+existing,Starter,Huffington Post,https://www.huffpost.com/section/front-page/feed,200,empty,0,,https://chaski.huffpost.com/us/auto/vertical/front-page
+existing,Starter,The New York Times,https://www.nytimes.com/services/xml/rss/nyt/HomePage.xml,403,http,,,
+existing,Starter,Yahoo News - Top Stories,https://rss.news.yahoo.com/rss/topstories,200,ok,13,0,https://news.yahoo.com/rss/topstories
+existing,Starter,FOXNews.com,https://feeds.feedburner.com/foxnews/latest,200,ok,25,0,
+existing,Starter,TED,https://www.youtube.com/feeds/videos.xml?channel_id=UCAuUUnT6oDeKwE6v1NGQxug,200,ok,15,0,
+existing,Starter,ABC News,https://feeds.abcnews.com/abcnews/topstories,200,ok,25,0,https://abcnews.com/abcnews/topstories
+existing,Starter,"The Telegraph - Telegraph online, Daily Telegraph, Sunday Telegraph",https://www.telegraph.co.uk/rss,402,http,,,
+existing,Starter,Reuters,http://feeds.reuters.com/reuters/topNews?irpc=69,503,http,,,
+existing,Starter,NBC News Top Stories,https://feeds.nbcnews.com/nbcnews/public/news,200,ok,25,0,
+existing,Starter,FOX News,https://feeds.foxnews.com/foxnews/scitech,200,ok,25,0,https://moxie.foxnews.com/google-publisher/tech.xml
+existing,Starter,World news | The Guardian,https://feeds.guardian.co.uk/theguardian/world/rss,200,ok,45,0,https://feeds.theguardian.com/theguardian/world/rss
+existing,Starter,The Huffington Post | Full News Feed,http://feeds.huffingtonpost.com/huffingtonpost/LatestNews,503,http,,,
+existing,Starter,CNN,http://rss.cnn.com/rss/cnn_topstories.rss,200,stale,69,1333,
+existing,Starter,AL JAZEERA ENGLISH (AJE),https://www.aljazeera.com/Services/Rss/?PostingId=2007731105943979989,200,ok,25,0,https://www.aljazeera.com/xml/rss/all.xml?PostingId=2007731105943979989
+existing,Starter,F1Technical.net . Motorsport news,https://www.f1technical.net/rss/news.xml,200,ok,15,5,
+existing,Starter,Deadspin,https://deadspin.com/rss,200,ok,19,0,https://deadspin.com/rss/
+existing,Starter,Sport | The Guardian,http://feeds.guardian.co.uk/theguardian/sport/rss,200,ok,47,0,https://www.theguardian.com/uk/sport/rss
+existing,Starter,BBC Sport - Formula 1,https://newsrss.bbc.co.uk/rss/sportonline_world_edition/motorsport/formula_one/rss.xml,503,http,,,
+existing,Starter,Sky Sports | Football News,"https://www.skysports.com/rss/0,20514,11095,00.xml",200,ok,20,0,https://www.skysports.com/rss/11095
+existing,Starter,Bleacher Report - NFL,https://bleacherreport.com/articles/feed?tag_id=16,404,http,,,
+existing,Starter,FOXSports.com News,http://msn.foxsports.com/feedout/syndicatedContent?categoryId=0,200,ok,28,0,[publisher API redirect omitted]
+existing,Starter,Yahoo Sports - Top News,https://sports.yahoo.com/top/rss.xml,200,ok,50,0,https://sports.yahoo.com/rss/
+existing,Starter,F1 news - AUTOSPORT.com,https://www.autosport.com/rss/f1news.xml,404,http,,,
+existing,Starter,F1 Fanatic - The Formula 1 Blog,https://feeds.feedburner.com/f1fanatic,200,ok,20,8,
+existing,Starter,Bleacher Report - Front Page,https://bleacherreport.com/articles/feed,404,http,,,
+existing,Starter,BBC Sport - Tennis,http://news.bbc.co.uk/rss/sportonline_world_edition/tennis/rss091.xml,302,error,,,https://feeds.bbci.co.uk/sport/0/tennis/rss.xml?edition=int
+existing,Starter,ESPN.com - NHL,http://sports.espn.go.com/espn/rss/nhl/news,200,ok,13,0,https://www.espn.com/espn/rss/nhl/news
+existing,Starter,Pitpass - the latest hottest F1 news,https://www.pitpass.com/fes_php/fes_usr_sit_newsfeed.php,200,ok,14,1,
+existing,Starter,news RSS on motogp.com - The Official MotoGP Website,https://www.motogp.com/en/news/rss,404,http,,,
+existing,Starter,Yahoo Sports - NHL News,https://sports.yahoo.com/nhl/rss.xml,200,ok,50,0,https://sports.yahoo.com/nhl/rss/
+existing,Starter,SkySports | News,http://www1.skysports.com/feeds/12433/news.xml,200,ok,20,1,https://www.skysports.com/feeds/12433/news.xml
+existing,Starter,Bleacher Report - NBA,https://bleacherreport.com/articles/feed?tag_id=19,404,http,,,
+existing,Starter,Crash.Net MotoGP Newsfeed,http://rss.crash.net/crash_motogp.xml,404,http,,,https://www.crash.net/crash_motogp.xml
+existing,Starter,MOTOGP news - AUTOSPORT.com,https://www.autosport.com/rss/motogpnews.xml,404,http,,,
+existing,Starter,Crash.Net Formula One Newsfeed,http://rss.crash.net/crash_f1.xml,404,http,,,https://www.crash.net/crash_f1.xml
+existing,Starter,Bleacher Report - NHL,https://bleacherreport.com/articles/feed?tag_id=17,404,http,,,
+existing,Starter,MotoGP,https://www.youtube.com/feeds/videos.xml?channel_id=UC8pYaQzbBBXg9GIOHRvTmDQ,200,ok,15,0,
+existing,Starter,Tennis - ATP World Tour,https://www.atpworldtour.com/en/media/rss-feed/xml-feed,503,http,,,
+existing,Starter,Motorsport.com - MOTOGP - Stories,https://www.motorsport.com/rss/category/motogp/news/,404,http,,,
+existing,Starter,Motorsport.com - RALLY - Stories,https://www.motorsport.com/rss/category/rally/news/,200,ok,50,2,
+existing,Starter,BBC Sport - Football,https://feeds.bbci.co.uk/sport/football/rss.xml,200,ok,58,-1,
+existing,Starter,Motorsport.com - Formula 1 - Stories,https://www.motorsport.com/rss/f1/news,200,ok,50,0,https://www.motorsport.com/rss/f1/news/
+existing,Starter,Lifehacker,https://lifehacker.com/feed,403,http,,,
+existing,Starter,Android Authority,https://www.androidauthority.com/feed/,200,ok,80,0,
+existing,Starter,Gizmodo,https://gizmodo.com/rss,403,http,,,
+existing,Starter,Mashable,https://mashable.com/feeds/rss/entertainment,403,http,,,
+existing,Starter,Droid Life,https://feeds.feedburner.com/DroidLife,200,ok,15,0,
+existing,Starter,"Android News, Rumours, and Updates",https://www.talkandroid.com/feed/,200,ok,20,0,
+existing,Starter,Android Central - Android Forums - News - Reviews - Help and Android Wallpapers,https://www.androidcentral.com/feed,200,ok,50,0,https://www.androidcentral.com/feeds.xml
+existing,Starter,Techradar - All the latest technology news,https://www.techradar.com/rss,200,ok,50,0,https://www.techradar.com/feeds.xml
+candidate,News,Associated Press (via Google News),https://news.google.com/rss/search?q=when:7d+site:apnews.com&hl=en-US&gl=US&ceid=US:en,200,ok,100,0,
+candidate,News,Reuters (via Google News),https://news.google.com/rss/search?q=when:7d+site:reuters.com&hl=en-US&gl=US&ceid=US:en,200,ok,100,0,
+candidate,News,CNN (via Google News),https://news.google.com/rss/search?q=when:7d+site:cnn.com&hl=en-US&gl=US&ceid=US:en,200,ok,100,0,
+candidate,News,DW,https://rss.dw.com/rdf/rss-en-all,200,ok,139,0,
+candidate,News,France 24,https://www.france24.com/en/rss,200,ok,24,0,
+candidate,News,Euronews,https://www.euronews.com/rss?level=theme&name=news,200,ok,50,0,
+candidate,News,The Independent,https://www.independent.co.uk/news/rss,200,notfeed,,,
+candidate,News,Politico Europe,https://www.politico.eu/feed/,200,ok,10,0,
+candidate,News,The Conversation,https://theconversation.com/global/articles.atom,200,ok,50,1,
+candidate,News,Vox – Latest,https://www.vox.com/rss/index.xml,200,ok,10,0,
+candidate,Tech,Tom's Hardware,https://www.tomshardware.com/feeds/all,200,ok,50,0,https://www.tomshardware.com/feeds.xml
+candidate,Tech,Android Police,https://www.androidpolice.com/feed/,200,ok,10,0,
+candidate,Tech,Hacker News – Official,https://news.ycombinator.com/rss,200,ok,30,0,
+candidate,Tech,9to5Google,https://9to5google.com/feed/,200,ok,100,0,
+candidate,Tech,Windows Central,https://www.windowscentral.com/feeds/all,200,ok,50,0,https://www.windowscentral.com/feeds.xml
+candidate,Tech,How-To Geek,https://www.howtogeek.com/feed/,200,ok,10,0,
+candidate,Tech,XDA,https://www.xda-developers.com/feed/,200,ok,10,0,
+candidate,Tech,The Register,https://www.theregister.com/headlines.atom,200,ok,50,0,https://api.theregister.com/api/v1/article?orderBy=published&site_id=2&remapper=rss&content=node
+candidate,Tech,BleepingComputer,https://www.bleepingcomputer.com/feed/,200,ok,15,0,
+candidate,Apple,MacRumors – Front Page,https://feeds.macrumors.com/MacRumors-Front,200,ok,20,0,
+candidate,Apple,MacStories,https://www.macstories.net/feed/,200,ok,30,0,
+candidate,Apple,TidBITS,https://tidbits.com/feed/,200,ok,30,0,
+candidate,Apple,9to5Toys,https://9to5toys.com/feed/,200,ok,50,0,
+candidate,Gaming,Gematsu,https://www.gematsu.com/feed,200,ok,20,0,
+candidate,Gaming,VG247,https://www.vg247.com/feed,200,stale,100,200,
+candidate,Gaming,TrueAchievements,https://www.trueachievements.com/news/rss,403,http,,,
+candidate,Gaming,The Gamer,https://www.thegamer.com/feed/,200,ok,10,0,
+candidate,Gaming,Digital Foundry,https://www.digitalfoundry.net/feed,403,http,,,
+candidate,Motorsport,RaceFans,https://www.racefans.net/feed/,200,ok,20,0,
+candidate,Motorsport,Crash.net F1,https://www.crash.net/rss/f1,200,ok,50,0,
+candidate,Motorsport,Crash.net MotoGP,https://www.crash.net/rss/motogp,200,ok,50,0,
+candidate,Motorsport,Motorsport.com – MotoGP,https://www.motorsport.com/rss/motogp/news/,200,ok,50,0,
+candidate,Motorsport,Motor Sport Magazine,https://www.motorsportmagazine.com/feed/,0,error,,,
+candidate,Motorsport,Speedcafe,https://speedcafe.com/feed/,200,ok,10,0,
+candidate,Motorsport,Racer,https://racer.com/feed/,200,ok,10,0,https://racer.com/feed
+candidate,Motorsport,MotoGP (via Google News),https://news.google.com/rss/search?q=when:7d+site:motogp.com&hl=en-US&gl=US&ceid=US:en,200,ok,100,0,
+candidate,Cycling,BikeRadar,https://www.bikeradar.com/feed/,406,http,,,https://www.bikeradar.com/feed
+candidate,Cycling,BikeRumor,https://bikerumor.com/feed/,200,ok,10,0,
+candidate,Cycling,Singletracks,https://www.singletracks.com/feed/,200,ok,40,0,
+candidate,Cycling,DC Rainmaker,https://www.dcrainmaker.com/feed,200,ok,8,9,
+candidate,Cycling,Cyclist,https://www.cyclist.co.uk/feed,200,ok,10,1,
+candidate,Cycling,Cycling Weekly,https://www.cyclingweekly.com/feeds/all,200,ok,50,0,https://www.cyclingweekly.com/feeds.xml
+candidate,Cycling,Escape Collective,https://escapecollective.com/feed/,200,ok,15,0,https://escapecollective.com/rss/
+candidate,Sport,ATP Tour (via Google News),https://news.google.com/rss/search?q=when:7d+site:atptour.com&hl=en-US&gl=US&ceid=US:en,200,ok,100,0,
+candidate,Sport,Tennis.com,https://www.tennis.com/rss/,404,http,,,https://www.tennis.com/rss
+candidate,Sport,Tennis Majors,https://www.tennismajors.com/feed,200,ok,21,0,
+candidate,Sport,Tennis365,https://www.tennis365.com/feed,200,ok,10,0,
+candidate,Sport,Football Italia,https://football-italia.net/feed/,200,ok,20,0,
+candidate,Sport,MLB,https://www.mlb.com/feeds/news/rss.xml,200,ok,25,0,
+candidate,Sport,BBC Football,https://feeds.bbci.co.uk/sport/football/rss.xml,200,ok,58,-1,
+candidate,Science,ScienceDaily,https://www.sciencedaily.com/rss/all.xml,200,ok,60,0,
+candidate,Science,Phys.org,https://phys.org/rss-feed/,200,ok,30,0,
+candidate,Science,Live Science,https://www.livescience.com/feeds/all,200,ok,50,0,https://www.livescience.com/feeds.xml
+candidate,Science,Quanta Magazine,https://www.quantamagazine.org/feed/,200,ok,5,1,
+candidate,Science,Smithsonian Magazine,https://www.smithsonianmag.com/rss/latest_articles/,200,ok,10,0,
+candidate,History,HistoryExtra,https://www.historyextra.com/feed/,403,http,,,
+candidate,History,Archaeology Magazine,https://archaeology.org/feed/,200,ok,10,0,
+candidate,History,Ancient Origins,https://www.ancient-origins.net/rss.xml,200,notfeed,,,
+candidate,Music,Stereogum,https://www.stereogum.com/feed/,200,ok,40,0,https://stereogum.com/feed
+candidate,Music,Metal Injection,https://metalinjection.net/feed,200,ok,25,0,
+candidate,Music,Guitar World,https://www.guitarworld.com/feeds/all,200,ok,50,0,https://www.guitarworld.com/feeds.xml
+candidate,Entertainment,Collider,https://collider.com/feed/,200,ok,10,0,
+candidate,Entertainment,Screen Rant,https://screenrant.com/feed/,200,ok,10,0,
+candidate,Entertainment,AV Club,https://www.avclub.com/rss,200,notfeed,,,https://www.avclub.com/rss.xml
+candidate,Business,MarketWatch,https://feeds.marketwatch.com/marketwatch/topstories/,200,ok,10,0,https://feeds.content.dowjones.io/public/rss/mw_topstories
+candidate,Business,Morning Brew,https://www.morningbrew.com/daily/rss,403,http,,,
+candidate,CRO VIJESTI,Index – Sport,https://www.index.hr/rss/sport,200,ok,150,0,
+candidate,CRO VIJESTI,Index – Hrvatska,https://www.index.hr/rss/vijesti-hrvatska,200,ok,150,0,
+candidate,CRO VIJESTI,Index – Svijet,https://www.index.hr/rss/vijesti-svijet,200,ok,150,0,
+candidate,CRO VIJESTI,Index – Tenis,https://www.index.hr/rss/sport-tenis,200,ok,17,0,
+candidate,CRO VIJESTI,24sata Sport,https://www.24sata.hr/feeds/sport.xml,200,ok,20,0,
+candidate,CRO VIJESTI,24sata Tech,https://www.24sata.hr/feeds/tech.xml,200,ok,20,0,
+candidate,CRO VIJESTI,Dnevnik.hr,https://dnevnik.hr/rss/,200,ok,10,0,https://dnevnik.hr/assets/feed/articles
+candidate,CRO VIJESTI,Slobodna Dalmacija,https://slobodnadalmacija.hr/feed,200,ok,50,0,
+candidate,CRO VIJESTI,Novi list,https://www.novilist.hr/feed/,200,ok,10,0,
+candidate,News,Forbes – Business (via Google News),https://news.google.com/rss/search?q=when:7d+site:forbes.com&hl=en-US&gl=US&ceid=US:en,200,ok,100,0,
