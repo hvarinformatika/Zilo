@@ -76,6 +76,6 @@ http.createServer(async (req, res) => {
   const p = path.join(PUB, name);
   fs.readFile(p, (err, data) => {
     if (err) { res.writeHead(404); return res.end("Not found"); }
-    res.writeHead(200, { "content-type": MIME[path.extname(p)] || "application/octet-stream" }); res.end(data);
+    res.writeHead(200, { "content-type": MIME[path.extname(p)] || "application/octet-stream", "cache-control": "no-cache" }); res.end(data);
   });
 }).listen(PORT, () => console.log("Zulse running on port " + PORT));
