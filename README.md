@@ -2,6 +2,22 @@
 
 A mobile-friendly news reader with a publisher-led editorial reading view. Zulse loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Embedded third-party media loads only when tapped. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
 
+### Editorial article view (v13)
+
+All stories use a single-column editorial layout. Publisher headers and layout
+tables are normalized; logos and metadata are kept separate from article text.
+The reader prefers an identifiable article-body element, falls back to
+Readability or other public prose containers, and uses the feed's supplied HTML
+when available. Lead images, captions, hyperlinks, data tables, supported
+video/audio, and tap-to-load social posts remain in the reading flow. A preview
+is clearly identified and can be retried if the fetch is incomplete.
+Redirected articles use their final URL to resolve relative media and links.
+
+Like any RSS reader, Zulse cannot guarantee full text for every publisher:
+paywalls, sign-in requirements, bot challenges, JavaScript-only pages and
+publisher restrictions are respected rather than bypassed. The original link
+is always present. The reader does not extract hidden structured-data bodies.
+
 ## Run locally
 
 Requires Node 18 or later. Run `npm start` and open http://localhost:3000.
@@ -37,3 +53,7 @@ Choose **Connect Inoreader** in Zulse. Sign in on Inoreader's consent page. Zuls
 Feedly requires an approved OAuth client and API access. Register the callback `https://YOUR-APP.onrender.com/auth/feedly/callback`. Configure `FEEDLY_ID`, `FEEDLY_SECRET` and, if needed, `PUBLIC_URL` in Render. Choose **Connect Feedly**. For eligible accounts, there is also a one-time Feedly API-token import option. OPML is the fallback without API credentials.
 
 Never commit provider credentials or access tokens to GitHub. On an installed iOS web app, OAuth redirects may open Safari; if the consent flow cannot return to the same web session, use Safari for the import or import OPML directly in the installed app.
+
+## Regression check
+
+Run `node tests/editorial.test.cjs` from the repository root to verify the article markup safeguards, image matching and proxy fallback behavior.
