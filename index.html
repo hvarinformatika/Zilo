@@ -290,6 +290,17 @@ html[data-layout="mosaic"] .tile:before{background:linear-gradient(transparent 6
 html[data-layout="mosaic"] .tile > span.tile-title{width:100%;margin:0;background:rgba(0,0,0,.52);color:#fff;border-radius:5px;padding:4px 5px;line-height:1.18;font-size:clamp(11px,3vw,12px);font-weight:700;-webkit-line-clamp:2;text-align:left;text-shadow:0 1px 2px #0008;overflow-wrap:anywhere}
 html[data-layout="mosaic"] .tile .mosaic-initial{position:absolute;inset:0 0 18%;display:grid;place-items:center;background:transparent;color:#fff;font-size:34px;font-weight:800;opacity:.78}
 html[data-layout="mosaic"] .tile .tile-publisher{position:relative;align-self:flex-start;display:block;padding:3px 6px;margin-bottom:3px;background:rgba(0,0,0,.56);color:white;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;font-weight:700;border-radius:6px}
+/* Optional chronological timeline; publisher shelves stay unchanged. */
+.directory-today{width:100%;margin:2px 0 6px;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--bg);display:flex;align-items:center;gap:12px;text-align:left}
+.directory-today[aria-current="page"]{border-color:var(--ac);background:var(--acc)}
+.directory-today svg{width:21px;height:21px;flex:none;stroke:var(--ac);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.directory-today span{flex:1;min-width:0;font-weight:800}.directory-today small{display:block;color:var(--mute);font-size:12px;font-weight:500;margin-top:3px}
+.directory-today i{font-style:normal;color:var(--mute);font-size:19px}
+.today-feed{padding:0 12px;gap:8px}.today-feed .card{border-radius:13px}.today-feed .row{padding:11px;gap:11px;align-items:center}
+.today-feed .card h3{font-size:16px;line-height:1.25;font-weight:750;margin:4px 0;overflow-wrap:anywhere}
+.today-feed .pub{font-size:11px;text-transform:none;letter-spacing:0;max-width:100%;overflow-wrap:anywhere}
+.today-feed .pub i{flex:none}.today-feed .sq{width:78px;height:78px;border-radius:9px}.today-feed .m{font-size:11px;margin:3px 0 0;overflow-wrap:anywhere}
+.today-more{display:block;margin:14px auto 0;padding:12px 20px;border:1px solid var(--line);background:var(--s);border-radius:13px;font-weight:750;color:var(--ink)}
 #nav button[hidden],.cr[hidden],.ch[hidden]{display:none!important}
 html:not([data-layout="modern"]) #nav{width:min(190px,calc(100% - 128px))}
 html:not([data-layout="modern"]) #nav .ind{width:calc((100% - 8px)/2)}
@@ -1111,13 +1122,33 @@ function starterHTML(){
   const all=starterFeeds();
   return `<div class="sheet glass"><button class="organizer-back" data-add>‹ Discover sources</button><h2 class="organizer-title">Starter collection</h2><p class="note">Optional collection of ${all.length} news feeds. Add all or select individual sources from Discover.</p><button class="done" data-starter-merge>Add starter collection</button>${BASE.map(fo=>`<b class="ch">${esc(fo.n)}</b><p class="note">${all.filter(f=>f.folder===fo.n).length} feeds</p>`).join("")}<button class="act" data-add>Cancel</button></div>`;
 }
+const TODAY_BATCH=60;let todayLimit=TODAY_BATCH;
+function todayStories(articles=all()){
+  const seen=new Set(),known=a=>!a.dateUnknown&&Number.isFinite(a.ts)&&a.ts>0;
+  return articles.filter(a=>vis(a)).sort((a,b)=>Number(known(b))-Number(known(a))||(Number(b.ts)||0)-(Number(a.ts)||0)).filter(a=>{if(seen.has(a.id))return false;seen.add(a.id);return true});
+}
+function todayStamp(a){
+  const n=Number(a.ts);if(a.dateUnknown||!Number.isFinite(n)||n<=0)return "Publication time unavailable";
+  const d=new Date(n),now=new Date(),time=d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"});
+  return d.toDateString()===now.toDateString()?time:d.toLocaleDateString(undefined,{month:"short",day:"numeric"})+" · "+time;
+}
+function mosaicTodayHTML(){
+  const rows=todayStories();
+  if(!rows.length&&!FO().some(fo=>fo.feeds.length))return emptyLibrary();
+  if(!rows.length)return LOADED?'<p class="empty">You’re all caught up. Pull down for new stories.</p>':'<div class="sk"></div><div class="sk"></div>';
+  return `<div class="list today-feed" aria-label="All stories, newest first">${rows.slice(0,todayLimit).map(a=>{REG[a.id]=a;return `<div class="card${rdc(a)}"><button class="row" data-o="${esc(a.id)}"> <div class="tx">${pub(a)}<h3>${esc(a.t)}</h3><div class="m">${esc(a.f)} · ${esc(todayStamp(a))}</div></div><div class="sq" style="background:${col(a.f)}">${esc((a.src||"?")[0])}${bgi(a)}</div></button></div>`}).join("")}</div>${rows.length>todayLimit?'<button class="today-more" data-today-more>Show more stories</button>':""}`;
+}
+function selectMosaicToday(){
+  if(S.layout!=="mosaic")return;
+  shut();selOff();S.mosaicToday=true;todayLimit=TODAY_BATCH;S.v="home";scrollTo(0,0);draw(false);scrollTo(0,0);lastY=0;
+}
 function sourceDirectoryHTML(){
   const groups=FO().map(fo=>{const feeds=orderedFeeds(fo);return `<section class="directory-group"><h3>${esc(fo.n)}</h3>${feeds.map(f=>`<div class="directory-row"><button class="directory-jump" data-jump-feed="${esc(f.url)}" data-jump-topic="${esc(fo.n)}"><span>${esc(f.name)}</span><span aria-hidden="true">›</span></button></div>`).join("")}</section>`}).join("");
-  return `<div class="sheet glass"><b>My sources</b><div class="directory-actions"><button data-add>Add source</button><button data-ord>Organize</button></div>${groups||'<p class="note">No sources yet. Add a feed to get started.</p>'}<button class="act" data-subs>Manage subscriptions</button><button class="done" data-cl>Done</button></div>`;
+  return `<div class="sheet glass"><b>My sources</b><button class="directory-today" data-mosaic-today${S.mosaicToday?' aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Today<small>All topics · newest first</small></span><i aria-hidden="true">›</i></button><div class="directory-actions"><button data-add>Add source</button><button data-ord>Organize</button></div>${groups||'<p class="note">No sources yet. Add a feed to get started.</p>'}<button class="act" data-subs>Manage subscriptions</button><button class="done" data-cl>Done</button></div>`;
 }
 function jumpToMosaicFeed(topic,url){
   if(S.layout!=="mosaic"||!FO().some(fo=>fo.n===topic&&fo.feeds.some(f=>f.url===url)))return;
-  shut();S.v="home";
+  shut();S.v="home";S.mosaicToday=false;
   if(S.sourceTopic!=="All"&&S.sourceTopic!==topic){S.sourceTopic=topic;persist()}
   draw(false);
   const row=[...document.querySelectorAll("#main [data-source-row]")].find(el=>el.dataset.sourceRow===url&&el.dataset.sourceFolder===topic);
@@ -1126,7 +1157,7 @@ function jumpToMosaicFeed(topic,url){
 function sourceTopicChips(){
   const topics=["All",...FO().map(x=>x.n)];
   if(!topics.includes(S.sourceTopic))S.sourceTopic="All";
-  return `<div class="chips">${topics.map(f=>`<button class="chip ${S.sourceTopic===f?"on":""}" data-source-topic="${esc(f)}" aria-pressed="${S.sourceTopic===f}">${esc(f)}</button>`).join("")}<button class="chip" data-source-directory>My sources</button></div>`;
+  return `<div class="chips">${S.mosaicToday?'<button class="chip on" data-mosaic-today aria-pressed="true">Today</button>':""}${topics.map(f=>`<button class="chip ${!S.mosaicToday&&S.sourceTopic===f?"on":""}" data-source-topic="${esc(f)}" aria-pressed="${!S.mosaicToday&&S.sourceTopic===f}">${esc(f)}</button>`).join("")}<button class="chip" data-source-directory>My sources</button></div>`;
 }
 // Keep the publisher's words and negations; only drop format labels and
 // shorten at a word boundary. Full titles remain in the accessible name and reader.
@@ -1199,7 +1230,7 @@ function home(){
   }
   return h+"</div>";
 }
-function sourceShelfView(){return S.layout==="mosaic"&&S.v==="home"?"home":S.layout==="modern"&&S.v==="src"?"src":null}
+function sourceShelfView(){return S.layout==="mosaic"&&S.v==="home"&&!S.mosaicToday?"home":S.layout==="modern"&&S.v==="src"?"src":null}
 function sourceShelfKey(fo,url){return (S.layout==="mosaic"?"mosaic|":S.layout==="magazine"?"magazine|":"")+fo+"|"+url}
 function sourceRowElement(url){return [...document.querySelectorAll("#main [data-source-row]")].find(row=>row.dataset.sourceRow===url)}
 function sourceRowFeedback(row,state,text){
@@ -1283,12 +1314,12 @@ function saved(){
 }
 const TT={home:"Today",src:"Sources",saved:"Saved"},VI=["home","src","saved"];
 const tabOrder=()=>S.layout==="modern"?VI:["home","saved"];
-const tabTitle=v=>v==="home"&&S.layout==="magazine"?(S.f==="All"?"Top Stories":S.f):v==="home"&&S.layout==="mosaic"?(S.sourceTopic==="All"?"My News":S.sourceTopic):TT[v];
+const tabTitle=v=>v==="home"&&S.layout==="magazine"?(S.f==="All"?"Top Stories":S.f):v==="home"&&S.layout==="mosaic"?(S.mosaicToday?"Today":S.sourceTopic==="All"?"My News":S.sourceTopic):TT[v];
 const viewCache=new Map(),viewY=new Map();let mountedView=null,viewRevision=0,warmTimer=0,tabFrame=0,tabWanted=null,tabRestoreUntil=0;
-const viewKey=v=>[VER,viewRevision,S.layout,S.rd,S.hue,S.colorStyle,S.colorOrigin,v==="home"?(S.layout==="mosaic"?S.sourceTopic:S.f+"|"+(S.layout==="magazine"?magazinePublisher:"")):"",(S.order||[]).join(),(S.feedOrder||[]).join()].join("|");
+const viewKey=v=>[VER,viewRevision,S.layout,S.rd,S.hue,S.colorStyle,S.colorOrigin,v==="home"?(S.layout==="mosaic"?JSON.stringify([!!S.mosaicToday,S.sourceTopic,S.mosaicToday?todayLimit:0]):S.f+"|"+(S.layout==="magazine"?magazinePublisher:"")):"",(S.order||[]).join(),(S.feedOrder||[]).join()].join("|");
 function makeView(v){
   const node=document.createElement("div"),dt=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}).toUpperCase();let body;
-  if(v==="home")body=S.layout==="magazine"?magazineHome():S.layout==="mosaic"?sourceTopicChips()+srcs():home();
+  if(v==="home")body=S.layout==="magazine"?magazineHome():S.layout==="mosaic"?sourceTopicChips()+(S.mosaicToday?mosaicTodayHTML():srcs()):home();
   else if(v==="src")body=`<div class="chips" style="padding-bottom:6px"><button class="chip on" data-add>+ Add sources</button><button class="chip" data-ord>Organize topics &amp; sources</button></div>`+srcs();
   else body=saved();
   node.className="view";node.innerHTML=`<div class="lt"><small>${esc(dt)}<span id="stat">${ST?" · "+esc(ST):""}</span></small><h1>${esc(tabTitle(v))}</h1></div>`+body;
@@ -1337,7 +1368,7 @@ function sectionAfterSwipe(current,topics,dx,dy){
 }
 function selectFeedTopic(topic,source=false){
   if(!["All",...FO().map(f=>f.n)].includes(topic))return;
-  if(source){S.sourceTopic=topic;persist()}else{S.f=topic;magazinePublisher=""}
+  if(source){S.mosaicToday=false;S.sourceTopic=topic;persist()}else{S.f=topic;magazinePublisher=""}
   scrollTo(0,0);draw(false);lastY=scrollY;
 }
 const LAYOUTS=[["modern","Modern","Current Zilo"],["magazine","Magazine","Zite-inspired"],["mosaic","Mosaic","Pulse-inspired"]];
@@ -1346,10 +1377,10 @@ function layoutChoices(){
 }
 function switchLayout(layout){
   if(!LAYOUTS.some(x=>x[0]===layout)||layout===S.layout)return;
-  selOff();S.layout=layout;S.v="home";magazinePublisher="";if(layout==="mosaic"&&!FO().some(x=>x.n===S.sourceTopic))S.sourceTopic="All";
+  selOff();S.mosaicToday=false;S.layout=layout;S.v="home";magazinePublisher="";if(layout==="mosaic"&&!FO().some(x=>x.n===S.sourceTopic))S.sourceTopic="All";
   persist();theme();viewCache.clear();viewY.clear();mountedView=null;scrollTo(0,0);lastY=0;VER++;draw(false);replaceSheet(setHTML(),true);
 }
-const VERSION="v31";
+const VERSION="v32";
 window.addEventListener("pagehide",persist);
 function settingsIcon(name){
   const paths={backup:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 9h8M8 13h8M8 16h3"/>',add:'<path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="10"/>',manage:'<path d="M5 6h14M5 12h14M5 18h14M8 3v6M16 9v6M10 15v6"/>',export:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',refresh:'<path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/>',photo:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 6-5 4 3 4-5 4 4"/>',color:'<circle cx="12" cy="12" r="8"/><path d="M12 4c4 4 4 12 0 16M4 12h16"/>',nature:'<path d="m3 18 7-11 5 7 3-4 3 8H3Z"/><circle cx="17" cy="6" r="2"/>',shortcut:'<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>',tune:'<path d="M5 6h14M5 12h14M5 18h14M9 4v4M15 10v4M10 16v4"/>',history:'<path d="M3 11a9 9 0 1 1 2.5 7M3 4v7h7M12 7v5l3 2"/>'};
@@ -2795,6 +2826,8 @@ document.addEventListener("click",e=>{
   else if(d.tuneStory){const a=REG[d.tuneStory]||(S.cur?.id===d.tuneStory?S.cur:null);if(a)sheet(tuneHTML(a))}
   else if(d.tuneGroup){const a=REG[d.tuneId]||(S.cur?.id===d.tuneId?S.cur:null);if(a&&setTastePreference(d.tuneGroup,d.tuneGroup==="sourcePrefs"?a.src:a.f,Number(d.tuneValue)))replaceSheet(tuneHTML(a),true)}
   else if(d.clearPreference){if(setTastePreference(d.clearPreference,d.preferenceKey,0))replaceSheet(recommendationsHTML(),true)}
+  else if(d.mosaicToday!==undefined){selectMosaicToday()}
+  else if(d.todayMore!==undefined){if(S.layout==="mosaic"&&S.mosaicToday){todayLimit+=TODAY_BATCH;draw(false)}}
   else if(d.sourceTopic){selectFeedTopic(d.sourceTopic,true)}
   else if(d.sourceDirectory!==undefined){sheet(sourceDirectoryHTML())}
   else if(d.newTopic!==undefined)replaceSheet(topicEditor())
@@ -2844,7 +2877,7 @@ document.addEventListener("click",e=>{
   else if(d.manageAddBack!==undefined){organizerTopic=addTopicTarget||null;sheet(ordHTML())}
   else if(d.subs!==undefined){organizerTopic=null;sheet(ordHTML())}
   else if(t.id==="fab")sheet(fabHTML())
-  else if(d.mk){shut();if(d.mk==="all")markIds(all().filter(a=>(S.v==="home"?(S.layout==="mosaic"?(S.sourceTopic==="All"||a.f===S.sourceTopic):(S.f==="All"||a.f===S.f)):true)&&vis(a)&&a.ts).map(a=>a.id));else if(d.mk==="hide"){setReadMode("hide");draw();toast("Read articles hidden")}else selOn()}
+  else if(d.mk){shut();if(d.mk==="all")markIds(all().filter(a=>(S.v==="home"?(S.layout==="mosaic"?(S.mosaicToday||S.sourceTopic==="All"||a.f===S.sourceTopic):(S.f==="All"||a.f===S.f)):true)&&vis(a)&&a.ts).map(a=>a.id));else if(d.mk==="hide"){setReadMode("hide");draw();toast("Read articles hidden")}else selOn()}
   else if(d.selgo!==undefined){if(SEL){markIds([...SEL]);selOff()}}
   else if(d.selx!==undefined)selOff()
   else if(d.undo!==undefined){if(undoFn)undoFn();undoFn=null;$("#toast").classList.remove("on")}

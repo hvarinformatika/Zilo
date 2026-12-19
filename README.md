@@ -4,6 +4,13 @@ Formerly Zulse. **v27** changes the app’s display name, install title, package
 
 A mobile-friendly news reader with a publisher-led editorial reading view. Zilo loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Supported third-party media loads near the viewport by default; switch to tap-to-load in Settings. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
 
+### Optional Today timeline for Mosaic (v32)
+
+- Mosaic keeps its normal topic and horizontal publisher shelves. Open **My sources** (the source-directory icon or chip) and choose **Today** for a compact chronological, cross-topic timeline. Selecting a regular topic or jumping to a publisher returns to the ordinary shelves.
+- The timeline shows the publisher, topic and publication time; all available stories from followed feeds are sorted newest-first, without personalization reordering or publisher limits. Repeated article IDs are deduplicated and stories with unknown publication dates are clearly labeled at the end. Older stories remain available with Show more stories (60 at a time).
+- The timeline shares the usual read/dim/hide behavior, global pull-to-refresh, saved stories, article reader animations and Mark as read action. It is an optional view, not a subscription topic or a new default; reopening the app returns to the previously selected ordinary Mosaic topic.
+- Regression tests: `node tests/today.test.cjs` plus mobile-browser navigation, pagination, reading, and refresh test.
+
 ### Encrypted local backup & restore (v31)
 
 - Open Settings → Backup & restore → Local backup & restore. Create a password (at least eight characters), prepare the backup, and save the dated JSON file using the iOS share sheet (Save to Files) or the browser download. All encryption and file handling happen locally, with no backup upload or cloud account requirement.
