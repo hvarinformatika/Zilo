@@ -37,6 +37,27 @@ ratings without touching reading history, saved stories or subscriptions.
 All three layouts share these data, light/dark settings and reader options.
 The selected layout is saved locally; Mosaic starts on Sources.
 
+### Dynamic color and gestures (v16)
+
+Open Settings → Color personality for Tonal, Vibrant, Pastel, Expressive,
+Neutral or Monochrome. Choose one of 18 preset hues, a custom color, or
+**Match wallpaper** to select an image from the device. Image sampling is
+performed locally; only up to five derived color seeds and the selected theme
+are saved. The app creates coordinated light/dark color roles with contrast
+checks and gamut mapping. Fixed light/dark surface presets remain available.
+Selecting a wallpaper palette activates dynamic surfaces.
+
+An iPhone web app cannot directly inspect or automatically track the system
+wallpaper. Select the image again when the wallpaper changes. The screenshot
+or photo itself is not uploaded or saved by Zulse.
+
+The top-right refresh button is removed. Pull down at the top of the feed
+or source rows to request fresh data, or use the Settings → Refresh feeds
+accessibility fallback. Horizontal source swipes remain independent.
+The back button and edge gesture now use the same uniform dismissal
+trajectory toward the source card, with interactive progress and a smooth
+continuation when the gesture is released.
+
 ## Run locally
 
 Requires Node 18 or later. Run `npm start` and open http://localhost:3000.
@@ -75,4 +96,4 @@ Never commit provider credentials or access tokens to GitHub. On an installed iO
 
 ## Regression check
 
-Run `node tests/editorial.test.cjs`, `node tests/motion.test.cjs`, and `node tests/layouts.test.cjs` from the repository root to verify the article markup safeguards, image matching and proxy fallback behavior.
+Run `node tests/editorial.test.cjs`, `node tests/motion.test.cjs`, `node tests/layouts.test.cjs`, and `node tests/theme.test.cjs` from the repository root to verify the article markup safeguards, image matching and proxy fallback behavior.

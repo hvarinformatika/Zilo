@@ -4,11 +4,21 @@ const state={open:true},calls=[],timers=[],card={isConnected:true,style:{opacity
 const makeNode=()=>({style:{},animate(frames,options){const anim={frames,options,cancelled:false,cancel(){this.cancelled=true},finished:new Promise(()=>{})};calls.push(anim);return anim}});
 const RD=Object.assign(makeNode(),{classList:{contains:n=>n==='open'&&state.open,add(){},remove(){state.open=false}},replaceChildren(){},querySelectorAll:()=>[]});
 const SC=makeNode();
-const ctx={RD,SC,innerWidth:390,innerHeight:844,S:{cur:{id:'a'}},HID:card,returnCard:card,motionId:0,readerRun:0,closing:false,prefetchTimer:0,closeAnimations:[],closeTimer:0,OPENED:['a'],reduced:()=>false,boxOf:()=>card,clearTimeout(){},setTimeout(fn,ms){timers.push({fn,ms});return timers.length},getComputedStyle:x=>x===RD?{transform:'matrix(0.94, 0, 0, 0.94, 78, 4)',opacity:'1'}:{opacity:'.25'},sweep:ids=>calls.push({sweep:[...ids]}),warmViews(){},feedRefreshPending:false};
-vm.createContext(ctx);vm.runInContext(js.slice(js.indexOf('function closeRect('),js.indexOf('function collapse(')),ctx);
+const ctx={RD,SC,innerWidth:390,innerHeight:844,S:{cur:{id:'a'}},HID:card,returnCard:card,motionId:0,readerRun:0,closing:false,prefetchTimer:0,closeAnimations:[],closeTimer:0,dismissDrag:null,OPENED:['a'],reduced:()=>false,boxOf:()=>card,clearTimeout(){},setTimeout(fn,ms){timers.push({fn,ms});return timers.length},getComputedStyle:x=>x===RD?{transform:'matrix(0.94, 0, 0, 0.94, 78, 4)',opacity:'1'}:{opacity:'.25'},sweep:ids=>calls.push({sweep:[...ids]}),warmViews(){},feedRefreshPending:false};
+vm.createContext(ctx);vm.runInContext(js.slice(js.indexOf('function dragBack('),js.indexOf('function collapse(')),ctx);
 const rect=vm.runInContext('closeRect(HID)',ctx);assert.equal(rect.width,60);assert.equal(rect.height,148);assert.match(vm.runInContext('closeTarget(closeRect(HID))',ctx),/scale\(0\.15[\d]+\)$/);
-assert.match(vm.runInContext('closeTarget(null)',ctx),/scale\(\.96\)/);
+assert.match(vm.runInContext('closeTarget(null)',ctx),/scale\(0?\.96\)/);
 vm.runInContext('closeR("zoom")',ctx);assert.equal(card.style.opacity,'');assert.equal(ctx.closing,true);assert.equal(calls.length,3);assert.equal(calls[0].frames[0].transform,'matrix(0.94, 0, 0, 0.94, 78, 4)');assert.equal(calls[0].options.duration,420);assert.equal(calls[1].frames[1].offset,.36);assert.equal(calls[1].frames.at(-1).opacity,0);
 timers.find(t=>t.ms===505).fn();assert.equal(state.open,false);assert.equal(ctx.closing,false);assert.ok(calls.slice(0,3).every(a=>a.cancelled));assert.equal(calls.length,3);timers.find(t=>t.ms===130).fn();assert.deepEqual(calls.at(-1).sweep,['a']);
+// A swipe uses the same destination and intermediate frame as button dismissal.
+state.open=true;calls.length=0;timers.length=0;ctx.S.cur={id:"a"};ctx.HID=card;ctx.returnCard=card;ctx.dismissDrag=null;ctx.OPENED=["a"];RD.style={};SC.style={};card.style.opacity="0";
+ctx.getComputedStyle=x=>x===RD?{transform:RD.style.transform||"none",opacity:String(RD.style.opacity??1)}:{opacity:String(SC.style.opacity??.35)};
+vm.runInContext('dragBack(innerWidth*.38)',ctx);
+assert.ok(Math.abs(ctx.dismissDrag.progress-.5)<1e-8);
+const midway=vm.runInContext('dismissFrame(dismissDrag.plan,.5)',ctx);
+assert.equal(RD.style.transform,midway.transform);assert.equal(RD.style.opacity,midway.opacity);assert.equal(card.style.opacity,"");
+const goal=vm.runInContext('dismissFrame(dismissDrag.plan,1).transform',ctx);
+vm.runInContext('closeR("zoom")',ctx);assert.equal(calls[0].frames[0].transform,midway.transform);assert.equal(calls[0].frames.at(-1).transform,goal);assert.equal(calls[0].options.duration,210);
+assert.match(html,/function back\(\)\{dismissArticle\(\)\}/);assert.match(html,/if\(q\.on===1\)\{if\(q\.dx>innerWidth\*\.25\|\|v>\.5\)back\(\)/);
 assert.match(html,/\.filter\(vis\)\.slice\(0,10\)\.map\(a=>`<button class="tile/);assert.match(html,/\.strip\{[^}]*overflow-x:auto/);
 console.log('PASS: clipped card geometry, uniform scaling, current swipe transform, coordinated fade/cleanup, delayed read-card sweep and ten-article source limit');
