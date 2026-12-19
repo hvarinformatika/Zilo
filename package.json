@@ -1,1 +1,1 @@
-{"name":"zulse","version":"1.0.0","description":"Self-hosted live RSS reader with automatic reader mode","scripts":{"start":"node server.js"},"engines":{"node":">=18"}}
+{"name":"zilo","version":"1.0.0","description":"Zilo — self-hosted live RSS reader with magazine articles","scripts":{"start":"node server.js"},"engines":{"node":">=18"}}

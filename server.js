@@ -1,4 +1,4 @@
-// Zulse server: serves the app and a small proxy that fetches feeds/articles for the browser.
+// Zilo server: serves the app and a small proxy that fetches feeds/articles for the browser.
 // No dependencies. Needs Node 18+. Optional: set ACCESS_KEY to require a key.
 const http = require("http"), fs = require("fs"), path = require("path"), dns = require("dns").promises;
 const PORT = process.env.PORT || 3000, KEY = process.env.ACCESS_KEY || "";
@@ -229,7 +229,7 @@ async function handlePalette(req,res,url){
     try{return json(res,200,{palette:await randomNature(url.searchParams.get("theme")||"nature")})}catch(e){return json(res,e.status||502,{error:e.status?e.message:"Wallpaper service is unavailable. Try again later."})}
   }
   if(url.pathname!=="/api/palette/sync")return json(res,404,{error:"Not found"});
-  const channel=channelKey(req);if(!channel)return json(res,400,{error:"A valid Zulse palette sync code is required."});
+  const channel=channelKey(req);if(!channel)return json(res,400,{error:"A valid Zilo palette sync code is required."});
   trimPaletteMap(paletteUpdates,PALETTE_TTL,500);
   if(req.method==="GET")return json(res,200,{update:paletteUpdates.get(channel)||null});
   if(req.method==="DELETE"){paletteUpdates.delete(channel);savePaletteFile();return json(res,200,{ok:true})}
@@ -296,7 +296,7 @@ http.createServer(async (req, res) => {
   const callback=/^\/auth\/(inoreader|feedly)\/callback$/.exec(url.pathname);
   if(callback){
     const kind=callback[1],p=providers[kind],state=url.searchParams.get("state"),session=pendingAuth.get(state),held=cookies(req).zulse_oauth;
-    if(!configured(p)||!state||held!==state||session?.kind!==kind||session.until<Date.now())return json(res,400,{error:"Sign-in expired. Return to Zulse and try again."});
+    if(!configured(p)||!state||held!==state||session?.kind!==kind||session.until<Date.now())return json(res,400,{error:"Sign-in expired. Return to Zilo and try again."});
     pendingAuth.delete(state);const secure=session.redirect.startsWith("https:"),clear=cookie("zulse_oauth","",`/auth/${kind}/callback`,0,secure);
     if(url.searchParams.has("error")||!url.searchParams.get("code")){res.writeHead(303,{location:"/#import=denied","set-cookie":clear});return res.end()}
     try{
@@ -312,5 +312,5 @@ http.createServer(async (req, res) => {
     if (err) { res.writeHead(404); return res.end("Not found"); }
     res.writeHead(200, { "content-type": MIME[path.extname(p)] || "application/octet-stream", "cache-control": "no-cache" }); res.end(data);
   });
-}).listen(PORT, () => console.log("Zulse running on port " + PORT));
+}).listen(PORT, () => console.log("Zilo running on port " + PORT));
 

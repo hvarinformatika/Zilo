@@ -1,6 +1,8 @@
-# Zulse (self-hosted)
+# Zilo (self-hosted)
 
-A mobile-friendly news reader with a publisher-led editorial reading view. Zulse loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Supported third-party media loads near the viewport by default; switch to tap-to-load in Settings. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
+Formerly Zulse. **v27** changes the app’s display name, install title, package label and exported OPML filename to Zilo. Existing installations intentionally continue using the same origin, storage keys, cookies, publisher request identity and palette-sync header (`X-Zulse-Palette-Key`), so subscriptions, saved articles, preferences, and the wallpaper Shortcut remain compatible.
+
+A mobile-friendly news reader with a publisher-led editorial reading view. Zilo loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Supported third-party media loads near the viewport by default; switch to tap-to-load in Settings. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
 
 ### Quiet glass reader toolbar (v26)
 
@@ -12,7 +14,7 @@ A mobile-friendly news reader with a publisher-led editorial reading view. Zulse
 
 - The original main navigation is unchanged. The reader now uses a matching floating icon-and-label toolbar (Magazine, Save, Text, Share, Web), with theme-aware translucent material, outlines, highlights and clearly selected controls. Common app actions, topic selectors, source-management controls, and preferences share this glass treatment. Only floating chrome uses backdrop blur to avoid taxing long scrolling lists.
 - Back is a separate outlined glass button in the lower-left thumb area. It hides while the article scrolls in either direction and returns 700 ms after the final scroll event, without changing article dimensions or hiding the persistent action bar.
-- A completed right swipe anywhere in normal article content invokes the same full card-shrink animation as tapping Back, in Modern, Magazine and Mosaic. There is no separate finger-driven scale, shortened fade, or interrupted animation. Canceled and short swipes do not dismiss. Leftward article swipes still advance; home topic and source-row gestures remain unchanged. The extreme iOS browser edge gesture is controlled by Safari/the operating system; Zulse also reserves a narrow in-app swipe strip immediately inside the reader.
+- A completed right swipe anywhere in normal article content invokes the same full card-shrink animation as tapping Back, in Modern, Magazine and Mosaic. There is no separate finger-driven scale, shortened fade, or interrupted animation. Canceled and short swipes do not dismiss. Leftward article swipes still advance; home topic and source-row gestures remain unchanged. The extreme iOS browser edge gesture is controlled by Safari/the operating system; Zilo also reserves a narrow in-app swipe strip immediately inside the reader.
 - Verified by regression tests and a mobile Chromium touch simulation at 320px and 390px widths. The test compared actual animation keyframes and options for Back versus swipe in all layouts, checked the icon and label fit, saved state, and the scroll-idle Back button. Physical iOS Safari testing is still needed.
 
 ### Magazine reader and inline media (v24)
@@ -29,7 +31,7 @@ A mobile-friendly news reader with a publisher-led editorial reading view. Zulse
 - **Settings → Manage topics & subscriptions** is the shared manager in all three layouts. Use drag handles for sorting, tap a publisher to edit its name, RSS URL and topic, or tap the topic's options button. A right swipe or long press opens editing; a left swipe opens a removal confirmation rather than silently deleting anything. Removing a nonempty topic offers moving its feeds into another topic instead. Check one URL or all subscriptions from this manager. An unavailable feed is not automatically removed.
 - Export your current subscriptions and topic hierarchy to a standards-compatible OPML file. On iOS the system share sheet can save or send the file; the browser-download fallback works elsewhere. OPML is a subscription backup, not a backup of saved articles, reading history, or appearance settings.
 - Modern now keeps the tab bar visible and handles taps directly on touch release. Rightward in-app article swipes use the same live card-shrink animation and cleanup as the Back button; the system's native browser edge navigation is still controlled by the operating system. Magazine's existing left/right topic navigation is retained with a subtle transition.
-- Choose appropriately sized publisher images from RSS media and responsive image sets, and prefer high resolution publisher images in the opened reader. Known image CDN resize parameters are adjusted conservatively. Source images are retained as fallbacks; signed and unknown URLs are not rewritten. If publishers provide only low resolution or inaccessible photos, Zulse cannot invent a genuine higher resolution picture.
+- Choose appropriately sized publisher images from RSS media and responsive image sets, and prefer high resolution publisher images in the opened reader. Known image CDN resize parameters are adjusted conservatively. Source images are retained as fallbacks; signed and unknown URLs are not rewritten. If publishers provide only low resolution or inaccessible photos, Zilo cannot invent a genuine higher resolution picture.
 - On December 19, 2026 a direct request audit tested 199 original unique URLs (148 returned nonempty current/undated RSS or Atom, 42 HTTP errors, 4 timeouts/transport errors, 4 stale, 1 empty) and 76 additional candidates (65 returned current/undated feeds). Results are in [the audit CSV](docs/feed-audit-2026-12-19.csv). The catalog now has 202 entries; 16 unverified entries are labeled rather than advertised as working. Confirmed redirect and legacy URL aliases migrate active subscriptions; blocked or stale custom sources can be repaired in the manager. This audit was run from a separate network location, not the user's authenticated Render instance, so live availability can vary. Google News alternatives are explicitly labeled and never silently substituted.
 
 ### Navigation, shared organization and feed reliability (v22)
@@ -52,7 +54,7 @@ video/audio, and supported social posts remain in the reading flow. A preview
 is clearly identified and can be retried if the fetch is incomplete.
 Redirected articles use their final URL to resolve relative media and links.
 
-Like any RSS reader, Zulse cannot guarantee full text for every publisher:
+Like any RSS reader, Zilo cannot guarantee full text for every publisher:
 paywalls, sign-in requirements, bot challenges, JavaScript-only pages and
 publisher restrictions are respected rather than bypassed. The original link
 is always present. The reader does not extract hidden structured-data bodies.
@@ -63,11 +65,11 @@ Each source row displays up to ten available articles, with independent horizont
 
 ### App layouts (v15)
 
-Open Settings → App layout. Choose **Modern** (the existing Zulse layout),
+Open Settings → App layout. Choose **Modern** (the existing Zilo layout),
 **Magazine** (a Zite-inspired editorial grid with locally personalized
 recommendations), or **Mosaic** (a Pulse-inspired, source-first browser with
 ten-story rows, topic filters and a Source tray while reading). These are
-original Zulse designs, not copies of other apps.
+original Zilo designs, not copies of other apps.
 
 Magazine's More/Less feedback and first-time article opens adjust local
 source and topic weights. The ranking also considers freshness and limits
@@ -88,7 +90,7 @@ and use a short excerpt on a translucent black background; each tile has
 the complete headline as its accessible name. The optional Highlights tab
 uses topic shelves rather than the Modern feed. In the reader, the same-source
 story tray can be shown at the start and disappears while scrolling down.
-This draws on source-first news browsing, with original Zulse styling.
+This draws on source-first news browsing, with original Zilo styling.
 
 **Magazine** starts on Top Stories, an editorial list with occasional larger
 features, thumbnail cards, personalized rankings and more/less feedback.
@@ -142,14 +144,14 @@ Selecting a wallpaper palette activates dynamic surfaces.
 
 An iPhone web app cannot directly inspect the system wallpaper. Select the
 image again when it changes, or use the Shortcut integration below.
-The screenshot or photo itself is not uploaded or saved by Zulse.
+The screenshot or photo itself is not uploaded or saved by Zilo.
 
 ### Nature palettes and wallpaper Shortcut (v17)
 
 In Settings, select **Discover nature palette** to browse random public,
 safe-for-work Wallhaven palettes (Nature, Earth, Forest, Mountains, Ocean,
 Desert). Preview the colors and apply them without changing your wallpaper.
-Zulse uses the official Wallhaven API's color metadata, not image downloads.
+Zilo uses the official Wallhaven API's color metadata, not image downloads.
 
 ### One-URL setup (v18)
 
@@ -157,16 +159,16 @@ For the Wallhaven Shortcut with a random category list (landscape, cityscape,
 nature), API search, dictionary `data`, random item, dictionary `path`,
 image download and Set Wallpaper:
 
-1. In Zulse choose Settings → Wallpaper Shortcut → Enable Shortcut sync.
+1. In Zilo choose Settings → Wallpaper Shortcut → Enable Shortcut sync.
 2. Copy the **private wallpaper link** under Quick setup.
 3. Edit the existing Shortcut: replace the **entire** URL in the first
    Get Contents of URL action (the Wallhaven API search, including any
    variable chips) with the copied link. Leave the method GET.
 4. Keep every other action, including the second image-download request and
-   wallpaper-setting action. Run the Shortcut and open Zulse.
+   wallpaper-setting action. Run the Shortcut and open Zilo.
 
 The new URL returns a single result in the original `{"data":[{"path":"..."}]}`
-format. Zulse selects randomly from the same three categories, preserves
+format. Zilo selects randomly from the same three categories, preserves
 `categories=100`, `purity=100`, and `atleast=1170x2532`, and stores the
 color metadata from that exact selection. The app does not download the
 wallpaper image. The Shortcut continues downloading it directly from Wallhaven.
@@ -189,7 +191,7 @@ Choose **Advanced setup** if your iPhone Shortcut already finds and sets a
 Wallhaven wallpaper using its own custom search, or if you prefer the
 existing POST integration:
 
-1. In Zulse, open Settings → Wallpaper Shortcut → Enable Shortcut sync.
+1. In Zilo, open Settings → Wallpaper Shortcut → Enable Shortcut sync.
 2. Copy the request URL and private sync code from that screen.
 3. Edit your Shortcut. After the wallpaper-setting action, add **Get Contents
    of URL**, using the copied URL (https://YOUR-APP.onrender.com/api/palette/sync).
@@ -197,7 +199,7 @@ existing POST integration:
    code. Add `X-Key` with your existing server access key if one is configured.
 5. Set Request Body to JSON and add a text field `wallpaper` with the Wallhaven
    wallpaper URL, original image URL or six-character ID variable from that run.
-6. Run your Shortcut and open Zulse; or use **Check now** on the sync screen.
+6. Run your Shortcut and open Zilo; or use **Check now** on the sync screen.
    The app checks upon opening, returning to the foreground and about once
    per minute while active. It defers changes during article reading or scrolling.
 
@@ -247,7 +249,7 @@ In Render, set the following environment variables and redeploy:
 - `INOREADER_SECRET` — registered OAuth client secret
 - `PUBLIC_URL` — optional exact deployed origin; Render's `RENDER_EXTERNAL_URL` is used when available
 
-Choose **Connect Inoreader** in Zulse. Sign in on Inoreader's consent page. Zulse imports the subscriptions with read-only scope. The access token stays on the server for the import and is not stored for future syncing.
+Choose **Connect Inoreader** in Zilo. Sign in on Inoreader's consent page. Zilo imports the subscriptions with read-only scope. The access token stays on the server for the import and is not stored for future syncing.
 
 ### Feedly OAuth (one-time account import)
 
