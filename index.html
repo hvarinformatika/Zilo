@@ -241,13 +241,26 @@ html[data-layout="mosaic"] .chips{padding-top:7px;padding-bottom:10px;gap:7px}
 html[data-layout="mosaic"] .chip{border-radius:12px;padding:8px 11px;font-size:13px}
 html[data-layout="mosaic"] .fold{font-size:18px;margin:9px 14px 0;padding:5px 0 4px;border-bottom:1px solid var(--line)}
 html[data-layout="mosaic"] .fold i{width:8px;height:8px;border-radius:50%}
-html[data-layout="mosaic"] .src{padding:10px 0 5px}
-html[data-layout="mosaic"] .src b.source-heading{display:block;padding:0 15px 7px;font-size:14px;color:var(--ink);font-weight:750;overflow-wrap:anywhere}
-html[data-layout="mosaic"] .strip{gap:8px;padding:0 14px;min-height:clamp(112px,33vw,150px)}
-html[data-layout="mosaic"] .tile{width:clamp(126px,35vw,158px);height:clamp(112px,33vw,150px);min-height:clamp(112px,33vw,150px);padding:7px;justify-content:flex-end;border-radius:15px;box-shadow:0 2px 6px #0001}
+html[data-layout="mosaic"] .src{padding:7px 0 8px;scroll-margin-top:60px}
+html[data-layout="mosaic"] .sources .src+.src{border-top:1px solid var(--line)}
+#sourceDirectoryButton[hidden]{display:none}
+.directory-actions{display:flex;gap:7px;margin:0 0 12px}
+.directory-actions button{flex:1;min-width:0;background:var(--acc);color:var(--onacc);font-weight:750;border-radius:10px;padding:10px 6px;font-size:13px}
+.directory-group{margin:8px 0 15px}
+.directory-group h3{margin:0;padding:7px 0 4px;color:var(--mute);font-size:12px;letter-spacing:.035em;text-transform:uppercase}
+.directory-row{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+.directory-jump{display:flex;align-items:center;gap:10px;justify-content:space-between;text-align:left;min-width:0;flex:1;padding:13px 0;font-weight:700;overflow-wrap:anywhere}
+.directory-jump span:first-child{min-width:0}
+.directory-jump span:last-child{flex:none;color:var(--mute)}
+.directory-reorder{display:flex;gap:2px;flex:none}
+.directory-reorder button{width:37px;min-height:42px;border-radius:9px;background:var(--bg);font-size:19px;color:var(--ink)}
+.directory-reorder button:disabled{opacity:.26}
+html[data-layout="mosaic"] .src b.source-heading{display:block;padding:0 14px 5px;font-size:14px;color:var(--ink);font-weight:800;overflow-wrap:anywhere}
+html[data-layout="mosaic"] .strip{gap:6px;padding:0 12px;min-height:clamp(84px,calc((100vw - 36px)/3.1),148px)}
+html[data-layout="mosaic"] .tile{width:clamp(84px,calc((100% - 12px)/3.1),148px);height:clamp(84px,calc((100vw - 36px)/3.1),148px);min-height:0;padding:4px;justify-content:flex-end;border-radius:11px;box-shadow:0 1px 3px #0002}
 html[data-layout="mosaic"] .tile .bg{height:100%;object-fit:cover}
 html[data-layout="mosaic"] .tile:before{background:linear-gradient(transparent 62%,rgba(0,0,0,.14))}
-html[data-layout="mosaic"] .tile > span.tile-title{width:100%;margin:0;background:rgba(0,0,0,.56);color:#fff;border-radius:8px;padding:5px 7px;line-height:1.16;font-size:12px;font-weight:700;-webkit-line-clamp:2;text-align:left;overflow-wrap:anywhere}
+html[data-layout="mosaic"] .tile > span.tile-title{width:100%;margin:0;background:rgba(0,0,0,.52);color:#fff;border-radius:5px;padding:4px 5px;line-height:1.18;font-size:clamp(11px,3vw,12px);font-weight:700;-webkit-line-clamp:2;text-align:left;text-shadow:0 1px 2px #0008;overflow-wrap:anywhere}
 html[data-layout="mosaic"] .tile .mosaic-initial{position:absolute;inset:0 0 18%;display:grid;place-items:center;background:transparent;color:#fff;font-size:34px;font-weight:800;opacity:.78}
 html[data-layout="mosaic"] .tile .tile-publisher{position:relative;align-self:flex-start;display:block;padding:3px 6px;margin-bottom:3px;background:rgba(0,0,0,.56);color:white;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;font-weight:700;border-radius:6px}
 html[data-layout="mosaic"] #nav button[data-v="src"]{order:0}
@@ -314,7 +327,7 @@ html[data-layout="mosaic"] .source-tray .tile > span.tile-title{font-size:11px;-
 .sync-copy button{flex:none;padding:9px 12px;border-radius:9px;background:var(--acc);color:var(--onacc);font-weight:800;font-size:12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
-<header id="hd"><span id="ht">Today</span><div class="hb"><button class="ib glass" data-set aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div></header>
+<header id="hd"><span id="ht">Today</span><div class="hb"><button class="ib glass" id="sourceDirectoryButton" data-source-directory aria-label="Source directory" hidden><svg viewBox="0 0 24 24"><path d="M9 5h11M9 12h11M9 19h11"/><circle cx="4" cy="5" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="19" r="1"/></svg></button><button class="ib glass" data-set aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div></header>
 <main id="main"></main>
 <nav class="glass" id="nav"><div class="ind" id="ind"></div>
 <button data-v="home" class="on"><svg viewBox="0 0 24 24"><path d="M5 4h11a1 1 0 0 1 1 1v14H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1zM17 8h3v9a2 2 0 0 1-2 2M8 8h6M8 12h6M8 16h4"/></svg><span>For You</span></button>
@@ -441,15 +454,16 @@ async function wallPalette(file){
 }
 const DK={midnight:{bg:"#0B0F1E",s:"#151B30",line:"#262E4A",ink:"#EEF1FA",mute:"#9AA3C2"},black:{bg:"#000000",s:"#121214",line:"#26262A",ink:"#F4F4F5",mute:"#9B9BA3"},graphite:{bg:"#1C1C1E",s:"#2C2C2E",line:"#3A3A3C",ink:"#F2F2F7",mute:"#A1A1A6"}};
 const LT={cool:{bg:"#F2F4F8",s:"#FFFFFF",line:"#DDE1EC",ink:"#0F1630",mute:"#5B6482"},paper:{bg:"#F4EFE6",s:"#FFFBF4",line:"#E3DACA",ink:"#2A2118",mute:"#7A6C58"},white:{bg:"#FFFFFF",s:"#F5F5F7",line:"#E5E5EA",ink:"#111111",mute:"#6E6E73"}};
-let S={paletteSyncCode:"",paletteSyncEnabled:false,paletteSyncRevision:"",paletteSyncLast:0,paletteSource:null,colorStyle:"tonal",seed:null,wallColors:[],colorOrigin:"preset",layout:"modern",sourceTopic:"All",taste:{sources:{},topics:{},votes:{}},v:"home",f:"All",fs:20,serif:false,saved:{},pref:{},hide:{},mode:"auto",lt:"dyn",dk:"dyn",hue:265,w:0,rd:"hide",read:{},order:[],setup:0,subs:[],off:{},useBundled:true};
+let S={paletteSyncCode:"",paletteSyncEnabled:false,paletteSyncRevision:"",paletteSyncLast:0,paletteSource:null,colorStyle:"tonal",seed:null,wallColors:[],colorOrigin:"preset",layout:"modern",sourceTopic:"All",feedOrder:[],taste:{sources:{},topics:{},votes:{}},v:"home",f:"All",fs:20,serif:false,saved:{},pref:{},hide:{},mode:"auto",lt:"dyn",dk:"dyn",hue:265,w:0,rd:"hide",read:{},order:[],setup:0,subs:[],off:{},useBundled:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem("zulse")||"{}"))}catch(e){}
 if(!["modern","magazine","mosaic"].includes(S.layout))S.layout="modern";if(S.layout==="mosaic")S.v="src";
 if(!S.taste||typeof S.taste!=="object")S.taste={};for(const k of ["sources","topics","votes"])if(!S.taste[k]||typeof S.taste[k]!=="object"||Array.isArray(S.taste[k]))S.taste[k]={};
 if(typeof S.sourceTopic!=="string")S.sourceTopic="All";
+S.feedOrder=Array.isArray(S.feedOrder)?[...new Set(S.feedOrder.filter(x=>typeof x==="string"))]:[];
 if(typeof S.paletteSyncCode!=="string"||!(/^[a-f0-9]{64}$/).test(S.paletteSyncCode)){S.paletteSyncCode="";S.paletteSyncEnabled=false}if(typeof S.paletteSyncRevision!=="string")S.paletteSyncRevision="";S.paletteSyncLast=Number(S.paletteSyncLast)||0;
 if(S.lt==="cool"&&S.dk==="midnight"){S.lt="dyn";S.dk="dyn"}
 if(S.lt!=="dyn"&&!LT[S.lt])S.lt="dyn";if(S.dk!=="dyn"&&!DK[S.dk])S.dk="dyn";if(!Number.isFinite(S.hue))S.hue=265;S.hue=wrapHue(S.hue);if(!Object.hasOwn(COLOR_STYLES,S.colorStyle))S.colorStyle="tonal";S.seed=validSeed(S.seed);S.wallColors=Array.isArray(S.wallColors)?S.wallColors.map(validSeed).filter(Boolean).slice(0,5):[];if(S.w)S.colorOrigin="wallpaper";if(!["preset","wallpaper","custom"].includes(S.colorOrigin))S.colorOrigin="preset";if(!["hide","dim","show"].includes(S.rd))S.rd="hide";if(!S.read||typeof S.read!=="object")S.read={};if(!Array.isArray(S.order))S.order=[];if(!Array.isArray(S.subs))S.subs=[];if(!S.off||typeof S.off!=="object")S.off={};
-const persist=()=>{try{localStorage.setItem("zulse",JSON.stringify({layout:S.layout,sourceTopic:S.sourceTopic,taste:S.taste,colorStyle:S.colorStyle,seed:S.seed,wallColors:S.wallColors,colorOrigin:S.colorOrigin,paletteSyncCode:S.paletteSyncCode,paletteSyncEnabled:S.paletteSyncEnabled,paletteSyncRevision:S.paletteSyncRevision,paletteSyncLast:S.paletteSyncLast,paletteSource:S.paletteSource,fs:S.fs,serif:S.serif,saved:S.saved,pref:S.pref,hide:S.hide,mode:S.mode,lt:S.lt,dk:S.dk,hue:S.hue,w:S.w,rd:S.rd,read:S.read,order:S.order,setup:S.setup,subs:S.subs,off:S.off,useBundled:S.useBundled}))}catch(e){}};
+const persist=()=>{try{localStorage.setItem("zulse",JSON.stringify({layout:S.layout,sourceTopic:S.sourceTopic,taste:S.taste,feedOrder:S.feedOrder,colorStyle:S.colorStyle,seed:S.seed,wallColors:S.wallColors,colorOrigin:S.colorOrigin,paletteSyncCode:S.paletteSyncCode,paletteSyncEnabled:S.paletteSyncEnabled,paletteSyncRevision:S.paletteSyncRevision,paletteSyncLast:S.paletteSyncLast,paletteSource:S.paletteSource,fs:S.fs,serif:S.serif,saved:S.saved,pref:S.pref,hide:S.hide,mode:S.mode,lt:S.lt,dk:S.dk,hue:S.hue,w:S.w,rd:S.rd,read:S.read,order:S.order,setup:S.setup,subs:S.subs,off:S.off,useBundled:S.useBundled}))}catch(e){}};
 let CM={};
 function theme(){
   const dk=S.mode==="dark"||(S.mode==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches),p=themePalette(S,dk);
@@ -573,10 +587,36 @@ function magazineHome(){
   });
   return h+"</div>";
 }
+// Only Mosaic changes the publisher sequence; the other layouts keep their order.
+function orderedFeeds(fo){
+  const rank=new Map((S.feedOrder||[]).map((u,i)=>[u,i]));
+  return [...fo.feeds].sort((a,b)=>(rank.get(a.url)??Infinity)-(rank.get(b.url)??Infinity)||0);
+}
+function reorderMosaicFeed(topic,url,dir){
+  if(dir!==1&&dir!==-1)return false;
+  const folder=FO().find(fo=>fo.n===topic),feeds=folder&&orderedFeeds(folder),i=feeds?.findIndex(f=>f.url===url)??-1,j=i+dir;
+  if(i<0||j<0||j>=feeds.length)return false;
+  [feeds[i],feeds[j]]=[feeds[j],feeds[i]];
+  S.feedOrder=FO().flatMap(fo=>(fo.n===topic?feeds:orderedFeeds(fo)).map(f=>f.url));
+  persist();return true;
+}
+let directoryEditing=false;
+function sourceDirectoryHTML(){
+  const groups=FO().map(fo=>{const feeds=orderedFeeds(fo);return `<section class="directory-group"><h3>${esc(fo.n)}</h3>${feeds.map((f,i)=>`<div class="directory-row"><button class="directory-jump" data-jump-feed="${esc(f.url)}" data-jump-topic="${esc(fo.n)}"><span>${esc(f.name)}</span><span aria-hidden="true">›</span></button>${directoryEditing?`<div class="directory-reorder"><button data-move-feed="${esc(f.url)}" data-move-topic="${esc(fo.n)}" data-direction="-1" aria-label="Move ${esc(f.name)} up" ${i===0?"disabled":""}>↑</button><button data-move-feed="${esc(f.url)}" data-move-topic="${esc(fo.n)}" data-direction="1" aria-label="Move ${esc(f.name)} down" ${i===feeds.length-1?"disabled":""}>↓</button></div>`:""}</div>`).join("")}</section>`}).join("");
+  return `<div class="sheet glass"><b>My sources</b><div class="directory-actions"><button data-add>Add source</button><button data-directory-edit aria-pressed="${directoryEditing}">${directoryEditing?"Finish reordering":"Reorder sources"}</button></div>${groups||'<p class="note">No sources yet. Add a feed to get started.</p>'}<button class="act" data-ord>Reorder topics</button><button class="act" data-subs>Manage subscriptions</button><button class="done" data-cl>Done</button></div>`;
+}
+function jumpToMosaicFeed(topic,url){
+  if(S.layout!=="mosaic"||!FO().some(fo=>fo.n===topic&&fo.feeds.some(f=>f.url===url)))return;
+  shut();if(S.v!=="src")S.v="src";
+  if(S.sourceTopic!=="All"&&S.sourceTopic!==topic){S.sourceTopic=topic;persist()}
+  draw(false);
+  const row=[...document.querySelectorAll("#main [data-source-row]")].find(el=>el.dataset.sourceRow===url&&el.dataset.sourceFolder===topic);
+  if(row){row.scrollIntoView({block:"start",behavior:"instant"});lastY=scrollY}
+}
 function sourceTopicChips(){
   const topics=["All",...FO().map(x=>x.n)];
   if(!topics.includes(S.sourceTopic))S.sourceTopic="All";
-  return `<div class="chips">${topics.map(f=>`<button class="chip ${S.sourceTopic===f?"on":""}" data-source-topic="${esc(f)}">${esc(f)}</button>`).join("")}<button class="chip" data-add aria-label="Add sources">+</button><button class="chip" data-ord aria-label="Reorder topics">✎</button></div>`;
+  return `<div class="chips">${topics.map(f=>`<button class="chip ${S.sourceTopic===f?"on":""}" data-source-topic="${esc(f)}" aria-pressed="${S.sourceTopic===f}">${esc(f)}</button>`).join("")}<button class="chip" data-source-directory>My sources</button></div>`;
 }
 // Keep the publisher's words and negations; only drop format labels and
 // shorten at a word boundary. Full titles remain in the accessible name and reader.
@@ -589,7 +629,7 @@ function mosaicHeadline(title,max=58){
 }
 function mosaicTile(a,opts={}){
   const id=esc(a.id),full=esc(a.t),isTray=!!opts.tray,current=!!opts.current,fo=opts.topic||a.f;
-  return `<button class="tile${isTray?"":rdc(a)}" ${isTray?`data-tray-story="${id}"`:`data-o="${id}"`} ${current?'aria-current="true" disabled':""} aria-label="${full}" title="${full}" style="background:linear-gradient(150deg,${col(fo)},#0F1630 140%)">${a.img?bgi(a):`<span class="mosaic-initial" aria-hidden="true">${esc((a.src||"?")[0])}</span>`}${opts.publisher?`<span class="tile-publisher">${esc(a.src)}</span>`:""}<span class="tile-title">${esc(mosaicHeadline(a.t,isTray?44:58))}</span></button>`;
+  return `<button class="tile${isTray?"":rdc(a)}" ${isTray?`data-tray-story="${id}"`:`data-o="${id}"`} ${current?'aria-current="true" disabled':""} aria-label="${full}" title="${full}" style="background:linear-gradient(150deg,${col(fo)},#0F1630 140%)">${a.img?bgi(a):`<span class="mosaic-initial" aria-hidden="true">${esc((a.src||"?")[0])}</span>`}${opts.publisher?`<span class="tile-publisher">${esc(a.src)}</span>`:""}<span class="tile-title">${esc(mosaicHeadline(a.t,isTray?44:48))}</span></button>`;
 }
 function sourceShelfTitle(fd,n){
   return `<b class="source-heading">${esc(fd.name)}</b>`;
@@ -651,8 +691,8 @@ function home(){
 function srcs(){
   let h=`<div class="sources">`;all();
   FO().filter(fo=>S.layout!=="mosaic"||!S.sourceTopic||S.sourceTopic==="All"||S.sourceTopic===fo.n).forEach(fo=>{h+=`<div class="fold"><i style="background:${col(fo.n)}"></i>${esc(fo.n)}</div>`;
-    fo.feeds.forEach(fd=>{const n=(ITEMS[fd.url]||[]).filter(vis).length;
-      h+=n?`<div class="src" data-u="${esc(fd.url)}" data-fo="${esc(fo.n)}">${S.layout==="mosaic"?sourceShelfTitle(fd,n):`<b>${esc(fd.name)}</b>`}<div class="strip"></div></div>`:`<div class="src">${S.layout==="mosaic"?sourceShelfTitle(fd,n):`<b>${esc(fd.name)}</b>`}<div class="note">${ITEMS[fd.url]?(ITEMS[fd.url].length?"All caught up":"No stories right now"):"Loading…"}</div></div>`})});
+    (S.layout==="mosaic"?orderedFeeds(fo):fo.feeds).forEach(fd=>{const n=(ITEMS[fd.url]||[]).filter(vis).length,anchor=S.layout==="mosaic"?` data-source-row="${esc(fd.url)}" data-source-folder="${esc(fo.n)}"`:"";
+      h+=n?`<div class="src"${anchor} data-u="${esc(fd.url)}" data-fo="${esc(fo.n)}">${S.layout==="mosaic"?sourceShelfTitle(fd,n):`<b>${esc(fd.name)}</b>`}<div class="strip"></div></div>` :`<div class="src"${anchor}>${S.layout==="mosaic"?sourceShelfTitle(fd,n):`<b>${esc(fd.name)}</b>`}<div class="note">${ITEMS[fd.url]?(ITEMS[fd.url].length?"All caught up":"No stories right now"):"Loading…"}</div></div>`})});
   return h+"</div>";
 }
 function hydrate(){
@@ -691,7 +731,7 @@ function draw(anim,tabSwitch=false){
   if(!tabSwitch)viewRevision++;
   const nav=$("#nav"),order=tabOrder();if([...nav.querySelectorAll("button")].map(b=>b.dataset.v).join()!==order.join())for(const key of order)nav.append(nav.querySelector(`button[data-v="${key}"]`));
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
-  $("#ind").style.transform=`translateX(${tabOrder().indexOf(v)*100}%)`;$("#ht").textContent=tabTitle(v);const navHome=$("#nav button[data-v=home] span");if(navHome)navHome.textContent=S.layout==="magazine"?"Top Stories":S.layout==="mosaic"?"Highlights":"For You";$("#fab").hidden=v==="saved";
+  $("#ind").style.transform=`translateX(${tabOrder().indexOf(v)*100}%)`;$("#ht").textContent=tabTitle(v);const navHome=$("#nav button[data-v=home] span");if(navHome)navHome.textContent=S.layout==="magazine"?"Top Stories":S.layout==="mosaic"?"Highlights":"For You";$("#fab").hidden=v==="saved";$("#sourceDirectoryButton").hidden=S.layout!=="mosaic"||v!=="src";
   let entry=viewCache.get(v);if(!entry||entry.key!==viewKey(v))entry=makeView(v);
   if(IO)IO.disconnect();
   if(M.firstElementChild!==entry.node){entry.node.classList.toggle("enter",!!anim&&prev===null);M.replaceChildren(entry.node)}
@@ -725,7 +765,7 @@ function switchLayout(layout){
   selOff();S.layout=layout;S.v=layout==="mosaic"?"src":"home";if(layout==="mosaic"&&!FO().some(x=>x.n===S.sourceTopic))S.sourceTopic="All";
   persist();theme();viewCache.clear();viewY.clear();mountedView=null;scrollTo(0,0);lastY=0;VER++;draw(false);replaceSheet(setHTML(),true);
 }
-const VERSION="v19";
+const VERSION="v20";
 function colorSettings(){
   const current=validSeed(S.seed)||seedForHue(S.hue),dk=!!S.isDark,style=S.colorStyle;
   const styles=Object.entries(COLOR_STYLES).map(([key,v])=>{
@@ -1429,6 +1469,10 @@ document.addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;const d=t.dataset;
   if(d.layoutChoice){switchLayout(d.layoutChoice)}
   else if(d.sourceTopic){selectFeedTopic(d.sourceTopic,true)}
+  else if(d.sourceDirectory!==undefined){directoryEditing=false;sheet(sourceDirectoryHTML())}
+  else if(d.directoryEdit!==undefined){directoryEditing=!directoryEditing;replaceSheet(sourceDirectoryHTML(),true)}
+  else if(d.moveFeed){if(reorderMosaicFeed(d.moveTopic,d.moveFeed,Number(d.direction))){draw(false);replaceSheet(sourceDirectoryHTML(),true)}}
+  else if(d.jumpFeed){jumpToMosaicFeed(d.jumpTopic,d.jumpFeed)}
   else if(d.rate){const a=REG[d.story]||(S.cur?.id===d.story?S.cur:null);rateStory(a,Number(d.rate))}
   else if(d.resetTaste!==undefined){if(confirm("Clear learned interests and ratings? Your sources, saved articles and reading history will stay.")){S.taste={sources:{},topics:{},votes:{}};persist();VER++;draw();replaceSheet(setHTML(),true);toast("Recommendations reset")}}
   else if(d.sourceTray!==undefined)toggleSourceTray()

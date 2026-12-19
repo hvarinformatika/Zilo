@@ -58,6 +58,19 @@ vertical scrolling still reads through the current topic. Modern remains the
 existing Today/Sources design. All layouts retain their shared subscriptions,
 wallpaper themes, saved stories, and article history.
 
+### Compact Mosaic and source directory (v20)
+
+Mosaic uses tighter image shelves, sized to show about three stories across
+a phone screen while preserving each row's independent horizontal scroll and
+ten-article limit. Short captions and a lighter, translucent scrim leave
+more room for the photography; the full title is retained in the reader.
+The fixed source-directory button in the header opens a topic-grouped list
+of all followed publishers. Tap a publisher to jump straight to its row
+(including empty feeds), or choose Reorder sources to move individual
+publishers within their topics. This order is saved locally and only changes
+Mosaic; new subscriptions append after the existing ordered publishers.
+Add feeds, reorder topics and manage subscriptions from the directory.
+
 ### Dynamic color and gestures (v16)
 
 Open Settings → Color personality for Tonal, Vibrant, Pastel, Expressive,

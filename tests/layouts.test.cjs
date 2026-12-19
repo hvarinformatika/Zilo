@@ -24,5 +24,26 @@ const compact=run(`mosaicHeadline(${JSON.stringify(title)})`);assert.ok(compact.
 const tile=run(`mosaicTile({id:"long",t:${JSON.stringify(title)},src:"Alpha",f:"News",img:""})`);assert.ok(tile.includes(title));assert.ok(tile.includes(compact));
 const highlights=run('mosaicHighlights()');assert.match(highlights,/data-highlight-row="News"/);assert.match(highlights,/tile-publisher/);assert.equal((highlights.match(/data-o=/g)||[]).length,3);
 const tray=run('sourceTray(all()[0])');assert.match(tray,/source-tray/);assert.match(tray,/data-tray-story="a"/);assert.match(tray,/aria-current="true" disabled/);assert.doesNotMatch(tray,/data-tray-story="b"/);assert.equal((tray.match(/data-tray-story=/g)||[]).length,10);
+// Mosaic directory includes even publishers whose feed is empty and keeps a separate ordered row sequence.
+FOLD[0].feeds.push({name:'Gamma',url:'g'},{name:'Delta',url:'d'});
+ctx.S.feedOrder=[];
+const directory=run('sourceDirectoryHTML()');
+assert.match(directory,/data-jump-feed="g" data-jump-topic="News"/);
+assert.match(directory,/data-jump-feed="b" data-jump-topic="Tech"/);
+assert.match(directory,/data-add/);assert.match(directory,/data-subs/);
+assert.match(run('srcs()'),/data-source-row="g" data-source-folder="News"/);
+assert.equal(run('reorderMosaicFeed("News","a",-1)'),false);
+assert.equal(run('reorderMosaicFeed("News","a",1)'),true);
+assert.equal(run('orderedFeeds(FO()[0]).map(x=>x.url).join(",")'),'g,a,d');
+assert.ok(run('srcs()').indexOf('data-source-row="g"')<run('srcs()').indexOf('data-source-row="a"'));
+assert.equal(run('reorderMosaicFeed("News","b",1)'),false);
+assert.equal(run('reorderMosaicFeed("News","d",1)'),false);
+run('directoryEditing=true');
+assert.match(run('sourceDirectoryHTML()'),/data-move-feed="g" data-move-topic="News" data-direction="-1" aria-label="Move Gamma up" disabled/);
+assert.match(run('sourceDirectoryHTML()'),/Finish reordering/);
+let jumped=false,closed=false;
+ctx.shut=()=>{closed=true};ctx.document.querySelectorAll=sel=>sel==='#main [data-source-row]'?[{dataset:{sourceRow:'b',sourceFolder:'Tech'},scrollIntoView(){jumped=true}}]:[];ctx.scrollY=0;
+run('jumpToMosaicFeed("Tech","b")');assert.ok(closed&&jumped);assert.equal(ctx.S.sourceTopic,'Tech');
+assert.match(html,/feedOrder:S.feedOrder/);assert.match(html,/width:clamp\(84px,calc\(\(100% - 12px\)\/3\.1\),148px\)/);
 run('switchLayout("modern")');assert.equal(ctx.S.v,'home');assert.equal(run('sourceTray(all()[0])'),'');assert.match(run('home()'),/class="hero/);assert.match(html,/layout:S.layout,sourceTopic:S.sourceTopic,taste:S.taste/);
-console.log('PASS: three layout choices, shared data retention, magazine ranking/feedback and reading interest, mosaic topic filter, ten source tiles, independent row position and same-source tray');
+console.log('PASS: three layout choices, shared data retention, magazine ranking/feedback and reading interest, mosaic topic filter, ten source tiles, independent row position, same-source tray, source directory, scrolling to a publisher and persistent source reordering');
