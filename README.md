@@ -4,6 +4,14 @@ Formerly Zulse. **v27** changes the app’s display name, install title, package
 
 A mobile-friendly news reader with a publisher-led editorial reading view. Zilo loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Supported third-party media loads near the viewport by default; switch to tap-to-load in Settings. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
 
+### Responsive Today mosaic (v33)
+
+- Today is always directly before All in Mosaic's horizontal topic strip, and is also accessible from My sources. All remains the initial default and the last regular topic is retained when reopening. Home and Saved remain the only Mosaic bottom tabs.
+- Chronological stories now use square image tiles with readable translucent headline panels, publisher badges, topic and publication time. Grid order is strictly newest-first, left to right then top to bottom. Two columns on phone portrait, three on wider phones and tablets (560 px and wider), and four on larger tablets/desktops (1024 px and wider). The wider Today canvas does not change the normal publisher shelves or other layouts.
+- Thumbnail retrieval, accessible full headlines, reading status, article animations, paging, refresh, saved stories and wallpaper/backup settings retain their existing behavior. The user can still select a regular topic or jump directly to a publisher.
+- The existing 180×180 Zilo Apple touch icon remains unchanged.
+- Regression tests: `node tests/today.test.cjs`; mobile browser test at 320, 402, 820, 874, and 1024 px with chronological cards, read/refresh, selection, and no horizontal overflow.
+
 ### Optional Today timeline for Mosaic (v32)
 
 - Mosaic keeps its normal topic and horizontal publisher shelves. Open **My sources** (the source-directory icon or chip) and choose **Today** for a compact chronological, cross-topic timeline. Selecting a regular topic or jumping to a publisher returns to the ordinary shelves.
