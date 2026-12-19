@@ -1,0 +1,50 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync('index.html','utf8'),js=html.match(/<script>([\s\S]*?)<\/script>/)[1];new vm.Script(js);
+const ctx={Math,Number,Object,Array,Set,console};vm.createContext(ctx);
+vm.runInContext(js.slice(js.indexOf('const clamp='),js.indexOf('let S=')),ctx);
+vm.runInContext('let S={hue:265};let VER=0;let persisted=0;function persist(){persisted++}function theme(){}function refreshFeedView(){}function applyColorTheme(){persist()}',ctx);
+vm.runInContext(js.slice(js.indexOf('function paletteRecord('),js.indexOf('function paletteSwatches(')),ctx);
+vm.runInContext(js.slice(js.indexOf('function setRemoteColors('),js.indexOf('function applyNaturePalette(')),ctx);
+const evalJs=x=>vm.runInContext(x,ctx);
+assert.equal(evalJs('paletteRecord({colors:["invalid"]})'),null);
+assert.equal(evalJs('paletteRecord({id:"abc123",url:"https://evil.example/",colors:["#FFFFFF","#ffffff","#857633"]}).url'),'https://wallhaven.cc/w/abc123');
+assert.equal(evalJs('paletteRecord({id:"abc123",colors:["#FFFFFF","#ffffff","#857633"]}).colors.length'),2);
+assert.ok(evalJs('seedsFromRecord(paletteRecord({colors:["#ffffff","#857633"]}))[0].c>=.035'));
+assert.equal(evalJs('setRemoteColors(paletteRecord({id:"abc123",colors:["#aabbcc","#447766"]}),true)'),true);
+assert.equal(evalJs('S.paletteSource.id'),'abc123');assert.equal(evalJs('S.w'),1);assert.equal(evalJs('S.lt'), 'dyn');assert.equal(evalJs('persisted'),1);
+assert.match(html,/data-nature-palette/);assert.match(html,/data-shortcut-palette/);assert.match(html,/paletteSyncCode:S.paletteSyncCode/);
+let handler,requests=[];
+const item=(id,colors=['#375f53','#dae0cc'])=>({id,colors,purity:'sfw',category:'general'});
+const sandbox={process:{env:{ACCESS_KEY:'test'}},console,URL,URLSearchParams,Buffer,TextDecoder,AbortSignal,__dirname:process.cwd(),require:x=>x==='http'?{createServer:fn=>{handler=fn;return {listen(){}}}}:require(x),fetch:async(url)=>{
+  requests.push(new URL(url));assert.equal(requests.at(-1).hostname,'wallhaven.cc');
+  const data=url.includes('/search?')?[item('abc123'),item('bcd234'),{...item('def456'),purity:'nsfw'}]:item(url.split('/').pop());
+  return new Response(JSON.stringify({data}),{headers:{'content-type':'application/json'}});
+},Response};
+vm.runInNewContext(fs.readFileSync('server.js','utf8'),sandbox);
+const code='a'.repeat(64),other='b'.repeat(64),headers={'x-key':'test','x-zulse-palette-key':code};
+const invoke=(url,method='GET',body,custom=headers)=>new Promise((resolve,reject)=>{
+  const response={writeHead(status,headers){this.status=status;this.headers=headers||{}},end(body){resolve({status:this.status,headers:this.headers,body:JSON.parse(body)})}};
+  const req={url,method,headers:custom,async *[Symbol.asyncIterator](){if(body!==undefined)yield Buffer.from(JSON.stringify(body))}};
+  Promise.resolve(handler(req,response)).catch(reject)
+});
+const run=async()=>{
+  assert.equal((await invoke('/api/palette/random','GET',undefined,{})).status,401);
+  assert.equal((await invoke('/api/palette/random?theme=unknown')).status,400);
+  const a=await invoke('/api/palette/random?theme=forest'),b=await invoke('/api/palette/random?theme=forest');
+  assert.equal(a.status,200);assert.equal(b.status,200);assert.notEqual(a.body.palette.id,b.body.palette.id);
+  assert.equal(a.body.palette.url,'https://wallhaven.cc/w/'+a.body.palette.id);assert.equal(requests.length,1);
+  assert.equal(requests[0].searchParams.get('purity'),'100');assert.equal(requests[0].searchParams.get('categories'),'100');assert.equal(requests[0].searchParams.get('q'),'forest');assert.equal(requests[0].searchParams.get('sorting'),'random');assert.match(requests[0].searchParams.get('seed'),/^[a-f0-9]{6}$/);
+  const sync='/api/palette/sync';assert.equal((await invoke(sync,'GET',undefined,{'x-key':'test'})).status,400);
+  assert.equal((await invoke(sync,'POST',{wallpaper:'https://evil.example/w/abc123'})).status,400);assert.equal(requests.length,1);
+  const sent=await invoke(sync,'POST',{wallpaper:'https://w.wallhaven.cc/full/ab/wallhaven-abc123.jpg'});
+  assert.equal(sent.status,200);assert.equal(sent.body.update.id,'abc123');assert.equal(requests[1].pathname,'/api/v1/w/abc123');
+  assert.equal((await invoke(sync)).body.update.revision,sent.body.update.revision);
+  assert.equal((await invoke(sync,'GET',undefined,{'x-key':'test','x-zulse-palette-key':other})).body.update,null);
+  assert.equal((await invoke(sync,'POST',{wallpaper:'abc123'})).body.update.revision,sent.body.update.revision);assert.equal(requests.length,2);
+  const h={...headers,'x-zulse-palette-key':other};
+  assert.equal((await invoke(sync,'POST',{colors:['invalid']},h)).status,400);
+  const direct=await invoke(sync,'POST',{colors:['#122233','445566','#445566']},h);assert.equal(direct.status,200);assert.deepEqual(direct.body.update.colors,['#122233','#445566']);assert.equal(requests.length,2);
+  assert.equal((await invoke(sync,'DELETE')).status,200);assert.equal((await invoke(sync)).body.update,null);
+  assert.equal((await invoke(sync,'GET',undefined,h)).body.update.revision,direct.body.update.revision);
+  console.log('PASS: private Shortcut channel isolation, authentication, fixed SFW Wallhaven queries, URL/ID handoff, deduplication, direct colors, random palettes and client theme application');
+};run().catch(e=>{console.error(e);process.exit(1)});

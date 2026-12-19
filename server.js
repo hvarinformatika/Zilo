@@ -75,8 +75,124 @@ async function getSubscriptions(kind,token){
 }
 async function readJSON(req){let size=0,chunks=[];for await(const chunk of req){size+=chunk.length;if(size>8192)throw Error("body too large");chunks.push(chunk)}return JSON.parse(Buffer.concat(chunks).toString("utf8")||"{}");}
 
+// Wallpaper colors only: a fixed Wallhaven API integration, no arbitrary
+// image download/remote URL proxy, and no wallpaper files or photos stored.
+const NATURE_TERMS={nature:"nature",earth:"earth",forest:"forest",mountains:"mountains",ocean:"ocean",desert:"desert"};
+const palettePools=new Map(),paletteUpdates=new Map(),paletteWrites=new Map(),paletteDetails=new Map();
+const PALETTE_FILE=process.env.PALETTE_SYNC_FILE||"";
+const PALETTE_TTL=30*24*60*60e3;
+let wallhavenCalls=[];
+function paletteColors(input){
+  if(typeof input==="string")input=input.split(/[\s,;]+/).filter(Boolean);
+  if(!Array.isArray(input)||input.length>12)return [];
+  const out=[];for(const value of input){if(typeof value!=="string"||!/^#?[\da-f]{6}$/i.test(value))return [];const color="#"+value.replace(/^#/,"").toLowerCase();if(!out.includes(color))out.push(color)}
+  return out.slice(0,5);
+}
+function wallhavenID(raw){
+  if(typeof raw!=="string"||raw.length>1000)return "";
+  raw=raw.trim();if(/^[a-z0-9]{6}$/i.test(raw))return raw.toLowerCase();
+  try{
+    const u=new URL(raw);if(!["http:","https:"].includes(u.protocol)||u.username||u.password||u.port)return "";
+    const host=u.hostname.toLowerCase(),p=u.pathname;
+    if(["wallhaven.cc","www.wallhaven.cc","whvn.cc","www.whvn.cc"].includes(host))return p.match(/^\/(?:w\/|api\/v1\/w\/)?([a-z0-9]{6})\/?$/i)?.[1]?.toLowerCase()||"";
+    if(host==="w.wallhaven.cc")return p.match(/\/(?:wallhaven-)([a-z0-9]{6})\.(?:png|jpe?g|webp)$/i)?.[1]?.toLowerCase()||"";
+    if(host==="th.wallhaven.cc")return p.match(/\/([a-z0-9]{6})\.(?:png|jpe?g|webp)$/i)?.[1]?.toLowerCase()||"";
+  }catch(e){}return "";
+}
+const wallSource=id=>id?{id,url:"https://wallhaven.cc/w/"+id,source:"Wallhaven"}:{id:"",url:"",source:"Shortcut"};
+function wallpaperRecord(data,onlyGeneral=false){
+  if(!data||data.purity!=="sfw"||onlyGeneral&&data.category!=="general")return null;
+  const id=wallhavenID(data.id),colors=paletteColors(data.colors);
+  if(!id||!colors.length)return null;
+  return {...wallSource(id),colors};
+}
+function channelKey(req){
+  const token=req.headers["x-zulse-palette-key"];
+  if(typeof token!=="string"||!(/^[a-f0-9]{64}$/i).test(token))return "";
+  return crypto.createHash("sha256").update(token.toLowerCase()).digest("hex");
+}
+function trimPaletteMap(map,age,cap){
+  const now=Date.now();for(const [k,v] of map)if(now-(v.at||v.updatedAt||0)>age)map.delete(k);
+  while(map.size>cap)map.delete(map.keys().next().value);
+}
+function loadPaletteFile(){
+  if(!PALETTE_FILE)return;
+  try{
+    const stat=fs.statSync(PALETTE_FILE);if(stat.size>500000)return;
+    const rows=JSON.parse(fs.readFileSync(PALETTE_FILE,"utf8"));
+    for(const [key,v] of Array.isArray(rows)?rows:[]){
+      if(!/^[a-f\d]{64}$/.test(key)||!v||!Number.isFinite(v.updatedAt)||!/^\w{16,80}$/.test(v.revision||"")||Date.now()-v.updatedAt>PALETTE_TTL)continue;
+      const colors=paletteColors(v.colors);if(colors.length)paletteUpdates.set(key,{...wallSource(wallhavenID(v.id)),colors,updatedAt:v.updatedAt,revision:v.revision});
+    }
+    trimPaletteMap(paletteUpdates,PALETTE_TTL,500);
+  }catch(e){if(e.code!=="ENOENT")console.warn("Could not read palette sync store")}
+}
+function savePaletteFile(){
+  if(!PALETTE_FILE)return;
+  try{const temp=PALETTE_FILE+".tmp";fs.writeFileSync(temp,JSON.stringify([...paletteUpdates]),{mode:0o600});fs.renameSync(temp,PALETTE_FILE)}catch(e){console.warn("Could not persist palette sync store")}
+}
+loadPaletteFile();
+async function wallhavenJSON(pathname,query){
+  const now=Date.now();wallhavenCalls=wallhavenCalls.filter(t=>now-t<60000);if(wallhavenCalls.length>=30)throw Object.assign(Error("Wallpaper service is busy. Try again shortly."),{status:429});wallhavenCalls.push(now);
+  const target="https://wallhaven.cc/api/v1/"+pathname+(query?"?"+new URLSearchParams(query):"");
+  const r=await fetch(target,{redirect:"error",signal:AbortSignal.timeout(10000),headers:{accept:"application/json","user-agent":"Zulse/1.0 (personal wallpaper palette)"}});
+  if(!r.ok)throw Object.assign(Error(r.status===429?"Wallpaper service is busy. Try again shortly.":"Wallpaper service unavailable."),{status:r.status===429?429:502});
+  if(r.headers?.get&&Number(r.headers.get("content-length"))>1000000)throw Error("Wallpaper response too large");
+  const j=await r.json();return j;
+}
+async function wallhavenDetail(id){
+  const cached=paletteDetails.get(id);if(cached&&Date.now()-cached.at<24*60*60e3)return cached.value;
+  const value=wallpaperRecord((await wallhavenJSON("w/"+id)).data);
+  if(!value)throw Object.assign(Error("No safe public palette found for that wallpaper."),{status:404});
+  paletteDetails.set(id,{at:Date.now(),value});trimPaletteMap(paletteDetails,24*60*60e3,300);return value;
+}
+async function randomNature(theme){
+  if(!Object.hasOwn(NATURE_TERMS,theme))throw Object.assign(Error("Unknown nature category."),{status:400});
+  let pool=palettePools.get(theme);
+  if(!pool||Date.now()-pool.at>10*60e3||!pool.rows.length){
+    const j=await wallhavenJSON("search",{q:NATURE_TERMS[theme],categories:"100",purity:"100",sorting:"random",seed:crypto.randomBytes(3).toString("hex")});
+    const rows=(Array.isArray(j.data)?j.data:[]).map(x=>wallpaperRecord(x,true)).filter(Boolean);
+    if(!rows.length)throw Object.assign(Error("No nature palettes found. Try another category."),{status:404});
+    pool={at:Date.now(),rows};palettePools.set(theme,pool);
+  }
+  return {...pool.rows.splice(crypto.randomInt(pool.rows.length),1)[0],theme};
+}
+async function handlePalette(req,res,url){
+  // The same server access key protects all palette routes. The random
+  // per-device channel token is separately required for sync reads/writes.
+  if(KEY&&(req.headers["x-key"]||"").trim().toLowerCase()!==KEY.trim().toLowerCase())return json(res,401,{error:"Access key needed"});
+  if(url.pathname==="/api/palette/random"&&req.method==="GET"){
+    try{return json(res,200,{palette:await randomNature(url.searchParams.get("theme")||"nature")})}catch(e){return json(res,e.status||502,{error:e.status?e.message:"Wallpaper service is unavailable. Try again later."})}
+  }
+  if(url.pathname!=="/api/palette/sync")return json(res,404,{error:"Not found"});
+  const channel=channelKey(req);if(!channel)return json(res,400,{error:"A valid Zulse palette sync code is required."});
+  trimPaletteMap(paletteUpdates,PALETTE_TTL,500);
+  if(req.method==="GET")return json(res,200,{update:paletteUpdates.get(channel)||null});
+  if(req.method==="DELETE"){paletteUpdates.delete(channel);savePaletteFile();return json(res,200,{ok:true})}
+  if(req.method!=="POST")return json(res,405,{error:"Use GET, POST or DELETE"});
+  try{
+    const body=await readJSON(req);
+    if(!body||typeof body!=="object"||Array.isArray(body))return json(res,400,{error:"Send a JSON wallpaper URL, ID or list of colors."});
+    const raw=body.wallpaper??body.url??body.id, id=raw===undefined||raw===""?"":wallhavenID(raw);
+    if(raw&&(!id||typeof raw!=="string"))return json(res,400,{error:"Use a Wallhaven wallpaper URL or six-character ID."});
+    const supplied=body.colors===undefined?[]:paletteColors(body.colors);
+    if(body.colors!==undefined&&!supplied.length)return json(res,400,{error:"Colors must be RGB hex strings, e.g. #3277db."});
+    if(!id&&!supplied.length)return json(res,400,{error:"Include wallpaper (URL/ID) or colors."});
+    const old=paletteUpdates.get(channel);
+    if(old&&id&&old.id===id&&!supplied.length)return json(res,200,{ok:true,update:old});
+    const last=paletteWrites.get(channel);if(last&&Date.now()-last.at<2000)return json(res,429,{error:"Wait a moment before sending another palette."});
+    paletteWrites.set(channel,{at:Date.now()});trimPaletteMap(paletteWrites,60000,1000);
+    const value=supplied.length?{...wallSource(id),colors:supplied}:await wallhavenDetail(id);
+    if(old&&old.id===value.id&&JSON.stringify(old.colors)===JSON.stringify(value.colors))return json(res,200,{ok:true,update:old});
+    const update={...value,revision:nonce(),updatedAt:Date.now()};
+    paletteUpdates.delete(channel);paletteUpdates.set(channel,update);trimPaletteMap(paletteUpdates,PALETTE_TTL,500);savePaletteFile();
+    return json(res,200,{ok:true,update});
+  }catch(e){return json(res,e.status||400,{error:e.status?e.message:"Could not read the wallpaper request. Use a valid URL or colors."})}
+}
+
 http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
+  if(url.pathname.startsWith("/api/palette/"))return handlePalette(req,res,url);
   if (url.pathname === "/api/fetch") {
     if (KEY && (req.headers["x-key"] || "").trim().toLowerCase() !== KEY.trim().toLowerCase()) { res.writeHead(401); return res.end("key"); }
     const target = url.searchParams.get("url") || "";

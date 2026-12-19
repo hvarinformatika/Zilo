@@ -275,6 +275,28 @@ html[data-layout="mosaic"] .source-tray .tile > span{height:51px;min-height:51px
 .wall-colors{margin-top:12px;background:var(--s);border:1px solid var(--line);padding:10px 12px;border-radius:12px}
 .wall-colors>span{display:block;color:var(--mute);font-size:12px;font-weight:700;margin-bottom:8px}
 .palette-note{font-size:11px;line-height:1.4;color:var(--mute);margin:10px 0}
+/* Nature palettes and private Shortcut handoff. */
+.palette-extra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 0}
+.palette-extra .color-action{text-align:left}
+.palette-source-link{display:block;color:var(--ac);font-weight:700;font-size:12px;margin:9px 0;text-decoration:underline;overflow-wrap:anywhere}
+.nature-topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 14px}
+.nature-topics .sg{min-width:0;font-size:13px}
+.nature-swatches{display:flex;height:110px;border:1px solid var(--line);border-radius:13px;overflow:hidden;gap:0}
+.nature-swatches>div{flex:1;min-width:0;display:flex;align-items:flex-end;justify-content:center;padding:5px 1px}
+.nature-swatches span{font-size:10px;font-weight:800;font-family:system-ui,sans-serif;overflow-wrap:anywhere}
+.nature-live-preview{border:1px solid;border-radius:12px;padding:10px;margin-top:12px;min-width:0}
+.nature-live-preview>div:first-child{padding:10px;border-radius:8px}
+.nature-live-preview strong,.nature-live-preview span{display:block}.nature-live-preview span{font-size:11px;margin-top:4px}
+.nature-preview-actions{display:flex;gap:6px;margin-top:8px}
+.nature-preview-actions i{font-style:normal;text-align:center;padding:9px 3px;border-radius:8px;font-size:11px;font-weight:750;flex:1}
+.palette-progress{padding:20px 8px;text-align:center}
+.palette-help,.shortcut-steps{font-size:14px;line-height:1.55;color:var(--mute)}
+.shortcut-steps{padding-left:22px}.shortcut-steps li{margin:8px 0}.shortcut-steps code{overflow-wrap:anywhere;color:var(--ink);font-size:12px}
+.sync-state{padding:12px;border:1px solid var(--line);background:var(--s);border-radius:12px;margin-bottom:12px}
+.sync-state strong,.sync-state small{display:block}.sync-state small{font-size:12px;color:var(--mute);margin-top:5px}
+.sync-label{font-size:12px;font-weight:700;color:var(--mute);display:block;margin:10px 0 5px}
+.sync-copy{display:flex;gap:7px;min-width:0}.sync-copy input{min-width:0;flex:1;border:1px solid var(--line);border-radius:9px;background:var(--s);color:var(--ink);font:12px system-ui,sans-serif;padding:9px}
+.sync-copy button{flex:none;padding:9px 12px;border-radius:9px;background:var(--acc);color:var(--onacc);font-weight:800;font-size:12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
 <header id="hd"><span id="ht">Today</span><div class="hb"><button class="ib glass" data-set aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div></header>
@@ -404,14 +426,15 @@ async function wallPalette(file){
 }
 const DK={midnight:{bg:"#0B0F1E",s:"#151B30",line:"#262E4A",ink:"#EEF1FA",mute:"#9AA3C2"},black:{bg:"#000000",s:"#121214",line:"#26262A",ink:"#F4F4F5",mute:"#9B9BA3"},graphite:{bg:"#1C1C1E",s:"#2C2C2E",line:"#3A3A3C",ink:"#F2F2F7",mute:"#A1A1A6"}};
 const LT={cool:{bg:"#F2F4F8",s:"#FFFFFF",line:"#DDE1EC",ink:"#0F1630",mute:"#5B6482"},paper:{bg:"#F4EFE6",s:"#FFFBF4",line:"#E3DACA",ink:"#2A2118",mute:"#7A6C58"},white:{bg:"#FFFFFF",s:"#F5F5F7",line:"#E5E5EA",ink:"#111111",mute:"#6E6E73"}};
-let S={colorStyle:"tonal",seed:null,wallColors:[],colorOrigin:"preset",layout:"modern",sourceTopic:"All",taste:{sources:{},topics:{},votes:{}},v:"home",f:"All",fs:20,serif:false,saved:{},pref:{},hide:{},mode:"auto",lt:"dyn",dk:"dyn",hue:265,w:0,rd:"hide",read:{},order:[],setup:0,subs:[],off:{},useBundled:true};
+let S={paletteSyncCode:"",paletteSyncEnabled:false,paletteSyncRevision:"",paletteSyncLast:0,paletteSource:null,colorStyle:"tonal",seed:null,wallColors:[],colorOrigin:"preset",layout:"modern",sourceTopic:"All",taste:{sources:{},topics:{},votes:{}},v:"home",f:"All",fs:20,serif:false,saved:{},pref:{},hide:{},mode:"auto",lt:"dyn",dk:"dyn",hue:265,w:0,rd:"hide",read:{},order:[],setup:0,subs:[],off:{},useBundled:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem("zulse")||"{}"))}catch(e){}
 if(!["modern","magazine","mosaic"].includes(S.layout))S.layout="modern";if(S.layout==="mosaic")S.v="src";
 if(!S.taste||typeof S.taste!=="object")S.taste={};for(const k of ["sources","topics","votes"])if(!S.taste[k]||typeof S.taste[k]!=="object"||Array.isArray(S.taste[k]))S.taste[k]={};
 if(typeof S.sourceTopic!=="string")S.sourceTopic="All";
+if(typeof S.paletteSyncCode!=="string"||!(/^[a-f0-9]{64}$/).test(S.paletteSyncCode)){S.paletteSyncCode="";S.paletteSyncEnabled=false}if(typeof S.paletteSyncRevision!=="string")S.paletteSyncRevision="";S.paletteSyncLast=Number(S.paletteSyncLast)||0;
 if(S.lt==="cool"&&S.dk==="midnight"){S.lt="dyn";S.dk="dyn"}
 if(S.lt!=="dyn"&&!LT[S.lt])S.lt="dyn";if(S.dk!=="dyn"&&!DK[S.dk])S.dk="dyn";if(!Number.isFinite(S.hue))S.hue=265;S.hue=wrapHue(S.hue);if(!Object.hasOwn(COLOR_STYLES,S.colorStyle))S.colorStyle="tonal";S.seed=validSeed(S.seed);S.wallColors=Array.isArray(S.wallColors)?S.wallColors.map(validSeed).filter(Boolean).slice(0,5):[];if(S.w)S.colorOrigin="wallpaper";if(!["preset","wallpaper","custom"].includes(S.colorOrigin))S.colorOrigin="preset";if(!["hide","dim","show"].includes(S.rd))S.rd="hide";if(!S.read||typeof S.read!=="object")S.read={};if(!Array.isArray(S.order))S.order=[];if(!Array.isArray(S.subs))S.subs=[];if(!S.off||typeof S.off!=="object")S.off={};
-const persist=()=>{try{localStorage.setItem("zulse",JSON.stringify({layout:S.layout,sourceTopic:S.sourceTopic,taste:S.taste,colorStyle:S.colorStyle,seed:S.seed,wallColors:S.wallColors,colorOrigin:S.colorOrigin,fs:S.fs,serif:S.serif,saved:S.saved,pref:S.pref,hide:S.hide,mode:S.mode,lt:S.lt,dk:S.dk,hue:S.hue,w:S.w,rd:S.rd,read:S.read,order:S.order,setup:S.setup,subs:S.subs,off:S.off,useBundled:S.useBundled}))}catch(e){}};
+const persist=()=>{try{localStorage.setItem("zulse",JSON.stringify({layout:S.layout,sourceTopic:S.sourceTopic,taste:S.taste,colorStyle:S.colorStyle,seed:S.seed,wallColors:S.wallColors,colorOrigin:S.colorOrigin,paletteSyncCode:S.paletteSyncCode,paletteSyncEnabled:S.paletteSyncEnabled,paletteSyncRevision:S.paletteSyncRevision,paletteSyncLast:S.paletteSyncLast,paletteSource:S.paletteSource,fs:S.fs,serif:S.serif,saved:S.saved,pref:S.pref,hide:S.hide,mode:S.mode,lt:S.lt,dk:S.dk,hue:S.hue,w:S.w,rd:S.rd,read:S.read,order:S.order,setup:S.setup,subs:S.subs,off:S.off,useBundled:S.useBundled}))}catch(e){}};
 let CM={};
 function theme(){
   const dk=S.mode==="dark"||(S.mode==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches),p=themePalette(S,dk);
@@ -632,7 +655,7 @@ function switchLayout(layout){
   selOff();S.layout=layout;S.v=layout==="mosaic"?"src":"home";if(layout==="mosaic"&&!FO().some(x=>x.n===S.sourceTopic))S.sourceTopic="All";
   persist();theme();viewCache.clear();viewY.clear();mountedView=null;scrollTo(0,0);lastY=0;VER++;draw(false);$("#set").innerHTML=setHTML();
 }
-const VERSION="v16";
+const VERSION="v17";
 function colorSettings(){
   const current=validSeed(S.seed)||seedForHue(S.hue),dk=!!S.isDark,style=S.colorStyle;
   const styles=Object.entries(COLOR_STYLES).map(([key,v])=>{
@@ -641,7 +664,86 @@ function colorSettings(){
   }).join("");
   const preset=COLOR_PRESETS.map(([h,label])=>`<button class="dot ${S.colorOrigin==="preset"&&S.hue===h?"on":""}" data-hue="${h}" style="background:${ok(.60,.17,h)}" aria-label="${label}" title="${label}" aria-pressed="${S.colorOrigin==="preset"&&S.hue===h}"></button>`).join("");
   const wallpaper=S.wallColors.length?`<div class="wall-colors"><span>Wallpaper colors</span><div class="sw">${S.wallColors.map((c,i)=>{const on=S.w&&hueDistance(c.h,current.h)<.1&&Math.abs(c.c-current.c)<.005;return `<button class="dot ${on?"on":""}" data-wall-color="${i}" style="background:${ok(clamp(c.l,.24,.83),c.c,c.h)}" aria-label="Wallpaper color ${i+1}" aria-pressed="${on}"></button>`}).join("")}</div></div>`:"";
-  return `<b>Color personality</b><div class="color-style-grid">${styles}</div><b>Theme color</b><div class="sw palette-swatches">${preset}</div><div class="color-actions"><label class="color-action ${S.w?"on":""}"><span>Match wallpaper</span><small>Choose a wallpaper or screenshot</small><input type="file" accept="image/*" id="wp" hidden></label><label class="color-action custom-action"><span>Custom color</span><input type="color" id="customColor" value="${ok(current.l,current.c,current.h)}" aria-label="Choose a custom theme color"></label></div>${wallpaper}`;
+  const sourceLabel=S.w&&S.paletteSource?.id&&/^[a-z0-9]{6}$/.test(S.paletteSource.id)?`<a class="palette-source-link" target="_blank" rel="noopener noreferrer" href="https://wallhaven.cc/w/${esc(S.paletteSource.id)}">Current Wallhaven palette</a>`:"";
+  return `<b>Color personality</b><div class="color-style-grid">${styles}</div><b>Theme color</b><div class="sw palette-swatches">${preset}</div><div class="color-actions"><label class="color-action ${S.w?"on":""}"><span>Match wallpaper</span><small>Choose a wallpaper or screenshot</small><input type="file" accept="image/*" id="wp" hidden></label><label class="color-action custom-action"><span>Custom color</span><input type="color" id="customColor" value="${ok(current.l,current.c,current.h)}" aria-label="Choose a custom theme color"></label></div>${wallpaper}${sourceLabel}<div class="palette-extra"><button class="color-action" data-nature-palette><span>Discover nature palette</span><small>Explore random wallpaper colors</small></button><button class="color-action" data-shortcut-palette><span>Wallpaper Shortcut</span><small>${S.paletteSyncCode?S.paletteSyncEnabled?"Sync enabled":"Sync paused":"Match your changing wallpaper"}</small></button></div>`;
+}
+const NATURE_CHOICES=[["nature","Nature"],["earth","Earth"],["forest","Forest"],["mountains","Mountains"],["ocean","Ocean"],["desert","Desert"]];
+let natureTheme="nature",natureDraft=null,natureBusy=false,natureError="",natureRun=0,paletteSyncBusy=false;
+function paletteRecord(raw){
+  if(!raw||!Array.isArray(raw.colors))return null;
+  const colors=[...new Set(raw.colors.filter(x=>typeof x==="string"&&/^#[a-f\d]{6}$/i.test(x)).map(x=>x.toLowerCase()))].slice(0,5);
+  if(!colors.length)return null;
+  const id=typeof raw.id==="string"&&/^[a-z0-9]{6}$/.test(raw.id)?raw.id:"";
+  return {colors,id,url:id?"https://wallhaven.cc/w/"+id:"",source:id?"Wallhaven":"Shortcut",theme:typeof raw.theme==="string"?raw.theme:"",revision:typeof raw.revision==="string"?raw.revision:"",updatedAt:Number(raw.updatedAt)||0};
+}
+function seedsFromRecord(record){
+  const values=record.colors.map(hex=>hexSeed(hex,S.hue)).filter(Boolean);
+  const preferred=values.findIndex(s=>s.c>=.035&&s.l>=.15&&s.l<=.95);
+  if(preferred>0)values.unshift(values.splice(preferred,1)[0]);
+  return values;
+}
+function paletteSwatches(record){
+  return `<div class="nature-swatches" aria-label="Wallpaper colors">${record.colors.map(c=>`<div style="background:${esc(c)}"><span style="color:${contrast(c,"#ffffff")>=4.5?"#fff":"#000"}">${esc(c)}</span></div>`).join("")}</div>`;
+}
+function natureHTML(){
+  const p=natureDraft,seedColors=p?seedsFromRecord(p):[];
+  const preview=p&&seedColors.length?themePalette({...S,seed:seedColors[0],w:1,wallColors:seedColors,lt:"dyn",dk:"dyn"},!!S.isDark):null;
+  return `<div class="sheet glass"><b>Nature palettes</b><div class="nature-topics">${NATURE_CHOICES.map(([k,label])=>`<button class="sg ${natureTheme===k?"on":""}" data-nature-topic="${k}">${label}</button>`).join("")}</div><div id="naturePaletteResult" aria-live="polite">${natureBusy?`<p class="note palette-progress">Finding a nature wallpaper…</p>`:natureError?`<p class="note palette-progress">${esc(natureError)}</p>`:p?`${paletteSwatches(p)}<div class="nature-live-preview" style="background:${preview.bg};color:${preview.ink};border-color:${preview.line}"><div style="background:${preview.s}"><strong>Today's stories</strong><span style="color:${preview.mute}">Preview with your color personality</span></div><div class="nature-preview-actions"><i style="background:${preview.acc};color:${preview.onacc}">Primary</i><i style="background:${preview["secondary-container"]};color:${preview["onsecondary-container"]}">Secondary</i><i style="background:${preview["tertiary-container"]};color:${preview["ontertiary-container"]}">Tertiary</i></div></div><a class="palette-source-link" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">View wallpaper on Wallhaven</a>`:""}</div><p class="palette-note">Suggestions change Zulse's colors, not your actual phone wallpaper.</p><div class="seg">${p&&!natureBusy&&!natureError?`<button class="sg on" data-apply-nature>Apply palette</button>`:""}<button class="sg" data-next-nature ${natureBusy?"disabled":""}>Another palette</button></div><button class="done" data-set>Back to settings</button></div>`;
+}
+async function loadNaturePalette(theme=natureTheme){
+  if(!NATURE_CHOICES.some(x=>x[0]===theme))return;
+  natureTheme=theme;natureBusy=true;natureError="";natureDraft=null;const run=++natureRun;sheet(natureHTML());
+  try{
+    const j=await importRequest("/api/palette/random?theme="+encodeURIComponent(theme),{cache:"no-store"});
+    if(run!==natureRun||!$("#naturePaletteResult"))return;
+    natureDraft=paletteRecord(j.palette);if(!natureDraft)throw Error("No usable colors returned.");
+  }catch(e){if(run!==natureRun||!$("#naturePaletteResult"))return;natureError=e.message||"Try another palette"}
+  if(run===natureRun&&$("#naturePaletteResult")){natureBusy=false;sheet(natureHTML())}
+}
+function setRemoteColors(record,quiet=false){
+  const seeds=seedsFromRecord(record);if(!seeds.length)return false;
+  S.wallColors=seeds;S.paletteSource={id:record.id,url:record.url,source:record.source};S.seed=seeds[0];S.hue=S.seed.h;S.w=1;S.colorOrigin="wallpaper";S.lt="dyn";S.dk="dyn";S.setup=1;
+  if(quiet){persist();theme();VER++;refreshFeedView()}
+  else applyColorTheme();
+  return true;
+}
+function applyNaturePalette(){if(!natureDraft||natureBusy)return;if(setRemoteColors(natureDraft))toast("Nature palette applied")}
+function shortcutHTML(){
+  const code=S.paletteSyncCode,endpoint=location.origin+"/api/palette/sync",when=S.paletteSyncLast?new Date(S.paletteSyncLast).toLocaleString():"Waiting for your Shortcut";
+  return `<div class="sheet glass"><b>Wallpaper Shortcut sync</b><p class="palette-help">Match Zulse to each Wallhaven wallpaper selected by your Shortcut. Only its URL, ID or color list is sent, not your wallpaper image.</p>${code?`<div class="sync-state"><strong>${S.paletteSyncEnabled?"Sync enabled":"Sync paused"}</strong><small>${esc(when)}</small></div><label class="sync-label" for="paletteSyncUrl">Request URL</label><div class="sync-copy"><input id="paletteSyncUrl" readonly value="${esc(endpoint)}"><button data-copy-palette="paletteSyncUrl">Copy</button></div><label class="sync-label" for="paletteSyncCode">Private sync code</label><div class="sync-copy"><input id="paletteSyncCode" readonly value="${esc(code)}"><button data-copy-palette="paletteSyncCode">Copy</button></div><b>In your iPhone Shortcut</b><ol class="shortcut-steps"><li>After the action that sets the wallpaper, add <strong>Get Contents of URL</strong> with the request URL above.</li><li>Set Method to <strong>POST</strong>.</li><li>Under Headers, add <code>X-Zulse-Palette-Key</code> with your private sync code. If your Zulse server requires an access key, also add <code>X-Key</code> with that key.</li><li>Choose <strong>JSON</strong> as Request Body. Add a Text field named <code>wallpaper</code>; set its value to the Wallhaven wallpaper URL or ID variable used by your existing Shortcut.</li><li>Run the Shortcut and open Zulse. The selected palette is applied on the next sync.</li></ol><div class="seg"><button class="sg on" data-palette-check>Check now</button><button class="sg" data-palette-toggle>${S.paletteSyncEnabled?"Pause":"Resume"}</button></div><button class="act" data-palette-reset>Generate a new sync code</button><button class="act" data-palette-disconnect>Disconnect Shortcut</button>`:`<button class="done" data-palette-enable>Enable Shortcut sync</button><p class="palette-note">A private sync code will be created on this device. You can then copy it into your existing wallpaper Shortcut.</p>`}<button class="done" data-set>Back to settings</button></div>`;
+}
+function enableShortcutPalette(){
+  if(!globalThis.crypto?.getRandomValues){toast("Open Zulse over HTTPS to enable sync.");return}
+  S.paletteSyncCode=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,"0")).join("");S.paletteSyncEnabled=true;S.paletteSyncRevision="";S.paletteSyncLast=0;persist();sheet(shortcutHTML());
+}
+async function copyPaletteValue(id){
+  const el=id==="paletteSyncUrl"||id==="paletteSyncCode"?$("#"+id):null;if(!el)return;
+  try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(el.value);toast("Copied");return}}catch(e){}
+  el.focus();el.select();try{if(document.execCommand("copy"))toast("Copied");else toast("Select and copy the text")}catch(e){toast("Select and copy the text")}
+}
+async function checkShortcutPalette(manual=false){
+  if(!S.paletteSyncCode||(!manual&&!S.paletteSyncEnabled)||paletteSyncBusy)return;
+  if(!manual&&(document.hidden||RD.classList.contains("open")||$("#set").classList.contains("on")||SEL||Date.now()-lastFeedScroll<300))return;
+  const code=S.paletteSyncCode;paletteSyncBusy=true;
+  try{
+    const headers={"x-zulse-palette-key":code,...(KEY?{"x-key":KEY}:{})};
+    let j;if(manual)j=await importRequest("/api/palette/sync",{headers:{"x-zulse-palette-key":code},cache:"no-store"});
+    else{const r=await fetch("/api/palette/sync",{headers,cache:"no-store"});if(!r.ok)return;j=await r.json()}
+    if(S.paletteSyncCode!==code||(!manual&&!S.paletteSyncEnabled))return;
+    if(!manual&&(document.hidden||RD.classList.contains("open")||$("#set").classList.contains("on")||SEL||Date.now()-lastFeedScroll<300))return;
+    const record=paletteRecord(j.update);
+    if(!record||!record.revision){if(manual)toast("Waiting for your Shortcut to send a wallpaper");return}
+    if(record.revision===S.paletteSyncRevision){if(manual)toast("Your palette is already up to date");return}
+    S.paletteSyncRevision=record.revision;S.paletteSyncLast=record.updatedAt||Date.now();
+    // Quiet sync does not open settings or move the user away from their feed.
+    if(setRemoteColors(record,!manual)&&manual){sheet(shortcutHTML());toast("Wallpaper palette synced")}
+  }catch(e){if(manual)toast(e.message||"Could not check the Shortcut")}finally{paletteSyncBusy=false}
+}
+function disconnectShortcut(){
+  if(!confirm("Disconnect wallpaper sync? Your current colors will stay."))return;
+  const code=S.paletteSyncCode;S.paletteSyncCode="";S.paletteSyncEnabled=false;S.paletteSyncRevision="";S.paletteSyncLast=0;persist();sheet(shortcutHTML());
+  // Best-effort delete of the previous pending color record, never the wallpaper.
+  if(code)fetch("/api/palette/sync",{method:"DELETE",headers:{"x-zulse-palette-key":code,...(KEY?{"x-key":KEY}:{})}}).catch(()=>{});
 }
 function applyColorTheme(){
   persist();theme();VER++;draw();if($("#set").classList.contains("on"))$("#set").innerHTML=setHTML();
@@ -1227,6 +1329,17 @@ document.addEventListener("click",e=>{
   else if(d.cl!==undefined)shut();
   else if(d.rd){S.rd=d.rd;persist();$("#set").innerHTML=setHTML();draw()}
   else if(t.hasAttribute("data-clr")){S.read={};persist();$("#set").innerHTML=setHTML();draw()}
+  else if(d.naturePalette!==undefined)loadNaturePalette()
+  else if(d.natureTopic)loadNaturePalette(d.natureTopic)
+  else if(d.nextNature!==undefined)loadNaturePalette()
+  else if(d.applyNature!==undefined)applyNaturePalette()
+  else if(d.shortcutPalette!==undefined)sheet(shortcutHTML())
+  else if(d.paletteEnable!==undefined)enableShortcutPalette()
+  else if(d.copyPalette)copyPaletteValue(d.copyPalette)
+  else if(d.paletteCheck!==undefined)checkShortcutPalette(true)
+  else if(d.paletteToggle!==undefined){S.paletteSyncEnabled=!S.paletteSyncEnabled;persist();sheet(shortcutHTML())}
+  else if(d.paletteReset!==undefined){if(confirm("Create a new sync code? You must update the code in your Shortcut."))enableShortcutPalette()}
+  else if(d.paletteDisconnect!==undefined)disconnectShortcut()
   else if(d.colorStyle&&Object.hasOwn(COLOR_STYLES,d.colorStyle)){S.colorStyle=d.colorStyle;applyColorTheme()}
   else if(d.wallColor!==undefined){const c=S.wallColors[Number(d.wallColor)];if(c)chooseColorSeed(c,"wallpaper")}
   else if(d.hue!==undefined&&COLOR_PRESETS.some(x=>x[0]===Number(d.hue)))chooseColorSeed(seedForHue(Number(d.hue)),"preset")
@@ -1246,7 +1359,7 @@ document.addEventListener("change",async e=>{
   if(e.target.id!=="wp"||!e.target.files?.[0])return;
   try{
     const colors=await wallPalette(e.target.files[0]);if(!colors.length)throw Error("No colors");
-    S.wallColors=colors;chooseColorSeed(colors[0],"wallpaper");if(WEL){WEL=false;sheet(setHTML())}
+    S.paletteSource=null;S.wallColors=colors;chooseColorSeed(colors[0],"wallpaper");if(WEL){WEL=false;sheet(setHTML())}
     toast("Wallpaper palette applied");
   }catch(x){toast("Couldn’t read this image. Try a screenshot or JPEG.") }
 });
@@ -1255,13 +1368,13 @@ addEventListener("scroll",()=>{lastFeedScroll=Date.now();if(sraf)return;sraf=req
   if(Math.abs(y-lastY)>4){const dn=y>lastY;lastY=y;NV.classList.toggle("hid",dn&&y>90)}
   if(y<=90)NV.classList.remove("hid");
   FB.classList.add("gone");clearTimeout(fabT);fabT=setTimeout(()=>FB.classList.remove("gone"),700)})},{passive:true});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-lastRun>5*6e4&&FOLD.length)load()});
-setInterval(()=>{if(!document.hidden&&FOLD.length&&Date.now()-lastRun>10*6e4)load()},6e4);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(Date.now()-lastRun>5*6e4&&FOLD.length)load();checkShortcutPalette()}});
+setInterval(()=>{if(!document.hidden){if(FOLD.length&&Date.now()-lastRun>10*6e4)load();checkShortcutPalette()}},6e4);
 (async()=>{
   try{BASE=opml(await (await fetch("/feeds.opml")).text());build()}catch(e){$("#main").innerHTML=`<p class="empty">Couldn’t load feeds.opml</p>`;return}
   if(Object.keys(ITEMS).length)LOADED=true;
   {const m=/#import=(ready|denied|error)/.exec(location.hash);if(m){history.replaceState(null,"",location.pathname);S.setup=1;persist();setTimeout(()=>finishAccountImport(m[1]),100)}}
-  draw(true);load();
+  draw(true);load();checkShortcutPalette();
   if(!S.setup)setTimeout(()=>{WEL=true;sheet(welcomeHTML())},1400);
 })();
 </script></body></html>

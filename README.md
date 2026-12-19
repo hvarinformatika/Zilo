@@ -47,9 +47,41 @@ are saved. The app creates coordinated light/dark color roles with contrast
 checks and gamut mapping. Fixed light/dark surface presets remain available.
 Selecting a wallpaper palette activates dynamic surfaces.
 
-An iPhone web app cannot directly inspect or automatically track the system
-wallpaper. Select the image again when the wallpaper changes. The screenshot
-or photo itself is not uploaded or saved by Zulse.
+An iPhone web app cannot directly inspect the system wallpaper. Select the
+image again when it changes, or use the v17 Shortcut integration below.
+The screenshot or photo itself is not uploaded or saved by Zulse.
+
+### Nature palettes and wallpaper Shortcut (v17)
+
+In Settings, select **Discover nature palette** to browse random public,
+safe-for-work Wallhaven palettes (Nature, Earth, Forest, Mountains, Ocean,
+Desert). Preview the colors and apply them without changing your wallpaper.
+Zulse uses the official Wallhaven API's color metadata, not image downloads.
+
+If your iPhone Shortcut already finds and sets a Wallhaven wallpaper:
+
+1. In Zulse, open Settings → Wallpaper Shortcut → Enable Shortcut sync.
+2. Copy the request URL and private sync code from that screen.
+3. Edit your Shortcut. After the wallpaper-setting action, add **Get Contents
+   of URL**, using the copied URL (https://YOUR-APP.onrender.com/api/palette/sync).
+4. Set Method to POST and add the header `X-Zulse-Palette-Key` with the copied
+   code. Add `X-Key` with your existing server access key if one is configured.
+5. Set Request Body to JSON and add a text field `wallpaper` with the Wallhaven
+   wallpaper URL, original image URL or six-character ID variable from that run.
+6. Run your Shortcut and open Zulse; or use **Check now** on the sync screen.
+   The app checks upon opening, returning to the foreground and about once
+   per minute while active. It defers changes during article reading or scrolling.
+
+A Shortcut that already extracts colors can instead send a JSON body like
+`{"colors":["#316556","#c8dce2"]}`, without a provider request. Up to five
+colors are retained. The private code permits that device to read or write its
+own latest palette; do not share the code or access key. By default the server
+holds pending palettes in memory (up to 30 days or until a restart); the
+applied palette and sync code remain saved on the device. To retain pending
+updates through restarts, optionally mount persistent storage and set
+`PALETTE_SYNC_FILE` to an absolute file path on that storage. No wallpaper
+images are stored. No Reddit scraping is used; downloaded nature images from
+other providers can still be selected via Match wallpaper.
 
 The top-right refresh button is removed. Pull down at the top of the feed
 or source rows to request fresh data, or use the Settings → Refresh feeds
@@ -96,4 +128,4 @@ Never commit provider credentials or access tokens to GitHub. On an installed iO
 
 ## Regression check
 
-Run `node tests/editorial.test.cjs`, `node tests/motion.test.cjs`, `node tests/layouts.test.cjs`, and `node tests/theme.test.cjs` from the repository root to verify the article markup safeguards, image matching and proxy fallback behavior.
+Run `node tests/editorial.test.cjs`, `node tests/motion.test.cjs`, `node tests/layouts.test.cjs`, `node tests/theme.test.cjs`, and `node tests/palette-sync.test.cjs` from the repository root to verify the article markup safeguards, image matching and proxy fallback behavior.
