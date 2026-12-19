@@ -129,10 +129,18 @@ body:after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(100px +
 .aa{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);z-index:3;display:flex;gap:4px;padding:6px;border-radius:22px;opacity:0;visibility:hidden;transform:translate(-50%,10px);transition:opacity .2s,transform .3s cubic-bezier(.3,1.4,.5,1),visibility 0s .3s}
 .aa.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition-delay:0s}
 .aa button{padding:9px 12px;font-weight:700;border-radius:14px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
-#set{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.38);display:flex;align-items:flex-end;justify-content:center;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+#set{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,var(--sheet-dim,.38));display:flex;align-items:flex-end;justify-content:center;opacity:0;visibility:hidden;transition:opacity .28s,visibility 0s .28s,background .22s}
 #set.on{opacity:1;visibility:visible;transition-delay:0s}
-.sheet{width:100%;max-width:620px;margin:0 10px calc(env(safe-area-inset-bottom,0px) + 10px);padding:18px;border-radius:32px;transform:translateY(40px);transition:transform .4s cubic-bezier(.3,1.3,.5,1);max-height:88vh;overflow-y:auto}
-#set.on .sheet{transform:none}
+.sheet-frame{width:calc(100% - 16px);max-width:620px;margin:0 8px calc(env(safe-area-inset-bottom,0px) + 8px);border-radius:29px;display:flex;flex-direction:column;min-height:0;max-height:88vh;max-height:min(88dvh,calc(100dvh - env(safe-area-inset-top,0px) - 18px));overflow:hidden;transform:translateY(calc(100% + 24px));transition:transform .28s cubic-bezier(.22,.85,.25,1);background:var(--s);box-shadow:0 14px 42px #0003}
+#set.on .sheet-frame{transform:translateY(0)}
+.sheet-top{position:relative;flex:none;height:44px;display:flex;justify-content:center;align-items:center;border-bottom:1px solid var(--line);background:var(--s)}
+.sheet-grip{position:absolute;inset:0 54px 0 0;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
+.sheet-grip::after{content:"";position:absolute;left:calc(50% + 27px);transform:translateX(-50%);width:38px;height:5px;border-radius:10px;background:var(--mute);opacity:.48;pointer-events:none}
+.sheet-close{position:absolute;right:9px;top:3px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 7%,transparent);font-size:23px;font-weight:600;line-height:1;z-index:1}
+#sheetHost{min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin}
+.sheet{width:100%;margin:0;padding:16px 18px 20px;max-width:100%;overflow:visible;border:0;border-radius:0;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+#set.dragging{transition:none}
+#set.dragging .sheet-frame{transition:none;will-change:transform;cursor:grabbing}
 .sheet b{display:block;margin:14px 0 8px;font-size:14px;color:var(--mute)}.sheet b:first-child{margin-top:0}
 .seg{display:flex;gap:6px;flex-wrap:wrap}.sg{flex:1;min-width:70px;padding:10px 6px;border-radius:14px;background:color-mix(in srgb,var(--ink) 8%,transparent);font-weight:700;text-align:center;font-size:14px}
 .sg.on{background:var(--acc);color:var(--onacc)}
@@ -194,51 +202,57 @@ body:after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(100px +
 .layout-sample.modern i:first-child{grid-column:span 2}.layout-sample.magazine{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr 1fr}
 .layout-sample.magazine i:first-child{grid-column:span 2;background:var(--ink);opacity:.65}.layout-sample.mosaic{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr}
 .layout-sample.mosaic i{border-radius:2px}.layout-choice:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-/* Magazine: a clean, editorial grid, not an image-overlay feed. */
+/* Magazine: editorial story list with selected feature stories. */
 html[data-layout="magazine"] #main .lt h1{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(35px,10vw,47px);font-weight:600;letter-spacing:-.04em}
-html[data-layout="magazine"] #main .lt{padding-bottom:14px}
-html[data-layout="magazine"] .chips{gap:7px;border-bottom:1px solid var(--line);padding-bottom:12px}
-html[data-layout="magazine"] .chip{border:1px solid var(--line);background:var(--s);border-radius:8px;font-size:13px;padding:7px 12px}
-html[data-layout="magazine"] .chip.on{background:var(--acc);border-color:var(--ac);color:var(--onacc)}
-.mag-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);margin:14px 16px 0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.mag-card{min-width:0;display:flex;flex-direction:column;border-radius:0;background:var(--s);box-shadow:none;overflow:hidden;contain:content}
-.mag-card.mag-wide{grid-column:1/-1}
-.mag-card .row{display:flex;flex-direction:column;flex:1;align-items:stretch;gap:0;padding:0;text-align:left;width:100%;border-radius:0}
-.mag-card .im{aspect-ratio:4/3;width:100%;border-radius:0}
-.mag-card.mag-wide .im{aspect-ratio:16/9}
-.mag-card .tx{display:flex;flex-direction:column;padding:13px 12px 12px;gap:6px;min-width:0;flex:1}
-.mag-card .mag-pub{font:700 11px/1.35 system-ui,sans-serif;color:var(--mute);overflow-wrap:anywhere}
+html[data-layout="magazine"] #main .lt{padding-bottom:9px}
+html[data-layout="magazine"] .chips{gap:7px;border-bottom:1px solid var(--line);padding-bottom:11px}
+html[data-layout="magazine"] .chip{border:1px solid transparent;background:transparent;border-radius:10px;font-size:14px;padding:8px 13px;color:var(--mute)}
+html[data-layout="magazine"] .chip.on{background:var(--secondary-container);color:var(--onsecondary-container);border-color:transparent}
+.mag-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:6px 16px 0;touch-action:pan-y}
+.mag-card{min-width:0;display:flex;flex-direction:column;border-radius:0;background:transparent;box-shadow:none;overflow:hidden;contain:content;border-bottom:1px solid var(--line);padding:12px 0 9px}
+.mag-card.mag-wide{grid-column:1/-1;padding-top:9px}
+.mag-card .row{display:flex;flex-direction:row-reverse;align-items:flex-start;gap:14px;padding:0;text-align:left;width:100%;border-radius:0}
+.mag-card .im{flex:none;width:clamp(90px,27vw,122px);height:clamp(82px,24vw,110px);border-radius:12px;background:var(--acc)}
+.mag-card.mag-wide .row{flex-direction:column;gap:0}
+.mag-card.mag-wide .im{width:100%;height:auto;aspect-ratio:16/10;border-radius:14px}
+.mag-card .tx{display:flex;flex-direction:column;padding:1px 0 0;gap:5px;min-width:0;flex:1}
+.mag-card.mag-wide .tx{padding:10px 0 0}
+.mag-card .mag-pub{font:650 11px/1.35 system-ui,sans-serif;color:var(--mute);overflow-wrap:anywhere}
 .mag-card .mag-pub b{color:var(--ac);font-weight:750}
-.mag-card h3{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(17px,4.7vw,22px);font-weight:600;line-height:1.19;letter-spacing:-.018em;margin:0}
+.mag-card h3{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(19px,5.1vw,23px);font-weight:600;line-height:1.17;letter-spacing:-.015em;margin:0}
 .mag-card.mag-wide h3{font-size:clamp(27px,7vw,36px);line-height:1.1}
-.mag-deck{margin:0;color:var(--mute);font:13px/1.45 system-ui,sans-serif;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.mag-wide .mag-deck{font-size:15px}
-.mag-feedback{display:flex;align-items:center;gap:5px;padding:7px 8px 9px;border-top:1px solid var(--line)}
-.mag-feedback button,.reader-rating button{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--s);padding:7px 3px;color:var(--mute);font:700 11px/1.25 system-ui,sans-serif}
+.mag-deck{margin:0;color:var(--mute);font:13px/1.45 system-ui,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mag-wide .mag-deck{font-size:15px;-webkit-line-clamp:3}
+.mag-feedback{display:flex;align-items:center;gap:4px;padding-top:7px}
+.mag-feedback button,.reader-rating button{border:1px solid var(--line);border-radius:8px;background:var(--s);padding:7px 10px;color:var(--mute);font:700 11px/1.25 system-ui,sans-serif}
+.mag-feedback button{background:transparent;border-color:transparent;padding:5px 9px}
 .mag-feedback button[aria-pressed="true"],.reader-rating button[aria-pressed="true"]{border-color:var(--ac);color:var(--onacc);background:var(--acc)}
 .reader-rating{display:flex;gap:8px;margin:17px 0 24px}
-.reader-rating button{padding:11px 6px;font-size:13px}
+.reader-rating button{flex:1;padding:11px 6px;font-size:13px}
 html[data-layout="magazine"] .art > h1{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:clamp(32px,8.5vw,47px);line-height:1.1;letter-spacing:-.035em}
 html[data-layout="magazine"] .art > .pb{border-bottom-width:1px}
 html[data-layout="magazine"] .cover{margin-inline:0;border-radius:5px}
 html[data-layout="magazine"] .leadCaption{margin-top:-17px}
 html[data-layout="magazine"] #body .lede{font-weight:500}
-/* Mosaic: compact source-first shelves, with captions beneath images. */
-html[data-layout="mosaic"] #main .lt h1{font-size:32px;letter-spacing:-.025em}
-html[data-layout="mosaic"] #main .lt{padding-bottom:2px}
-html[data-layout="mosaic"] .chips{padding-top:7px;padding-bottom:10px;gap:6px}
-html[data-layout="mosaic"] .chip{border-radius:9px;padding:8px 11px;font-size:13px}
-html[data-layout="mosaic"] .fold{font-size:17px;margin:6px 12px 0;padding:8px 10px;background:var(--s);border:1px solid var(--line);border-radius:9px}
-html[data-layout="mosaic"] .fold i{width:7px;height:7px;border-radius:50%}
-html[data-layout="mosaic"] .src{padding:10px 0 6px}
-html[data-layout="mosaic"] .src b.source-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 15px 7px;font-size:13px;color:var(--ink);font-weight:800}
-.source-heading span{min-width:0;overflow-wrap:anywhere}.source-heading small{font-size:11px;font-weight:500;color:var(--mute);white-space:nowrap}
-html[data-layout="mosaic"] .strip{gap:8px;padding:0 12px;min-height:150px}
-html[data-layout="mosaic"] .tile{width:158px;height:150px;min-height:150px;padding:0;justify-content:flex-end;border-radius:9px;border:1px solid var(--line);box-shadow:0 2px 6px #0001}
-html[data-layout="mosaic"] .tile .bg{height:94px;object-fit:cover}
-html[data-layout="mosaic"] .tile:before{display:none}
-html[data-layout="mosaic"] .tile > span{display:-webkit-box;width:100%;height:55px;min-height:55px;max-height:55px;margin:0;background:var(--s);color:var(--ink);border-radius:0;padding:6px 8px;line-height:1.18;font-size:12px;font-weight:700;-webkit-line-clamp:3}
-html[data-layout="mosaic"] .tile .mosaic-initial{position:absolute;inset:0 0 auto;height:94px;max-height:94px;display:grid;place-items:center;background:transparent;color:#fff;font-size:30px;font-weight:800;opacity:.85}
+/* Mosaic: image-first shelves with independent horizontal scrolling. */
+html[data-layout="mosaic"] #main .lt h1{font-size:34px;letter-spacing:-.028em}
+html[data-layout="mosaic"] #main .lt{padding-bottom:3px}
+html[data-layout="mosaic"] .chips{padding-top:7px;padding-bottom:10px;gap:7px}
+html[data-layout="mosaic"] .chip{border-radius:12px;padding:8px 11px;font-size:13px}
+html[data-layout="mosaic"] .fold{font-size:18px;margin:9px 14px 0;padding:5px 0 4px;border-bottom:1px solid var(--line)}
+html[data-layout="mosaic"] .fold i{width:8px;height:8px;border-radius:50%}
+html[data-layout="mosaic"] .src{padding:10px 0 5px}
+html[data-layout="mosaic"] .src b.source-heading{display:block;padding:0 15px 7px;font-size:14px;color:var(--ink);font-weight:750;overflow-wrap:anywhere}
+html[data-layout="mosaic"] .strip{gap:8px;padding:0 14px;min-height:clamp(112px,33vw,150px)}
+html[data-layout="mosaic"] .tile{width:clamp(126px,35vw,158px);height:clamp(112px,33vw,150px);min-height:clamp(112px,33vw,150px);padding:7px;justify-content:flex-end;border-radius:15px;box-shadow:0 2px 6px #0001}
+html[data-layout="mosaic"] .tile .bg{height:100%;object-fit:cover}
+html[data-layout="mosaic"] .tile:before{background:linear-gradient(transparent 62%,rgba(0,0,0,.14))}
+html[data-layout="mosaic"] .tile > span.tile-title{width:100%;margin:0;background:rgba(0,0,0,.56);color:#fff;border-radius:8px;padding:5px 7px;line-height:1.16;font-size:12px;font-weight:700;-webkit-line-clamp:2;text-align:left;overflow-wrap:anywhere}
+html[data-layout="mosaic"] .tile .mosaic-initial{position:absolute;inset:0 0 18%;display:grid;place-items:center;background:transparent;color:#fff;font-size:34px;font-weight:800;opacity:.78}
+html[data-layout="mosaic"] .tile .tile-publisher{position:relative;align-self:flex-start;display:block;padding:3px 6px;margin-bottom:3px;background:rgba(0,0,0,.56);color:white;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;font-weight:700;border-radius:6px}
+html[data-layout="mosaic"] #nav button[data-v="src"]{order:0}
+html[data-layout="mosaic"] #nav button[data-v="home"]{order:1}
+html[data-layout="mosaic"] #nav button[data-v="saved"]{order:2}
 html[data-layout="mosaic"] .art > .pb{padding:12px;margin-bottom:16px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
 html[data-layout="mosaic"] .art > h1{font-size:clamp(27px,7.3vw,39px);line-height:1.14}
 html[data-layout="mosaic"] .art .pn{font-size:19px}
@@ -248,8 +262,8 @@ html[data-layout="mosaic"] .tb button{padding-inline:clamp(7px,3vw,13px)}
 .source-tray>strong{display:block;font-size:13px;margin:0 12px 9px;overflow-wrap:anywhere}
 html[data-layout="mosaic"] .source-tray .strip{min-height:112px;padding:0 10px}
 html[data-layout="mosaic"] .source-tray .tile{width:124px;height:112px;min-height:112px;border-radius:7px}
-html[data-layout="mosaic"] .source-tray .tile .bg,html[data-layout="mosaic"] .source-tray .tile .mosaic-initial{height:58px;max-height:58px}
-html[data-layout="mosaic"] .source-tray .tile > span{height:51px;min-height:51px;max-height:51px;font-size:11px}
+html[data-layout="mosaic"] .source-tray .tile .bg{height:100%}
+html[data-layout="mosaic"] .source-tray .tile > span.tile-title{font-size:11px;-webkit-line-clamp:2}
 .source-tray button[aria-current="true"]{outline:2px solid var(--ac);outline-offset:-2px;opacity:.72}
 @media(min-width:560px){.mag-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
@@ -310,7 +324,7 @@ html[data-layout="mosaic"] .source-tray .tile > span{height:51px;min-height:51px
 <div id="selbar" class="glass"><span id="selc">0 selected</span><button id="selgo" data-selgo>Mark as read</button><button data-selx>Cancel</button></div>
 <div id="toast" class="glass"></div>
 <div id="ptr" class="glass"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg></div>
-<div id="sc"></div><div id="rd"></div><div id="set"></div>
+<div id="sc"></div><div id="rd"></div><div id="set" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true"><div class="sheet-frame" id="sheetFrame"><div class="sheet-top"><div class="sheet-grip" id="sheetGrip" aria-hidden="true"></div><button class="sheet-close" data-cl aria-label="Close menu">×</button></div><div id="sheetHost"></div></div></div>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -549,12 +563,12 @@ function magazineRank(rows,now=Date.now()){
 }
 function magazineHome(){
   const L=magazineRank(all());
-  let h=`<div class="chips">${["All",...FO().map(x=>x.n)].map(f=>`<button class="chip ${S.f===f?"on":""}" data-f="${esc(f)}">${esc(f)}</button>`).join("")}<button class="chip" data-add aria-label="Add sources">+</button><button class="chip" data-ord aria-label="Reorder topics">✎</button></div>`;
+  let h=`<div class="chips magazine-topics" aria-label="Story topics">${["All",...FO().map(x=>x.n)].map(f=>`<button class="chip ${S.f===f?"on":""}" data-f="${esc(f)}" aria-pressed="${S.f===f}">${f==="All"?"Top Stories":esc(f)}</button>`).join("")}<button class="chip" data-add aria-label="Add sources">+</button><button class="chip" data-ord aria-label="Reorder topics">✎</button></div>`;
   if(!L.length)return h+(LOADED?`<p class="empty">You’re all caught up. Pull down for new stories.</p>`:`<div class="sk"></div><div class="sk"></div><div class="sk"></div>`);
   const leadIndex=Math.max(0,L.slice(0,5).findIndex(a=>a.img)),lead=L.splice(leadIndex,1)[0];L.unshift(lead);
   h+='<div class="mag-grid">';
   L.forEach((a,i)=>{
-    const wide=i===0||i>0&&i%7===0&&!!a.img,deck=(wide||!a.img)&&a.sum&&a.sum.trim()!==a.t.trim();
+    const wide=i===0||i>0&&i%9===0&&!!a.img,deck=(wide||!a.img)&&a.sum&&a.sum.trim()!==a.t.trim();
     h+=`<div class="card mag-card${wide?" mag-wide":""}${rdc(a)}"><button class="row" data-o="${esc(a.id)}">${a.img?`<div class="im">${bgi(a,wide)}</div>`:""}<div class="tx"><span class="mag-pub"><b>${esc(a.src)}</b>${a.ts?" · "+esc(ago(a.ts)):""}</span><h3>${esc(a.t)}</h3>${deck?`<p class="mag-deck">${esc(a.sum)}</p>`:""}</div></button>${ratingButtons(a)}</div>`;
   });
   return h+"</div>";
@@ -564,15 +578,52 @@ function sourceTopicChips(){
   if(!topics.includes(S.sourceTopic))S.sourceTopic="All";
   return `<div class="chips">${topics.map(f=>`<button class="chip ${S.sourceTopic===f?"on":""}" data-source-topic="${esc(f)}">${esc(f)}</button>`).join("")}<button class="chip" data-add aria-label="Add sources">+</button><button class="chip" data-ord aria-label="Reorder topics">✎</button></div>`;
 }
+// Keep the publisher's words and negations; only drop format labels and
+// shorten at a word boundary. Full titles remain in the accessible name and reader.
+function mosaicHeadline(title,max=58){
+  const original=String(title||"").replace(/\s+/g," ").trim();
+  const t=original.replace(/^(?:(?:VIDEO|FOTO|PHOTO|PHOTOS|GALLERY|GALERIJA)\s*[:|–—-]\s*)+/i,"")||original;
+  const words=t.split(" ");let kept=[];
+  for(const w of words){if(kept.length&&(kept.length>=9||(kept.join(" ").length+1+w.length)>max))break;kept.push(w)}
+  return kept.join(" ")+(kept.length<words.length?"…":"");
+}
+function mosaicTile(a,opts={}){
+  const id=esc(a.id),full=esc(a.t),isTray=!!opts.tray,current=!!opts.current,fo=opts.topic||a.f;
+  return `<button class="tile${isTray?"":rdc(a)}" ${isTray?`data-tray-story="${id}"`:`data-o="${id}"`} ${current?'aria-current="true" disabled':""} aria-label="${full}" title="${full}" style="background:linear-gradient(150deg,${col(fo)},#0F1630 140%)">${a.img?bgi(a):`<span class="mosaic-initial" aria-hidden="true">${esc((a.src||"?")[0])}</span>`}${opts.publisher?`<span class="tile-publisher">${esc(a.src)}</span>`:""}<span class="tile-title">${esc(mosaicHeadline(a.t,isTray?44:58))}</span></button>`;
+}
 function sourceShelfTitle(fd,n){
-  n=Math.min(10,n);return S.layout==="mosaic"?`<b class="source-heading"><span>${esc(fd.name)}</span><small>${n} ${n===1?"story":"stories"}</small></b>`:`<b>${esc(fd.name)}</b>`;
+  return `<b class="source-heading">${esc(fd.name)}</b>`;
+}
+// Optional highlights are Zulse's addition: a compact set of fresh, varied
+// stories, grouped into browsable topic shelves instead of the Modern feed.
+function mosaicHighlights(){
+  const topics=["All",...FO().map(x=>x.n)];if(!topics.includes(S.f))S.f="All";
+  let h=`<div class="chips">${topics.map(f=>`<button class="chip ${S.f===f?"on":""}" data-f="${esc(f)}">${esc(f)}</button>`).join("")}</div>`;
+  const stories=all().filter(a=>a.ts&&vis(a)).sort((a,b)=>b.ts-a.ts);
+  const groups=new Map();
+  for(const a of stories){
+    if(S.f!=="All"&&S.f!==a.f)continue;
+    if(!groups.has(a.f))groups.set(a.f,[]);
+    const rows=groups.get(a.f);
+    if(rows.length<10&&!rows.some(x=>x.id===a.id)&&rows.filter(x=>x.src===a.src).length<2)rows.push(a);
+  }
+  if(!groups.size)return h+(LOADED?`<p class="empty">You’re all caught up. Pull down for new stories.</p>`:'<div class="sk"></div><div class="sk"></div>');
+  for(const fo of FO()){const rows=groups.get(fo.n);if(!rows?.length)continue;h+=`<div class="src" data-highlight-row="${esc(fo.n)}"><div class="fold"><i style="background:${col(fo.n)}"></i>${esc(fo.n)}</div><div class="strip">${rows.map(a=>mosaicTile(a,{publisher:true})).join("")}</div></div>`}
+  return h;
+}
+function hydrateHighlights(){
+  document.querySelectorAll("[data-highlight-row]").forEach(row=>{
+    const strip=row.querySelector(".strip"),key="highlights|"+row.dataset.highlightRow;
+    if(strip.dataset.bound)return;strip.dataset.bound="1";strip.scrollLeft=sourceScroll.get(key)||0;
+    strip.addEventListener("scroll",()=>sourceScroll.set(key,Math.max(0,strip.scrollLeft)),{passive:true});
+  });
 }
 function sourceTray(a){
   if(S.layout!=="mosaic")return "";
   const candidates=all().filter(x=>x.src===a.src&&x.f===a.f&&(x.id===a.id||vis(x))).sort((x,y)=>y.ts-x.ts),seen=new Set();
   const list=[a,...candidates].filter(x=>{if(seen.has(x.id))return false;seen.add(x.id);return true}).slice(0,10).sort((x,y)=>y.ts-x.ts);
   if(list.length<2)return "";
-  return `<div class="source-tray" id="sourceTray" hidden><strong>More from ${esc(a.src)}</strong><div class="strip">${list.map(b=>`<button class="tile" data-tray-story="${esc(b.id)}" ${b.id===a.id?'aria-current="true" disabled':""} style="background:linear-gradient(150deg,${col(b.f)},#0F1630 140%)">${b.img?bgi(b):`<span class="mosaic-initial" aria-hidden="true">${esc(b.src[0])}</span>`}<span>${esc(b.t)}</span></button>`).join("")}</div></div>`;
+  return `<div class="source-tray" id="sourceTray" hidden><strong>More from ${esc(a.src)}</strong><div class="strip">${list.map(b=>mosaicTile(b,{tray:true,current:b.id===a.id})).join("")}</div></div>`;
 }
 function toggleSourceTray(force){
   if(S.layout!=="mosaic")return;const panel=$("#sourceTray"),button=$("[data-source-tray]");if(!panel||!button)return;
@@ -609,7 +660,7 @@ function hydrate(){
   IO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting||!e.target.isConnected)return;IO.unobserve(e.target);
     const fo=e.target.dataset.fo;
     const strip=e.target.querySelector(".strip"),key=(S.layout==="mosaic"?"mosaic|":S.layout==="magazine"?"magazine|":"")+e.target.dataset.fo+"|"+e.target.dataset.u;
-    strip.innerHTML=(ITEMS[e.target.dataset.u]||[]).filter(vis).slice(0,10).map(a=>`<button class="tile${rdc(a)}" data-o="${esc(a.id)}" style="background:linear-gradient(150deg,${col(fo)},#0F1630 140%)">${bgi(a)}${S.layout==="mosaic"&&!a.img?`<span class="mosaic-initial" aria-hidden="true">${esc(a.src[0])}</span>`:""}<span>${esc(S.layout==="mosaic"?a.t:short(a.t))}</span></button>`).join("");
+    strip.innerHTML=(ITEMS[e.target.dataset.u]||[]).filter(vis).slice(0,10).map(a=>S.layout==="mosaic"?mosaicTile(a,{topic:fo}):`<button class="tile${rdc(a)}" data-o="${esc(a.id)}" aria-label="${esc(a.t)}" style="background:linear-gradient(150deg,${col(fo)},#0F1630 140%)">${bgi(a)}<span>${esc(short(a.t))}</span></button>`).join("");
     strip.scrollLeft=sourceScroll.get(key)||0;
     strip.addEventListener("scroll",()=>sourceScroll.set(key,Math.max(0,strip.scrollLeft)),{passive:true})}),{rootMargin:"320px 0px"});
   document.querySelectorAll(".src[data-u]").forEach(n=>{if(!n.querySelector(".strip").childElementCount)IO.observe(n)});
@@ -619,15 +670,16 @@ function saved(){
   return `<div class="list">${k.map(i=>{const b=S.saved[i];REG[i]=b;return `<div class="card"><button class="row" data-o="${esc(i)}" style="padding-bottom:16px"><div class="tx">${pub(b)}<h3>${esc(b.t)}</h3></div><div class="sq" style="background:${col(b.f)}">${esc(b.src[0])}${bgi(b)}</div></button></div>`}).join("")}</div>`;
 }
 const TT={home:"Today",src:"Sources",saved:"Saved"},VI=["home","src","saved"];
-const tabTitle=v=>v==="home"&&S.layout==="magazine"?"Discover":v==="home"&&S.layout==="mosaic"?"Highlights":v==="src"&&S.layout==="mosaic"?"Source mosaic":TT[v];
+const tabOrder=()=>S.layout==="mosaic"?["src","home","saved"]:VI;
+const tabTitle=v=>v==="home"&&S.layout==="magazine"?(S.f==="All"?"Top Stories":S.f):v==="home"&&S.layout==="mosaic"?"Highlights":TT[v];
 const viewCache=new Map(),viewY=new Map();let mountedView=null,viewRevision=0,warmTimer=0;
 const viewKey=v=>[VER,viewRevision,S.layout,S.rd,S.hue,S.colorStyle,S.colorOrigin,v==="home"?S.f:v==="src"&&S.layout==="mosaic"?S.sourceTopic:"",(S.order||[]).join()].join("|");
 function makeView(v){
   const node=document.createElement("div"),dt=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}).toUpperCase();let body;
-  if(v==="home")body=S.layout==="magazine"?magazineHome():home();
+  if(v==="home")body=S.layout==="magazine"?magazineHome():S.layout==="mosaic"?mosaicHighlights():home();
   else if(v==="src")body=S.layout==="mosaic"?sourceTopicChips()+srcs():`<div class="chips" style="padding-bottom:6px"><button class="chip on" data-add>+ Add sources</button><button class="chip" data-ord>✎ Reorder topics</button></div>`+srcs();
   else body=saved();
-  node.className="view";node.innerHTML=`<div class="lt"><small>${esc(dt)}<span id="stat">${ST?" · "+esc(ST):""}</span></small><h1>${tabTitle(v)}</h1></div>`+body;
+  node.className="view";node.innerHTML=`<div class="lt"><small>${esc(dt)}<span id="stat">${ST?" · "+esc(ST):""}</span></small><h1>${esc(tabTitle(v))}</h1></div>`+body;
   const entry={key:viewKey(v),node};viewCache.set(v,entry);return entry;
 }
 function warmViews(){
@@ -637,15 +689,32 @@ function draw(anim,tabSwitch=false){
   const v=S.v,prev=mountedView,M=$("#main");
   if(prev!==null)viewY.set(prev,scrollY);
   if(!tabSwitch)viewRevision++;
+  const nav=$("#nav"),order=tabOrder();if([...nav.querySelectorAll("button")].map(b=>b.dataset.v).join()!==order.join())for(const key of order)nav.append(nav.querySelector(`button[data-v="${key}"]`));
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
-  $("#ind").style.transform=`translateX(${VI.indexOf(v)*100}%)`;$("#ht").textContent=tabTitle(v);const navHome=$("#nav button[data-v=home] span");if(navHome)navHome.textContent=S.layout==="magazine"?"Discover":S.layout==="mosaic"?"Highlights":"For You";$("#fab").hidden=v==="saved";
+  $("#ind").style.transform=`translateX(${tabOrder().indexOf(v)*100}%)`;$("#ht").textContent=tabTitle(v);const navHome=$("#nav button[data-v=home] span");if(navHome)navHome.textContent=S.layout==="magazine"?"Top Stories":S.layout==="mosaic"?"Highlights":"For You";$("#fab").hidden=v==="saved";
   let entry=viewCache.get(v);if(!entry||entry.key!==viewKey(v))entry=makeView(v);
   if(IO)IO.disconnect();
   if(M.firstElementChild!==entry.node){entry.node.classList.toggle("enter",!!anim&&prev===null);M.replaceChildren(entry.node)}
   mountedView=v;setStat(ST);
-  if(v==="src")hydrate();
+  if(v==="src")hydrate();else if(v==="home"&&S.layout==="mosaic")hydrateHighlights();
+  if(S.layout!=="modern"&&v!=="saved")centerActiveTopic();
   if(prev!==v){scrollTo(0,viewY.get(v)||0);lastY=scrollY;NV.classList.remove("hid");FB.classList.remove("gone")}
   warmViews();
+}
+function centerActiveTopic(){
+  const chip=$("#main .chips .chip.on"),strip=chip?.closest(".chips");if(!strip)return;
+  const cr=chip.getBoundingClientRect(),sr=strip.getBoundingClientRect();
+  if(cr.left<sr.left+4||cr.right>sr.right-4)strip.scrollLeft+=cr.left+cr.width/2-sr.left-sr.width/2;
+}
+function sectionAfterSwipe(current,topics,dx,dy){
+  if(Math.abs(dx)<55||Math.abs(dx)<1.6*Math.abs(dy))return null;
+  const index=topics.indexOf(current),next=index+(dx<0?1:-1);
+  return index>=0&&next>=0&&next<topics.length?topics[next]:null;
+}
+function selectFeedTopic(topic,source=false){
+  if(!["All",...FO().map(f=>f.n)].includes(topic))return;
+  if(source){S.sourceTopic=topic;persist()}else S.f=topic;
+  scrollTo(0,0);draw(false);lastY=scrollY;
 }
 const LAYOUTS=[["modern","Modern","Current Zulse"],["magazine","Magazine","Zite-inspired"],["mosaic","Mosaic","Pulse-inspired"]];
 function layoutChoices(){
@@ -654,9 +723,9 @@ function layoutChoices(){
 function switchLayout(layout){
   if(!LAYOUTS.some(x=>x[0]===layout)||layout===S.layout)return;
   selOff();S.layout=layout;S.v=layout==="mosaic"?"src":"home";if(layout==="mosaic"&&!FO().some(x=>x.n===S.sourceTopic))S.sourceTopic="All";
-  persist();theme();viewCache.clear();viewY.clear();mountedView=null;scrollTo(0,0);lastY=0;VER++;draw(false);$("#set").innerHTML=setHTML();
+  persist();theme();viewCache.clear();viewY.clear();mountedView=null;scrollTo(0,0);lastY=0;VER++;draw(false);replaceSheet(setHTML(),true);
 }
-const VERSION="v18.1";
+const VERSION="v19";
 function colorSettings(){
   const current=validSeed(S.seed)||seedForHue(S.hue),dk=!!S.isDark,style=S.colorStyle;
   const styles=Object.entries(COLOR_STYLES).map(([key,v])=>{
@@ -696,10 +765,10 @@ async function loadNaturePalette(theme=natureTheme){
   natureTheme=theme;natureBusy=true;natureError="";natureDraft=null;const run=++natureRun;sheet(natureHTML());
   try{
     const j=await importRequest("/api/palette/random?theme="+encodeURIComponent(theme),{cache:"no-store"});
-    if(run!==natureRun||!$("#naturePaletteResult"))return;
+    if(run!==natureRun||!$("#set").classList.contains("on")||!$("#naturePaletteResult"))return;
     natureDraft=paletteRecord(j.palette);if(!natureDraft)throw Error("No usable colors returned.");
-  }catch(e){if(run!==natureRun||!$("#naturePaletteResult"))return;natureError=e.message||"Try another palette"}
-  if(run===natureRun&&$("#naturePaletteResult")){natureBusy=false;sheet(natureHTML())}
+  }catch(e){if(run!==natureRun||!$("#set").classList.contains("on")||!$("#naturePaletteResult"))return;natureError=e.message||"Try another palette"}
+  if(run===natureRun&&$("#set").classList.contains("on")&&$("#naturePaletteResult")){natureBusy=false;sheet(natureHTML())}
 }
 function setRemoteColors(record,quiet=false){
   const seeds=seedsFromRecord(record);if(!seeds.length)return false;
@@ -729,7 +798,7 @@ async function showShortcutSettings(){
     if(S.paletteSyncCode!==code)return;
     shortcutEasyFor=code;shortcutEasyURL=url;shortcutEasyError="";
   }catch(e){if(S.paletteSyncCode!==code)return;shortcutEasyError="Open Zulse over HTTPS to create a private wallpaper link, or use advanced setup."}
-  if($("#paletteEasyStatus"))sheet(shortcutHTML());
+  if($("#set").classList.contains("on")&&$("#paletteEasyStatus"))replaceSheet(shortcutHTML(),true);
 }
 function enableShortcutPalette(){
   if(!globalThis.crypto?.getRandomValues){toast("Open Zulse over HTTPS to enable sync.");return}
@@ -755,7 +824,8 @@ async function checkShortcutPalette(manual=false){
     if(record.revision===S.paletteSyncRevision){if(manual)toast("Your palette is already up to date");return}
     S.paletteSyncRevision=record.revision;S.paletteSyncLast=record.updatedAt||Date.now();
     // Quiet sync does not open settings or move the user away from their feed.
-    if(setRemoteColors(record,!manual)&&manual){sheet(shortcutHTML());toast("Wallpaper palette synced")}
+    const onSyncScreen=manual&&$("#set").classList.contains("on")&&!!$("#paletteEasyStatus");
+    if(setRemoteColors(record,!manual)&&manual){if(onSyncScreen&&$("#set").classList.contains("on"))sheet(shortcutHTML());toast("Wallpaper palette synced")}
   }catch(e){if(manual)toast(e.message||"Could not check the Shortcut")}finally{paletteSyncBusy=false}
 }
 function disconnectShortcut(){
@@ -765,7 +835,7 @@ function disconnectShortcut(){
   if(code)fetch("/api/palette/sync",{method:"DELETE",headers:{"x-zulse-palette-key":code,...(KEY?{"x-key":KEY}:{})}}).catch(()=>{});
 }
 function applyColorTheme(){
-  persist();theme();VER++;draw();if($("#set").classList.contains("on"))$("#set").innerHTML=setHTML();
+  persist();theme();VER++;draw();if($("#set").classList.contains("on"))replaceSheet(setHTML(),true);
 }
 function chooseColorSeed(seed,origin){
   const valid=validSeed(seed);if(!valid)return;
@@ -1195,7 +1265,9 @@ async function openR(a,srcEl,dir,ctx){
   if(!was){history.pushState({r:1},"");openedAt=Date.now();const r=card&&card.getBoundingClientRect();if(r&&r.width>0)zoomIn(r,card);else{RD.classList.add("open");slide(0,false);RD.offsetWidth;slide(1,true)}}
   else{openedAt=Date.now();history.replaceState({r:1},"");if(dir){const r2=$("#rs");r2.animate([{transform:`translate3d(${dir*38}%,0,0)`,opacity:.45},{transform:"none",opacity:1}],{duration:270,easing:"cubic-bezier(.2,.8,.2,1)"})}}
   const rs=$("#rs"),pg=$("#pg"),tb=$(".tb"),aa=$(".aa");let raf=0,lastSt=0;
+  if(tray&&!reduced())setTimeout(()=>{if(active()&&rs.scrollTop<36&&!closing)toggleSourceTray(true)},was?280:380);else if(tray)toggleSourceTray(true);
   rs.addEventListener("scroll",()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(!active())return;const st=rs.scrollTop,mx=rs.scrollHeight-rs.clientHeight;pg.style.transform=`scaleX(${mx>0?Math.min(1,Math.max(0,st/mx)):0})`;
+    if(tray&&st>lastSt+8&&st>55)toggleSourceTray(false);
     if(st>lastSt+10&&st>160){tb.classList.add("hid");aa.classList.remove("on");toggleSourceTray(false)}else if(st<lastSt-10||st<160||st>=mx-40)tb.classList.remove("hid");lastSt=st})},{passive:true});
   const related=()=>{if(!active())return;const L=all().filter(x=>x.f===a.f&&x.id!==a.id&&x.ts&&vis(x)).sort((x,y)=>y.ts-x.ts).slice(0,3);$("#more").innerHTML=`<a class="orig" href="${esc(a.link)}" target="_blank" rel="noopener noreferrer">${directVideo?"Watch":"Read"} on ${esc(a.src)}</a>`+(L.length?`<h3 class="up">More in ${esc(a.f)}</h3>`+L.map(b=>`<button class="nx" data-o="${esc(b.id)}"><b>${esc(b.t)}</b><span>${esc(b.src)} · ${ago(b.ts)}</span></button>`).join(""):"")};
   const loadContent=async(fresh=false)=>{
@@ -1297,18 +1369,72 @@ const subsHTML=()=>`<div class="sheet glass"><b>My subscriptions</b>${FO().map(f
 const ordHTML=()=>`<div class="sheet glass"><b>Reorder topics</b>${FO().map((f,i,a)=>`<div class="ord"><span>${esc(f.n)}</span><span><button data-mv="${esc(f.n)}|-1" ${i?"":"disabled"}>▲</button><button data-mv="${esc(f.n)}|1" ${i<a.length-1?"":"disabled"}>▼</button></span></div>`).join("")}<button class="done" data-cl>Done</button></div>`;
 const fabHTML=()=>`<div class="sheet glass"><b>Mark as read</b><button class="act" data-mk="all">Mark all articles as read</button><button class="act" data-mk="hide">Hide articles I’ve already read</button><button class="act" data-mk="sel">Select articles…</button><button class="done" data-cl>Cancel</button></div>`;
 const welcomeHTML=()=>`<div class="sheet glass"><b>Match your wallpaper</b><p style="margin:0 0 16px;color:var(--mute)">A web app can’t see your wallpaper on its own. Choose your wallpaper or a Home Screen screenshot. Zulse will create a coordinated palette on your device, then remember the colors. You can change them anytime in Settings.</p><label class="done" style="display:block;text-align:center;cursor:pointer">Choose screenshot<input type="file" accept="image/*" id="wp" hidden></label><button class="act" data-skip>Not now</button></div>`;
-const sheet=h=>{$("#set").innerHTML=h;$("#set").classList.add("on")},shut=()=>{$("#set").classList.remove("on");if(DIRTY){DIRTY=false;build();VER++;draw();loadAgain()}};
+let sheetOpener=null,sheetDrag=null;
+function replaceSheet(h,keepScroll=false){
+  const host=$("#sheetHost"),y=keepScroll?host.scrollTop:0;
+  host.innerHTML=h;host.scrollTop=y;
+}
+function resetSheetDrag(){
+  sheetDrag=null;const panel=$("#set"),frame=$("#sheetFrame");panel.classList.remove("dragging");frame.style.transform="";panel.style.removeProperty("--sheet-dim");
+}
+function sheet(h){
+  const panel=$("#set");if(!panel.classList.contains("on"))sheetOpener=document.activeElement;
+  resetSheetDrag();replaceSheet(h);panel.classList.add("on");panel.setAttribute("aria-hidden","false");
+}
+function shut(){
+  const panel=$("#set");if(!panel.classList.contains("on"))return;
+  panel.classList.remove("on");resetSheetDrag();panel.setAttribute("aria-hidden","true");natureRun++;natureBusy=false;
+  if(WEL){WEL=false;S.setup=1;persist()}
+  if(sheetOpener?.isConnected&&document.activeElement?.closest("#set"))sheetOpener.focus({preventScroll:true});sheetOpener=null;
+  if(DIRTY){DIRTY=false;build();VER++;draw();loadAgain()}
+}
+function sheetShouldDismiss(dy,velocity){return dy>=92||dy>22&&velocity>.55}
+const sheetGrip=$("#sheetGrip");
+sheetGrip.addEventListener("pointerdown",e=>{
+  if(!$("#set").classList.contains("on")||e.button!==0||!e.isPrimary)return;
+  sheetDrag={id:e.pointerId,y:e.clientY,lastY:e.clientY,at:performance.now(),velocity:0,dy:0};
+  $("#set").classList.add("dragging");sheetGrip.setPointerCapture?.(e.pointerId);
+});
+sheetGrip.addEventListener("pointermove",e=>{
+  const q=sheetDrag;if(!q||e.pointerId!==q.id)return;const now=performance.now();
+  q.velocity=(e.clientY-q.lastY)/Math.max(1,now-q.at);q.lastY=e.clientY;q.at=now;
+  q.dy=Math.max(0,e.clientY-q.y);
+  $("#sheetFrame").style.transform=`translate3d(0,${q.dy}px,0)`;
+  $("#set").style.setProperty("--sheet-dim",String(.38*Math.max(0,1-q.dy/Math.max(160,$("#sheetFrame").offsetHeight))));
+});
+sheetGrip.addEventListener("pointerup",e=>{
+  const q=sheetDrag;if(!q||q.id!==e.pointerId)return;
+  const velocity=performance.now()-q.at<100?q.velocity:0;
+  if(sheetShouldDismiss(q.dy,velocity))shut();else resetSheetDrag();
+});
+sheetGrip.addEventListener("pointercancel",resetSheetDrag);
+sheetGrip.addEventListener("lostpointercapture",()=>{if(sheetDrag)resetSheetDrag()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#set").classList.contains("on")){e.preventDefault();shut()}});
+
+let magazineGesture=null,magazineClickUntil=0;
+const magMain=$("#main");
+magMain.addEventListener("pointerdown",e=>{
+  if(S.layout!=="magazine"||S.v!=="home"||SEL||RD.classList.contains("open")||$("#set").classList.contains("on")||e.pointerType==="mouse"||e.clientX<28||e.clientX>innerWidth-24||!e.target.closest(".mag-grid")||e.target.closest(".mag-feedback"))return;
+  magazineGesture={id:e.pointerId,x:e.clientX,y:e.clientY};
+});
+magMain.addEventListener("pointerup",e=>{
+  const g=magazineGesture;magazineGesture=null;if(!g||g.id!==e.pointerId)return;
+  const next=sectionAfterSwipe(S.f,["All",...FO().map(f=>f.n)],e.clientX-g.x,e.clientY-g.y);
+  if(next!==null){magazineClickUntil=Date.now()+320;selectFeedTopic(next)}
+});
+magMain.addEventListener("pointercancel",()=>{magazineGesture=null});
 document.addEventListener("click",e=>{
   if(e.target.id==="set"){shut();return}
+  if(Date.now()<magazineClickUntil&&e.target.closest(".mag-grid")){e.preventDefault();return}
   const t=e.target.closest("button");if(!t)return;const d=t.dataset;
   if(d.layoutChoice){switchLayout(d.layoutChoice)}
-  else if(d.sourceTopic){S.sourceTopic=d.sourceTopic;persist();draw()}
+  else if(d.sourceTopic){selectFeedTopic(d.sourceTopic,true)}
   else if(d.rate){const a=REG[d.story]||(S.cur?.id===d.story?S.cur:null);rateStory(a,Number(d.rate))}
-  else if(d.resetTaste!==undefined){if(confirm("Clear learned interests and ratings? Your sources, saved articles and reading history will stay.")){S.taste={sources:{},topics:{},votes:{}};persist();VER++;draw();$("#set").innerHTML=setHTML();toast("Recommendations reset")}}
+  else if(d.resetTaste!==undefined){if(confirm("Clear learned interests and ratings? Your sources, saved articles and reading history will stay.")){S.taste={sources:{},topics:{},votes:{}};persist();VER++;draw();replaceSheet(setHTML(),true);toast("Recommendations reset")}}
   else if(d.sourceTray!==undefined)toggleSourceTray()
   else if(d.trayStory){const a=REG[d.trayStory];if(a&&S.cur?.id!==a.id&&!closing){const ids=[...t.closest(".strip").querySelectorAll("[data-tray-story]")].map(b=>b.dataset.trayStory);const old=ids.indexOf(S.cur?.id);CTX=ids;CI=ids.indexOf(a.id);openR(a,null,CI>=old?1:-1)}}
   else if(d.v){if(S.v!==d.v){selOff();S.v=d.v;draw(true,true)}}
-  else if(d.f){S.f=d.f;draw()}
+  else if(d.f){if(S.layout==="modern"){S.f=d.f;draw()}else selectFeedTopic(d.f)}
   else if(d.o){if(SEL)pick(t);else{const a=REG[d.o];if(a)openR(a,t,0,RD.classList.contains("open")?null:ctxOf(t))}}
   else if(d.ord!==undefined)sheet(ordHTML())
   else if(d.add!==undefined)sheet(addHTML())
@@ -1325,7 +1451,7 @@ document.addEventListener("click",e=>{
   else if(d.rm){S.off[d.rm]=1;S.subs=S.subs.filter(x=>x.url!==d.rm);persist();DIRTY=true;const row=t.closest(".cr");if(row)row.remove()}
   else if(d.hideb!==undefined){if(confirm("Remove every source that came with the app? Sources you added stay.")){BASE.forEach(fo=>fo.feeds.forEach(f=>S.off[f.url]=1));persist();DIRTY=true;shut()}}
   else if(d.restb!==undefined){S.useBundled=true;S.off={};persist();DIRTY=true;shut()}
-  else if(d.mv){const[nm,dr]=[d.mv.slice(0,d.mv.lastIndexOf("|")),+d.mv.slice(d.mv.lastIndexOf("|")+1)],o=FO().map(x=>x.n),i=o.indexOf(nm),j=i+dr;if(i>=0&&j>=0&&j<o.length){[o[i],o[j]]=[o[j],o[i]];S.order=o;persist();VER++;draw();$("#set").innerHTML=ordHTML()}}
+  else if(d.mv){const[nm,dr]=[d.mv.slice(0,d.mv.lastIndexOf("|")),+d.mv.slice(d.mv.lastIndexOf("|")+1)],o=FO().map(x=>x.n),i=o.indexOf(nm),j=i+dr;if(i>=0&&j>=0&&j<o.length){[o[i],o[j]]=[o[j],o[i]];S.order=o;persist();VER++;draw();replaceSheet(ordHTML(),true)}}
   else if(t.id==="fab")sheet(fabHTML())
   else if(d.mk){shut();if(d.mk==="all")markIds(all().filter(a=>(S.v==="home"?(S.f==="All"||a.f===S.f):S.layout==="mosaic"&&S.v==="src"?(S.sourceTopic==="All"||a.f===S.sourceTopic):true)&&vis(a)&&a.ts).map(a=>a.id));else if(d.mk==="hide"){S.rd="hide";persist();VER++;draw();toast("Read articles hidden")}else selOn()}
   else if(d.selgo!==undefined){if(SEL){markIds([...SEL]);selOff()}}
@@ -1346,8 +1472,8 @@ document.addEventListener("click",e=>{
   else if(t.hasAttribute("data-sh")){const a=S.cur;if(navigator.share)navigator.share({title:a.t,url:a.link}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(a.link)}
   else if(d.set!==undefined)sheet(setHTML());
   else if(d.cl!==undefined)shut();
-  else if(d.rd){S.rd=d.rd;persist();$("#set").innerHTML=setHTML();draw()}
-  else if(t.hasAttribute("data-clr")){S.read={};persist();$("#set").innerHTML=setHTML();draw()}
+  else if(d.rd){S.rd=d.rd;persist();replaceSheet(setHTML(),true);draw()}
+  else if(t.hasAttribute("data-clr")){S.read={};persist();replaceSheet(setHTML(),true);draw()}
   else if(d.naturePalette!==undefined)loadNaturePalette()
   else if(d.natureTopic)loadNaturePalette(d.natureTopic)
   else if(d.nextNature!==undefined)loadNaturePalette()

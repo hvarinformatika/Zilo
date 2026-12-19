@@ -20,5 +20,5 @@ assert.equal(RD.style.transform,midway.transform);assert.equal(RD.style.opacity,
 const goal=vm.runInContext('dismissFrame(dismissDrag.plan,1).transform',ctx);
 vm.runInContext('closeR("zoom")',ctx);assert.equal(calls[0].frames[0].transform,midway.transform);assert.equal(calls[0].frames.at(-1).transform,goal);assert.equal(calls[0].options.duration,210);
 assert.match(html,/function back\(\)\{dismissArticle\(\)\}/);assert.match(html,/if\(q\.on===1\)\{if\(q\.dx>innerWidth\*\.25\|\|v>\.5\)back\(\)/);
-assert.match(html,/\.filter\(vis\)\.slice\(0,10\)\.map\(a=>`<button class="tile/);assert.match(html,/\.strip\{[^}]*overflow-x:auto/);
+assert.match(html,/\.filter\(vis\)\.slice\(0,10\)\.map\(a=>S\.layout==="mosaic"\?mosaicTile/);assert.match(html,/\.strip\{[^}]*overflow-x:auto/);
 console.log('PASS: clipped card geometry, uniform scaling, current swipe transform, coordinated fade/cleanup, delayed read-card sweep and ten-article source limit');

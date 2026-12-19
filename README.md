@@ -37,6 +37,27 @@ ratings without touching reading history, saved stories or subscriptions.
 All three layouts share these data, light/dark settings and reader options.
 The selected layout is saved locally; Mosaic starts on Sources.
 
+### Refined browsing and menus (v19)
+
+Every menu now has fixed top controls: drag the handle down to dismiss,
+tap the close button, tap the dimmed backdrop, or press Escape. Menu content
+scrolls independently underneath the controls; short drags snap back.
+
+**Mosaic** starts on Sources, arranged as compact photo-first horizontal
+shelves, with a topic selector. Tile captions retain the publisher's words
+and use a short excerpt on a translucent black background; each tile has
+the complete headline as its accessible name. The optional Highlights tab
+uses topic shelves rather than the Modern feed. In the reader, the same-source
+story tray can be shown at the start and disappears while scrolling down.
+This draws on source-first news browsing, with original Zulse styling.
+
+**Magazine** starts on Top Stories, an editorial list with occasional larger
+features, thumbnail cards, personalized rankings and more/less feedback.
+Tap the topic chips or swipe horizontally on the story list to switch topics;
+vertical scrolling still reads through the current topic. Modern remains the
+existing Today/Sources design. All layouts retain their shared subscriptions,
+wallpaper themes, saved stories, and article history.
+
 ### Dynamic color and gestures (v16)
 
 Open Settings → Color personality for Tonal, Vibrant, Pastel, Expressive,
@@ -164,4 +185,4 @@ Never commit provider credentials or access tokens to GitHub. On an installed iO
 
 ## Regression check
 
-Run `node tests/editorial.test.cjs`, `node tests/motion.test.cjs`, `node tests/layouts.test.cjs`, `node tests/theme.test.cjs`, `node tests/palette-sync.test.cjs`, and `node tests/shortcut-link.test.cjs` from the repository root to verify the article markup safeguards, image matching and proxy fallback behavior.
+Run `node tests/editorial.test.cjs`, `node tests/motion.test.cjs`, `node tests/layouts.test.cjs`, `node tests/theme.test.cjs`, `node tests/palette-sync.test.cjs`, `node tests/shortcut-link.test.cjs`, and `node tests/sheets.test.cjs` from the repository root to verify the article markup safeguards, image matching and proxy fallback behavior.
