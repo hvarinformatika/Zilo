@@ -1,29 +1,39 @@
 # Zulse (self-hosted)
 
-A Zite/Pulse-style news reader with an Apple News style reader mode.
-It loads your feeds from feeds.opml, fetches them live, and opens each story in reader mode.
+A mobile-friendly news reader with a publisher-led editorial reading view. Zulse loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Embedded third-party media loads only when tapped. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
 
-Files: index.html, server.js, package.json, feeds.opml, icon.png (all at the top level, no folders).
+## Run locally
 
-## Put it online (free)
-1. Upload all the files (not the README) to a new public GitHub repository named zulse.
-2. On render.com sign up with GitHub, then New > Web Service and pick the repository.
-3. Runtime: Node. Build command: npm install. Start command: npm start. Plan: Free.
-4. Add an environment variable ACCESS_KEY with a password you choose.
-5. Create Web Service and wait a few minutes for the build.
-6. Open the .onrender.com link in Safari, enter your key, then Share > Add to Home Screen.
+Requires Node 18 or later. Run `npm start` and open http://localhost:3000.
 
-## Run on your own computer instead
-Install Node 18+, run: node server.js, open http://localhost:3000
+## Deploy on Render
 
-## Change your sources
-Replace feeds.opml with a new Inoreader export and upload it to GitHub. Render redeploys itself.
+1. Keep all app files at the root of your GitHub repository.
+2. In Render create a Node Web Service connected to that repository. Set the build command to `npm install` and the start command to `npm start`.
+3. Set `ACCESS_KEY` to a password of your choice. Keep this value private.
+4. Open your Render URL in Safari and optionally choose Share → Add to Home Screen.
+5. Automatic deploys apply new GitHub commits when enabled.
 
-## Optional: sign in with Inoreader
-1. On inoreader.com open Preferences > Developers and create an app.
-2. Set its redirect URI to https://YOUR-APP.onrender.com/auth/inoreader/callback
-3. In Render add environment variables INOREADER_ID and INOREADER_SECRET, then redeploy.
-4. In the app tap + > Inoreader.
+## Import or change sources
 
-Feedly: tap + > Feedly and paste a developer access token.
-No keys? Export an OPML file from either service and use + > OPML file.
+Open Sources → Add sources. You can search for website feeds, import an **OPML** file from another reader, or connect an eligible Inoreader or Feedly account. For each import, review the detected topics and choose **Merge with my sources** or **Use imported sources only**. The second choice replaces followed feeds but preserves local saved articles and read history. Duplicate feed URLs are imported once (the first detected topic is used). Source imports are snapshots, not ongoing two-way synchronization.
+
+`feeds.opml` is still the bundled starter list. Sources are stored locally in the browser; exporting a new OPML file or reconnecting an account imports the latest list.
+
+### Inoreader OAuth (one-time account import)
+
+Inoreader API access is required. Register an OAuth app in the Inoreader developer portal and use the exact callback `https://YOUR-APP.onrender.com/auth/inoreader/callback`.
+
+In Render, set the following environment variables and redeploy:
+
+- `INOREADER_ID` — registered OAuth client ID
+- `INOREADER_SECRET` — registered OAuth client secret
+- `PUBLIC_URL` — optional exact deployed origin; Render's `RENDER_EXTERNAL_URL` is used when available
+
+Choose **Connect Inoreader** in Zulse. Sign in on Inoreader's consent page. Zulse imports the subscriptions with read-only scope. The access token stays on the server for the import and is not stored for future syncing.
+
+### Feedly OAuth (one-time account import)
+
+Feedly requires an approved OAuth client and API access. Register the callback `https://YOUR-APP.onrender.com/auth/feedly/callback`. Configure `FEEDLY_ID`, `FEEDLY_SECRET` and, if needed, `PUBLIC_URL` in Render. Choose **Connect Feedly**. For eligible accounts, there is also a one-time Feedly API-token import option. OPML is the fallback without API credentials.
+
+Never commit provider credentials or access tokens to GitHub. On an installed iOS web app, OAuth redirects may open Safari; if the consent flow cannot return to the same web session, use Safari for the import or import OPML directly in the installed app.
