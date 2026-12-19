@@ -235,8 +235,17 @@ async function handlePalette(req,res,url){
   if(req.method==="DELETE"){paletteUpdates.delete(channel);savePaletteFile();return json(res,200,{ok:true})}
   if(req.method!=="POST")return json(res,405,{error:"Use GET, POST or DELETE"});
   try{
-    const body=await readJSON(req);
-    if(!body||typeof body!=="object"||Array.isArray(body))return json(res,400,{error:"Send a JSON wallpaper URL, ID or list of colors."});
+    const incoming=await readJSON(req);
+    if(!incoming||typeof incoming!=="object"||Array.isArray(incoming))return json(res,400,{error:"Send a JSON wallpaper URL, ID or list of colors."});
+    // Shortcuts text fields can retain an invisible trailing space in their
+    // JSON key. Normalize only the known palette fields, never arbitrary keys.
+    const body=Object.create(null);
+    for(const [key,value] of Object.entries(incoming)){
+      const field=key.trim().toLowerCase();
+      if(!["wallpaper","url","id","colors"].includes(field))continue;
+      if(Object.hasOwn(body,field))return json(res,400,{error:"Duplicate palette field: "+field});
+      body[field]=value;
+    }
     const raw=body.wallpaper??body.url??body.id, id=raw===undefined||raw===""?"":wallhavenID(raw);
     if(raw&&(!id||typeof raw!=="string"))return json(res,400,{error:"Use a Wallhaven wallpaper URL or six-character ID."});
     const supplied=body.colors===undefined?[]:paletteColors(body.colors);

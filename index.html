@@ -656,7 +656,7 @@ function switchLayout(layout){
   selOff();S.layout=layout;S.v=layout==="mosaic"?"src":"home";if(layout==="mosaic"&&!FO().some(x=>x.n===S.sourceTopic))S.sourceTopic="All";
   persist();theme();viewCache.clear();viewY.clear();mountedView=null;scrollTo(0,0);lastY=0;VER++;draw(false);$("#set").innerHTML=setHTML();
 }
-const VERSION="v18";
+const VERSION="v18.1";
 function colorSettings(){
   const current=validSeed(S.seed)||seedForHue(S.hue),dk=!!S.isDark,style=S.colorStyle;
   const styles=Object.entries(COLOR_STYLES).map(([key,v])=>{
