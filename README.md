@@ -22,6 +22,21 @@ is always present. The reader does not extract hidden structured-data bodies.
 
 Each source row displays up to ten available articles, with independent horizontal scrolling and lazy-loaded images. Article dismissal uses a uniform scale and synchronized fade, continues from the current interactive swipe, and waits for the transition to settle before removing read cards. Reduced-motion preferences are respected.
 
+### App layouts (v15)
+
+Open Settings → App layout. Choose **Modern** (the existing Zulse layout),
+**Magazine** (a Zite-inspired editorial grid with locally personalized
+recommendations), or **Mosaic** (a Pulse-inspired, source-first browser with
+ten-story rows, topic filters and a Source tray while reading). These are
+original Zulse designs, not copies of other apps.
+
+Magazine's More/Less feedback and first-time article opens adjust local
+source and topic weights. The ranking also considers freshness and limits
+repeated sources. Reset recommendations clears these learned weights and
+ratings without touching reading history, saved stories or subscriptions.
+All three layouts share these data, light/dark settings and reader options.
+The selected layout is saved locally; Mosaic starts on Sources.
+
 ## Run locally
 
 Requires Node 18 or later. Run `npm start` and open http://localhost:3000.
@@ -60,4 +75,4 @@ Never commit provider credentials or access tokens to GitHub. On an installed iO
 
 ## Regression check
 
-Run `node tests/editorial.test.cjs` and `node tests/motion.test.cjs` from the repository root to verify the article markup safeguards, image matching and proxy fallback behavior.
+Run `node tests/editorial.test.cjs`, `node tests/motion.test.cjs`, and `node tests/layouts.test.cjs` from the repository root to verify the article markup safeguards, image matching and proxy fallback behavior.
