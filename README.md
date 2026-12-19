@@ -2,7 +2,7 @@
 
 A mobile-friendly news reader with a publisher-led editorial reading view. Zulse loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Embedded third-party media loads only when tapped. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
 
-### Editorial article view (v13)
+### Editorial article view (v13+)
 
 All stories use a single-column editorial layout. Publisher headers and layout
 tables are normalized; logos and metadata are kept separate from article text.
@@ -17,6 +17,10 @@ Like any RSS reader, Zulse cannot guarantee full text for every publisher:
 paywalls, sign-in requirements, bot challenges, JavaScript-only pages and
 publisher restrictions are respected rather than bypassed. The original link
 is always present. The reader does not extract hidden structured-data bodies.
+
+### Source rows and reader motion (v14)
+
+Each source row displays up to ten available articles, with independent horizontal scrolling and lazy-loaded images. Article dismissal uses a uniform scale and synchronized fade, continues from the current interactive swipe, and waits for the transition to settle before removing read cards. Reduced-motion preferences are respected.
 
 ## Run locally
 
@@ -56,4 +60,4 @@ Never commit provider credentials or access tokens to GitHub. On an installed iO
 
 ## Regression check
 
-Run `node tests/editorial.test.cjs` from the repository root to verify the article markup safeguards, image matching and proxy fallback behavior.
+Run `node tests/editorial.test.cjs` and `node tests/motion.test.cjs` from the repository root to verify the article markup safeguards, image matching and proxy fallback behavior.

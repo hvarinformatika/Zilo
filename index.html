@@ -85,6 +85,7 @@ body:after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(100px +
 #sc{position:fixed;inset:0;z-index:39;background:#000;opacity:0;pointer-events:none}
 #rd{position:fixed;inset:0;background:var(--s);z-index:40;visibility:hidden;transform:none;touch-action:pan-y;overflow:hidden}
 #rd.moving{will-change:transform,opacity;box-shadow:0 12px 40px rgba(0,0,0,.24)}
+#rd.moving .glass{-webkit-backdrop-filter:none;backdrop-filter:none}
 #rd.open{visibility:visible}
 .rs{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none}
 #pg{position:absolute;top:0;left:0;right:0;height:3px;background:var(--ac);transform-origin:left;transform:scaleX(0);z-index:4}
@@ -324,7 +325,7 @@ function hydrate(){
   IO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting||!e.target.isConnected)return;IO.unobserve(e.target);
     const fo=e.target.dataset.fo;
     const strip=e.target.querySelector(".strip"),key=e.target.dataset.fo+"|"+e.target.dataset.u;
-    strip.innerHTML=(ITEMS[e.target.dataset.u]||[]).filter(vis).slice(0,6).map(a=>`<button class="tile${rdc(a)}" data-o="${esc(a.id)}" style="background:linear-gradient(150deg,${col(fo)},#0F1630 140%)">${bgi(a)}<span>${esc(short(a.t))}</span></button>`).join("");
+    strip.innerHTML=(ITEMS[e.target.dataset.u]||[]).filter(vis).slice(0,10).map(a=>`<button class="tile${rdc(a)}" data-o="${esc(a.id)}" style="background:linear-gradient(150deg,${col(fo)},#0F1630 140%)">${bgi(a)}<span>${esc(short(a.t))}</span></button>`).join("");
     strip.scrollLeft=sourceScroll.get(key)||0;
     strip.addEventListener("scroll",()=>sourceScroll.set(key,Math.max(0,strip.scrollLeft)),{passive:true})}),{rootMargin:"320px 0px"});
   document.querySelectorAll(".src[data-u]").forEach(n=>{if(!n.querySelector(".strip").childElementCount)IO.observe(n)});
@@ -361,7 +362,7 @@ function draw(anim,tabSwitch=false){
   if(prev!==v){scrollTo(0,viewY.get(v)||0);lastY=scrollY;NV.classList.remove("hid");FB.classList.remove("gone")}
   warmViews();
 }
-const VERSION="v13";
+const VERSION="v14";
 function setHTML(){
   const seg=(k,a)=>a.map(([v,l])=>`<button class="sg ${S[k]===v?"on":""}" data-${k}="${v}">${l}</button>`).join("");
   return `<div class="sheet glass"><b>Sources</b><button class="act" data-add>Add sources…</button><button class="act" data-subs>My subscriptions</button><button class="act" data-ord>Reorder topics</button><b>Appearance</b><div class="seg">${seg("mode",[["auto","Auto"],["light","Light"],["dark","Dark"]])}</div><b>Colors</b><div class="sw">${HUES.map(h=>`<button class="dot ${!S.w&&S.hue===h?"on":""}" data-hue="${h}" style="background:${ok(.55,.17,h)}" aria-label="Color"></button>`).join("")}<label class="wpl ${S.w?"on":""}"><i style="background:${ok(.55,.17,S.hue)}"></i>Match wallpaper<input type="file" accept="image/*" id="wp" hidden></label></div><b>Light style</b><div class="seg">${seg("lt",[["dyn","Dynamic"],["cool","Cool"],["paper","Paper"],["white","White"]])}</div><b>Dark style</b><div class="seg">${seg("dk",[["dyn","Dynamic"],["midnight","Midnight"],["black","Black"],["graphite","Graphite"]])}</div><b>Read stories</b><div class="seg">${seg("rd",[["hide","Hide"],["dim","Dim"],["show","Show"]])}</div><button class="act" data-clr>Clear read history</button><p class="ver">Zulse ${VERSION}</p><button class="done" data-cl>Done</button></div>`;
@@ -372,7 +373,7 @@ const under=(p,an)=>{SC.style.transition=an?"opacity .45s":"none";SC.style.opaci
 const slide=(p,an)=>{RD.style.transition=an?"transform .42s cubic-bezier(.22,.8,.2,1)":"none";RD.style.transform=`translate3d(${(1-p)*100}%,0,0)`;under(p,an)};
 const boxOf=id=>{const el=[...MN.querySelectorAll("[data-o]")].find(e=>e.dataset.o===id);return el&&(el.closest(".card,.hero,.tile")||el)};
 const imgOf=b=>b&&b.querySelector("img.bg,.im img,.sq img");
-let HID=null,returnCard=null,motionId=0;
+let HID=null,returnCard=null,motionId=0,closeAnimations=[],closeTimer=0;
 const reduced=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
 const cardT=r=>{const sx=Math.max(.08,r.width/innerWidth),sy=Math.max(.07,r.height/innerHeight);return{rad:20/Math.min(sx,sy),t:`translate3d(${r.left+r.width/2-innerWidth/2}px,${r.top+r.height/2-innerHeight/2}px,0) scale(${sx},${sy})`}};
 function zoomIn(r,box){
@@ -392,33 +393,80 @@ function cancelBack(){
   const id=++motionId;RD.style.transition="transform .25s cubic-bezier(.2,.8,.2,1),border-radius .25s";RD.style.transform="none";RD.style.borderRadius="0px";under(1,true);
   setTimeout(()=>{if(id===motionId&&!closing){RD.classList.remove("moving");RD.style.transition="";RD.style.borderRadius=""}},270);
 }
+// Use only the visible portion of a source tile, including the strip's clip.
+// A uniform transform prevents the reader's headline and photos from squashing.
+function closeRect(b){
+  if(!b?.isConnected)return null;
+  const r=b.getBoundingClientRect(),clip=b.closest(".strip")?.getBoundingClientRect();
+  const left=Math.max(0,r.left,clip?.left??0),right=Math.min(innerWidth,r.right,clip?.right??innerWidth);
+  const top=Math.max(0,r.top,clip?.top??0),bottom=Math.min(innerHeight,r.bottom,clip?.bottom??innerHeight);
+  return right-left>=12&&bottom-top>=12?{left,top,width:right-left,height:bottom-top}:null;
+}
+function closeTarget(r,w=innerWidth,h=innerHeight){
+  if(!r)return "translate3d(0,28px,0) scale(.96)";
+  const scale=Math.max(.045,Math.min(r.width/w,r.height/h));
+  return `translate3d(${r.left+r.width/2-w/2}px,${r.top+r.height/2-h/2}px,0) scale(${scale})`;
+}
 function closeR(mode){
   if(!RD.classList.contains("open")||closing)return;
   const cur=S.cur;closing=true;S.cur=null;readerRun++;clearTimeout(prefetchTimer);const id=++motionId;
   RD.querySelectorAll("video,audio").forEach(m=>m.pause());
   if(mode==="none"||reduced()){fin();return}
-  const visible=b=>{if(!b?.isConnected)return false;const r=b.getBoundingClientRect();return r.width>0&&r.bottom>10&&r.top<innerHeight-10&&r.right>10&&r.left<innerWidth-10};
-  let box=cur&&boxOf(cur.id);if(!visible(box))box=visible(returnCard)?returnCard:null;
-  const r=box&&box.getBoundingClientRect();RD.classList.add("moving");
-  if(HID&&HID!==box){HID.style.opacity="";HID=null}
-  RD.style.transition="transform .32s cubic-bezier(.33,.04,.3,1),border-radius .32s cubic-bezier(.33,.04,.3,1),opacity .24s ease-in .05s";
-  if(r){const c=cardT(r);RD.style.borderRadius=c.rad+"px";RD.style.transform=c.t;RD.style.opacity="0";if(box){box.style.opacity="0";HID=box;setTimeout(()=>{if(id===motionId&&box.isConnected)box.style.opacity=""},245)}}
-  else{RD.style.borderRadius="24px";RD.style.transform="translate3d(0,24px,0) scale(.93)";RD.style.opacity="0"}
-  under(0,true);setTimeout(()=>{if(id===motionId)fin()},345);
+  let box=cur&&boxOf(cur.id),r=closeRect(box);
+  if(!r){box=returnCard;r=closeRect(box)}
+  // Freeze the exact interactive/opening transform before taking over. This
+  // lets a swipe-to-dismiss continue from the finger instead of snapping.
+  const current=getComputedStyle(RD),from=current.transform==="none"?"translate3d(0,0,0) scale(1)":current.transform;
+  const alpha=Number(current.opacity)||1,shade=Number(getComputedStyle(SC).opacity)||0;
+  RD.style.transition="none";RD.style.transform=from;RD.style.opacity=alpha;SC.style.transition="none";SC.style.opacity=shade;
+  RD.classList.add("moving");
+  // The actual card should already be visible behind the shrinking sheet, so
+  // it never pops in after a blank area. Restore the original even after a swipe.
+  if(HID){HID.style.opacity="";HID=null}
+  const target=closeTarget(r),duration=r?420:300,easing="cubic-bezier(.20,.75,.22,1)";
+  const done=()=>{if(id===motionId&&closing)fin()};
+  if(typeof RD.animate==="function"){
+    try{
+      closeAnimations.push(RD.animate([{transform:from},{transform:target}],{duration,easing,fill:"forwards"}));
+      closeAnimations.push(RD.animate([{opacity:alpha,offset:0},{opacity:alpha*.96,offset:.36},{opacity:0,offset:1}],{duration,easing:"linear",fill:"forwards"}));
+      closeAnimations.push(SC.animate([{opacity:shade},{opacity:0}],{duration,easing:"ease-out",fill:"forwards"}));
+      closeAnimations[0].finished.then(done,()=>{});
+      closeTimer=setTimeout(done,duration+85);return;
+    }catch(e){closeAnimations.forEach(a=>a.cancel());closeAnimations=[]}
+  }
+  // CSS fallback for older browsers: same destination and gradual crossfade.
+  RD.offsetWidth;
+  RD.style.transition=`transform ${duration}ms ${easing},opacity ${Math.round(duration*.7)}ms ease ${Math.round(duration*.3)}ms`;
+  SC.style.transition=`opacity ${duration}ms ease-out`;
+  RD.style.transform=target;RD.style.opacity="0";SC.style.opacity="0";
+  closeTimer=setTimeout(done,duration+35);
 }
-function fin(){RD.classList.remove("open","moving");RD.style.cssText="";RD.replaceChildren();SC.style.opacity=0;if(HID){HID.style.opacity="";HID=null}returnCard=null;closing=false;sweep();warmViews();if(feedRefreshPending)setTimeout(()=>refreshFeedView(),520)}
+function fin(){
+  clearTimeout(closeTimer);RD.classList.remove("open","moving");RD.style.cssText="";SC.style.transition="none";SC.style.opacity=0;
+  closeAnimations.forEach(a=>a.cancel());closeAnimations=[];RD.replaceChildren();
+  if(HID){HID.style.opacity="";HID=null}returnCard=null;closing=false;
+  // Let the landing settle before dimming/removing read cards or rebuilding
+  // refreshed feeds. Defer that work if the user has already opened a story.
+  const ids=OPENED.splice(0),pause=reduced()?0:130;
+  setTimeout(()=>{
+    if(RD.classList.contains("open")){OPENED.unshift(...ids);return}
+    sweep(ids);
+    setTimeout(()=>{if(!RD.classList.contains("open")){warmViews();if(feedRefreshPending)refreshFeedView()}},470);
+  },pause);
+}
 function collapse(b){
+  if(!b?.isConnected||b.dataset.collapsing)return;b.dataset.collapsing="1";if(reduced()){b.remove();return}
   const tile=b.classList.contains("tile"),h=b.offsetHeight,w=b.offsetWidth;
   b.style.overflow="hidden";b.style.transition="none";if(tile)b.style.width=w+"px";else b.style.height=h+"px";b.offsetWidth;
-  b.style.transition="all .42s cubic-bezier(.3,.8,.3,1)";b.style.opacity="0";b.style.transform="scale(.96)";b.style.padding="0";
+  b.style.transition="width .34s cubic-bezier(.25,.8,.25,1),height .34s cubic-bezier(.25,.8,.25,1),margin .34s cubic-bezier(.25,.8,.25,1),padding .34s cubic-bezier(.25,.8,.25,1),opacity .24s ease,transform .34s ease";b.style.opacity="0";b.style.transform="scale(.96)";b.style.padding="0";
   if(tile){b.style.width="0";b.style.marginRight="-10px"}else{b.style.height="0";b.style.marginTop="-14px"}
-  setTimeout(()=>b.remove(),450);
+  setTimeout(()=>b.remove(),370);
 }
-function sweep(){
-  const ids=OPENED.splice(0);if(!ids.length||S.v==="saved"||S.rd==="show")return;let redraw=false;
+function sweep(ids=OPENED.splice(0)){
+  if(!ids.length||S.v==="saved"||S.rd==="show")return;let redraw=false;
   ids.forEach(id=>{const b=boxOf(id);if(!b)return;
     if(S.rd==="dim")b.classList.add("rd");else if(b.classList.contains("hero"))redraw=true;else collapse(b)});
-  if(redraw)setTimeout(()=>draw(),250);
+  if(redraw)setTimeout(()=>{if(RD.classList.contains("open"))OPENED.unshift(...ids);else draw()},370);
 }
 function toast(msg,undo){const t=$("#toast");undoFn=undo||null;t.innerHTML=`<span>${esc(msg)}</span>${undo?`<button data-undo>Undo</button>`:""}`;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),4500)}
 function markIds(ids){
@@ -437,7 +485,7 @@ const nbr=dir=>{for(let i=CI+dir;i>=0&&i<CTX.length;i+=dir){const a=REG[CTX[i]];
 function swapTo(nb,dir){const rs=$("#rs");if(!rs)return;
   rs.style.transition="transform .17s cubic-bezier(.4,0,1,1),opacity .17s";rs.style.transform=`translate3d(${-dir*innerWidth*.55}px,0,0)`;rs.style.opacity="0";
   const run=readerRun;setTimeout(()=>{if(!closing&&run===readerRun&&RD.classList.contains("open")){CI=nb.i;openR(nb.a,null,dir)}},170)}
-function back(){ignUntil=Date.now()+700;history.back();closeR("zoom")}
+function back(){if(closing)return;ignUntil=Date.now()+700;history.back();closeR("zoom")}
 window.addEventListener("popstate",()=>{if(Date.now()<ignUntil)return;closeR("zoom")});
 RD.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"||closing||Date.now()-openedAt<300||e.target.closest("button,a,video,audio,iframe,.embed-card,input,table,pre"))return;g={id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now(),on:0,dx:0,edge:e.clientX<36}});
 RD.addEventListener("pointermove",e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;

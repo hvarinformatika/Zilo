@@ -1,0 +1,14 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync('index.html','utf8'),js=html.match(/<script>([\s\S]*?)<\/script>/)[1];new vm.Script(js);
+const state={open:true},calls=[],timers=[],card={isConnected:true,style:{opacity:'0'},closest:()=>({getBoundingClientRect:()=>({left:0,right:390,top:120,bottom:275})}),getBoundingClientRect:()=>({left:330,right:478,top:125,bottom:273})};
+const makeNode=()=>({style:{},animate(frames,options){const anim={frames,options,cancelled:false,cancel(){this.cancelled=true},finished:new Promise(()=>{})};calls.push(anim);return anim}});
+const RD=Object.assign(makeNode(),{classList:{contains:n=>n==='open'&&state.open,add(){},remove(){state.open=false}},replaceChildren(){},querySelectorAll:()=>[]});
+const SC=makeNode();
+const ctx={RD,SC,innerWidth:390,innerHeight:844,S:{cur:{id:'a'}},HID:card,returnCard:card,motionId:0,readerRun:0,closing:false,prefetchTimer:0,closeAnimations:[],closeTimer:0,OPENED:['a'],reduced:()=>false,boxOf:()=>card,clearTimeout(){},setTimeout(fn,ms){timers.push({fn,ms});return timers.length},getComputedStyle:x=>x===RD?{transform:'matrix(0.94, 0, 0, 0.94, 78, 4)',opacity:'1'}:{opacity:'.25'},sweep:ids=>calls.push({sweep:[...ids]}),warmViews(){},feedRefreshPending:false};
+vm.createContext(ctx);vm.runInContext(js.slice(js.indexOf('function closeRect('),js.indexOf('function collapse(')),ctx);
+const rect=vm.runInContext('closeRect(HID)',ctx);assert.equal(rect.width,60);assert.equal(rect.height,148);assert.match(vm.runInContext('closeTarget(closeRect(HID))',ctx),/scale\(0\.15[\d]+\)$/);
+assert.match(vm.runInContext('closeTarget(null)',ctx),/scale\(\.96\)/);
+vm.runInContext('closeR("zoom")',ctx);assert.equal(card.style.opacity,'');assert.equal(ctx.closing,true);assert.equal(calls.length,3);assert.equal(calls[0].frames[0].transform,'matrix(0.94, 0, 0, 0.94, 78, 4)');assert.equal(calls[0].options.duration,420);assert.equal(calls[1].frames[1].offset,.36);assert.equal(calls[1].frames.at(-1).opacity,0);
+timers.find(t=>t.ms===505).fn();assert.equal(state.open,false);assert.equal(ctx.closing,false);assert.ok(calls.slice(0,3).every(a=>a.cancelled));assert.equal(calls.length,3);timers.find(t=>t.ms===130).fn();assert.deepEqual(calls.at(-1).sweep,['a']);
+assert.match(html,/\.filter\(vis\)\.slice\(0,10\)\.map\(a=>`<button class="tile/);assert.match(html,/\.strip\{[^}]*overflow-x:auto/);
+console.log('PASS: clipped card geometry, uniform scaling, current swipe transform, coordinated fade/cleanup, delayed read-card sweep and ten-article source limit');
