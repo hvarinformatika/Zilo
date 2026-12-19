@@ -18,3 +18,12 @@ Install Node 18+, run: node server.js, open http://localhost:3000
 
 ## Change your sources
 Replace feeds.opml with a new Inoreader export and upload it to GitHub. Render redeploys itself.
+
+## Optional: sign in with Inoreader
+1. On inoreader.com open Preferences > Developers and create an app.
+2. Set its redirect URI to https://YOUR-APP.onrender.com/auth/inoreader/callback
+3. In Render add environment variables INOREADER_ID and INOREADER_SECRET, then redeploy.
+4. In the app tap + > Inoreader.
+
+Feedly: tap + > Feedly and paste a developer access token.
+No keys? Export an OPML file from either service and use + > OPML file.
