@@ -2492,11 +2492,11 @@ function finishRowGesture(id,cancel=false,x,y){
   rowSuppressUntil=Date.now()+450;if(commitRowSwipe(dx,Date.now()-q.at))rowAction(q.key,dx<0);
   return true;
 }
-organizerHost.addEventListener("touchstart",e=>{if(e.touches.length!==1){resetRowGesture();return}const t=e.touches[0];startRowGesture(e.target,t.identifier,t.clientX,t.clientY)},{passive:true});
+organizerHost.addEventListener("touchstart",e=>{rowSuppressUntil=0;if(e.touches.length!==1){resetRowGesture();return}const t=e.touches[0];startRowGesture(e.target,t.identifier,t.clientX,t.clientY)},{passive:true});
 organizerHost.addEventListener("touchmove",e=>{const t=[...e.changedTouches].find(x=>x.identifier===rowGesture?.id);if(t)moveRowGesture(t.identifier,t.clientX,t.clientY,e)},{passive:false});
 organizerHost.addEventListener("touchend",e=>{const t=[...e.changedTouches].find(x=>x.identifier===rowGesture?.id);if(t&&finishRowGesture(t.identifier,false,t.clientX,t.clientY)&&e.cancelable)e.preventDefault()},{passive:false});
 organizerHost.addEventListener("touchcancel",resetRowGesture);
-organizerHost.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch"&&e.button===0)startRowGesture(e.target,e.pointerId,e.clientX,e.clientY)});
+organizerHost.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch"&&e.button===0){rowSuppressUntil=0;startRowGesture(e.target,e.pointerId,e.clientX,e.clientY)}});
 organizerHost.addEventListener("pointermove",e=>{if(e.pointerType!=="touch")moveRowGesture(e.pointerId,e.clientX,e.clientY,e)});
 organizerHost.addEventListener("pointerup",e=>{if(e.pointerType!=="touch"&&finishRowGesture(e.pointerId,false,e.clientX,e.clientY))e.preventDefault()});
 organizerHost.addEventListener("pointercancel",e=>{if(e.pointerType!=="touch")finishRowGesture(e.pointerId,true)});
@@ -2505,7 +2505,7 @@ organizerHost.addEventListener("contextmenu",e=>{if(e.target.closest("[data-sort
 // while that shelf is already at its leftmost position.
 let shelfGesture=null,shelfSuppressUntil=0;
 function startShelfGesture(e){
-  shelfGesture=null;
+  shelfSuppressUntil=0;shelfGesture=null;
   if(S.layout!=="mosaic"||S.v!=="home"||SEL||RD.classList.contains("open")||e.touches.length!==1)return;
   const row=e.target.closest("[data-source-row]");if(!row||e.target.closest(".source-refresh")||sourceRefreshes.has(row.dataset.sourceRow))return;
   const t=e.touches[0],strip=row.querySelector(".strip"),box=row.getBoundingClientRect();
