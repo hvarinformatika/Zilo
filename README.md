@@ -48,7 +48,7 @@ checks and gamut mapping. Fixed light/dark surface presets remain available.
 Selecting a wallpaper palette activates dynamic surfaces.
 
 An iPhone web app cannot directly inspect the system wallpaper. Select the
-image again when it changes, or use the v17 Shortcut integration below.
+image again when it changes, or use the Shortcut integration below.
 The screenshot or photo itself is not uploaded or saved by Zulse.
 
 ### Nature palettes and wallpaper Shortcut (v17)
@@ -58,7 +58,43 @@ safe-for-work Wallhaven palettes (Nature, Earth, Forest, Mountains, Ocean,
 Desert). Preview the colors and apply them without changing your wallpaper.
 Zulse uses the official Wallhaven API's color metadata, not image downloads.
 
-If your iPhone Shortcut already finds and sets a Wallhaven wallpaper:
+### One-URL setup (v18)
+
+For the Wallhaven Shortcut with a random category list (landscape, cityscape,
+nature), API search, dictionary `data`, random item, dictionary `path`,
+image download and Set Wallpaper:
+
+1. In Zulse choose Settings → Wallpaper Shortcut → Enable Shortcut sync.
+2. Copy the **private wallpaper link** under Quick setup.
+3. Edit the existing Shortcut: replace the **entire** URL in the first
+   Get Contents of URL action (the Wallhaven API search, including any
+   variable chips) with the copied link. Leave the method GET.
+4. Keep every other action, including the second image-download request and
+   wallpaper-setting action. Run the Shortcut and open Zulse.
+
+The new URL returns a single result in the original `{"data":[{"path":"..."}]}`
+format. Zulse selects randomly from the same three categories, preserves
+`categories=100`, `purity=100`, and `atleast=1170x2532`, and stores the
+color metadata from that exact selection. The app does not download the
+wallpaper image. The Shortcut continues downloading it directly from Wallhaven.
+
+The link contains a write-only token derived from the private sync code;
+neither the app password nor the original sync code is in the URL. It grants
+only public wallpaper selection and a pending palette update for its own
+channel, not read access to any palette records or other protected endpoints.
+Keep the link private. Generating a new code or disconnecting detaches the old
+link from your app. This quick method records the selected palette before the
+wallpaper is actually applied, so a failed Set Wallpaper action may briefly
+leave colors unmatched. The advanced method below sends the palette after
+the wallpaper action instead. Network errors in the new search endpoint
+prevent the Shortcut from choosing a new image, so the existing wallpaper
+remains unchanged.
+
+### Advanced Shortcut setup (v17)
+
+Choose **Advanced setup** if your iPhone Shortcut already finds and sets a
+Wallhaven wallpaper using its own custom search, or if you prefer the
+existing POST integration:
 
 1. In Zulse, open Settings → Wallpaper Shortcut → Enable Shortcut sync.
 2. Copy the request URL and private sync code from that screen.
@@ -128,4 +164,4 @@ Never commit provider credentials or access tokens to GitHub. On an installed iO
 
 ## Regression check
 
-Run `node tests/editorial.test.cjs`, `node tests/motion.test.cjs`, `node tests/layouts.test.cjs`, `node tests/theme.test.cjs`, and `node tests/palette-sync.test.cjs` from the repository root to verify the article markup safeguards, image matching and proxy fallback behavior.
+Run `node tests/editorial.test.cjs`, `node tests/motion.test.cjs`, `node tests/layouts.test.cjs`, `node tests/theme.test.cjs`, `node tests/palette-sync.test.cjs`, and `node tests/shortcut-link.test.cjs` from the repository root to verify the article markup safeguards, image matching and proxy fallback behavior.

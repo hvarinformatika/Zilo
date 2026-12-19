@@ -296,6 +296,7 @@ html[data-layout="mosaic"] .source-tray .tile > span{height:51px;min-height:51px
 .sync-state strong,.sync-state small{display:block}.sync-state small{font-size:12px;color:var(--mute);margin-top:5px}
 .sync-label{font-size:12px;font-weight:700;color:var(--mute);display:block;margin:10px 0 5px}
 .sync-copy{display:flex;gap:7px;min-width:0}.sync-copy input{min-width:0;flex:1;border:1px solid var(--line);border-radius:9px;background:var(--s);color:var(--ink);font:12px system-ui,sans-serif;padding:9px}
+.shortcut-advanced{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px}.shortcut-advanced summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--ink)}.shortcut-advanced[open] summary{margin-bottom:10px}
 .sync-copy button{flex:none;padding:9px 12px;border-radius:9px;background:var(--acc);color:var(--onacc);font-weight:800;font-size:12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
@@ -655,7 +656,7 @@ function switchLayout(layout){
   selOff();S.layout=layout;S.v=layout==="mosaic"?"src":"home";if(layout==="mosaic"&&!FO().some(x=>x.n===S.sourceTopic))S.sourceTopic="All";
   persist();theme();viewCache.clear();viewY.clear();mountedView=null;scrollTo(0,0);lastY=0;VER++;draw(false);$("#set").innerHTML=setHTML();
 }
-const VERSION="v17";
+const VERSION="v18";
 function colorSettings(){
   const current=validSeed(S.seed)||seedForHue(S.hue),dk=!!S.isDark,style=S.colorStyle;
   const styles=Object.entries(COLOR_STYLES).map(([key,v])=>{
@@ -708,16 +709,34 @@ function setRemoteColors(record,quiet=false){
   return true;
 }
 function applyNaturePalette(){if(!natureDraft||natureBusy)return;if(setRemoteColors(natureDraft))toast("Nature palette applied")}
+let shortcutEasyFor="",shortcutEasyURL="",shortcutEasyError="";
+async function easyShortcutURL(code,origin){
+  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(code.toLowerCase()));
+  const capability=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,"0")).join("");
+  return origin+"/api/palette/shortcut/"+capability;
+}
 function shortcutHTML(){
   const code=S.paletteSyncCode,endpoint=location.origin+"/api/palette/sync",when=S.paletteSyncLast?new Date(S.paletteSyncLast).toLocaleString():"Waiting for your Shortcut";
-  return `<div class="sheet glass"><b>Wallpaper Shortcut sync</b><p class="palette-help">Match Zulse to each Wallhaven wallpaper selected by your Shortcut. Only its URL, ID or color list is sent, not your wallpaper image.</p>${code?`<div class="sync-state"><strong>${S.paletteSyncEnabled?"Sync enabled":"Sync paused"}</strong><small>${esc(when)}</small></div><label class="sync-label" for="paletteSyncUrl">Request URL</label><div class="sync-copy"><input id="paletteSyncUrl" readonly value="${esc(endpoint)}"><button data-copy-palette="paletteSyncUrl">Copy</button></div><label class="sync-label" for="paletteSyncCode">Private sync code</label><div class="sync-copy"><input id="paletteSyncCode" readonly value="${esc(code)}"><button data-copy-palette="paletteSyncCode">Copy</button></div><b>In your iPhone Shortcut</b><ol class="shortcut-steps"><li>After the action that sets the wallpaper, add <strong>Get Contents of URL</strong> with the request URL above.</li><li>Set Method to <strong>POST</strong>.</li><li>Under Headers, add <code>X-Zulse-Palette-Key</code> with your private sync code. If your Zulse server requires an access key, also add <code>X-Key</code> with that key.</li><li>Choose <strong>JSON</strong> as Request Body. Add a Text field named <code>wallpaper</code>; set its value to the Wallhaven wallpaper URL or ID variable used by your existing Shortcut.</li><li>Run the Shortcut and open Zulse. The selected palette is applied on the next sync.</li></ol><div class="seg"><button class="sg on" data-palette-check>Check now</button><button class="sg" data-palette-toggle>${S.paletteSyncEnabled?"Pause":"Resume"}</button></div><button class="act" data-palette-reset>Generate a new sync code</button><button class="act" data-palette-disconnect>Disconnect Shortcut</button>`:`<button class="done" data-palette-enable>Enable Shortcut sync</button><p class="palette-note">A private sync code will be created on this device. You can then copy it into your existing wallpaper Shortcut.</p>`}<button class="done" data-set>Back to settings</button></div>`;
+  const easy=shortcutEasyFor===code?shortcutEasyURL:"";
+  return `<div class="sheet glass"><b>Wallpaper Shortcut sync</b><p class="palette-help">Match Zulse to each Wallhaven wallpaper selected by your Shortcut.</p>${code?`<div class="sync-state"><strong>${S.paletteSyncEnabled?"Sync enabled":"Sync paused"}</strong><small>${esc(when)}</small></div><b>Quick setup · replace one URL</b><div id="paletteEasyStatus">${easy?`<label class="sync-label" for="paletteEasyUrl">Your private wallpaper link</label><div class="sync-copy"><input id="paletteEasyUrl" readonly value="${esc(easy)}"><button data-copy-palette="paletteEasyUrl">Copy</button></div><ol class="shortcut-steps"><li>Open your Wallhaven Shortcut.</li><li>Find the <strong>first Get Contents of URL</strong> action, starting with <code>https://wallhaven.cc/api/v1/search</code>.</li><li>Replace its entire URL, including the blue Item from List variable, with the link above. Keep Method as <strong>GET</strong> (default).</li><li>Leave all other actions as they are. Run the Shortcut, then open Zulse.</li></ol><p class="palette-note">The new URL picks one safe Wallhaven image from landscape, cityscape or nature, at the same minimum resolution (1170 × 2532). It returns its image URL in the original format and automatically saves its colors for Zulse. Keep this link private; it only selects a wallpaper/color palette, not access to your feeds.</p>`:`<p class="palette-note">${shortcutEasyError?esc(shortcutEasyError):"Preparing your private wallpaper link…"}</p>`}</div><div class="seg"><button class="sg on" data-palette-check>Check now</button><button class="sg" data-palette-toggle>${S.paletteSyncEnabled?"Pause":"Resume"}</button></div><details class="shortcut-advanced"><summary>Advanced setup · keep your own wallpaper search</summary><p class="palette-help">Already connected a POST action? It still works. Use this method for other wallpaper categories or if you want to send the palette after setting the wallpaper.</p><label class="sync-label" for="paletteSyncUrl">Request URL</label><div class="sync-copy"><input id="paletteSyncUrl" readonly value="${esc(endpoint)}"><button data-copy-palette="paletteSyncUrl">Copy</button></div><label class="sync-label" for="paletteSyncCode">Private sync code</label><div class="sync-copy"><input id="paletteSyncCode" readonly value="${esc(code)}"><button data-copy-palette="paletteSyncCode">Copy</button></div><ol class="shortcut-steps"><li>After setting the wallpaper, add <strong>Get Contents of URL</strong> using the request URL above.</li><li>Set Method to <strong>POST</strong>.</li><li>Add header <code>X-Zulse-Palette-Key</code> with the private sync code and <code>X-Key</code> if your server requires an access key.</li><li>Set Request Body to JSON and add a text field <code>wallpaper</code> containing the Wallhaven wallpaper URL or ID variable.</li></ol></details><button class="act" data-palette-reset>Generate a new wallpaper link and sync code</button><button class="act" data-palette-disconnect>Disconnect Shortcut</button>`:`<button class="done" data-palette-enable>Enable Shortcut sync</button><p class="palette-note">Zulse will create a private wallpaper link for this device. Replace just one URL in your existing Shortcut.</p>`}<button class="done" data-set>Back to settings</button></div>`;
+}
+async function showShortcutSettings(){
+  const code=S.paletteSyncCode;
+  sheet(shortcutHTML());
+  if(!code||(shortcutEasyFor===code&&shortcutEasyURL))return;
+  try{
+    const url=await easyShortcutURL(code,location.origin);
+    if(S.paletteSyncCode!==code)return;
+    shortcutEasyFor=code;shortcutEasyURL=url;shortcutEasyError="";
+  }catch(e){if(S.paletteSyncCode!==code)return;shortcutEasyError="Open Zulse over HTTPS to create a private wallpaper link, or use advanced setup."}
+  if($("#paletteEasyStatus"))sheet(shortcutHTML());
 }
 function enableShortcutPalette(){
   if(!globalThis.crypto?.getRandomValues){toast("Open Zulse over HTTPS to enable sync.");return}
-  S.paletteSyncCode=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,"0")).join("");S.paletteSyncEnabled=true;S.paletteSyncRevision="";S.paletteSyncLast=0;persist();sheet(shortcutHTML());
+  S.paletteSyncCode=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,"0")).join("");S.paletteSyncEnabled=true;S.paletteSyncRevision="";S.paletteSyncLast=0;shortcutEasyFor="";shortcutEasyURL="";shortcutEasyError="";persist();showShortcutSettings();
 }
 async function copyPaletteValue(id){
-  const el=id==="paletteSyncUrl"||id==="paletteSyncCode"?$("#"+id):null;if(!el)return;
+  const el=id==="paletteSyncUrl"||id==="paletteSyncCode"||id==="paletteEasyUrl"?$("#"+id):null;if(!el)return;
   try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(el.value);toast("Copied");return}}catch(e){}
   el.focus();el.select();try{if(document.execCommand("copy"))toast("Copied");else toast("Select and copy the text")}catch(e){toast("Select and copy the text")}
 }
@@ -741,7 +760,7 @@ async function checkShortcutPalette(manual=false){
 }
 function disconnectShortcut(){
   if(!confirm("Disconnect wallpaper sync? Your current colors will stay."))return;
-  const code=S.paletteSyncCode;S.paletteSyncCode="";S.paletteSyncEnabled=false;S.paletteSyncRevision="";S.paletteSyncLast=0;persist();sheet(shortcutHTML());
+  const code=S.paletteSyncCode;S.paletteSyncCode="";S.paletteSyncEnabled=false;S.paletteSyncRevision="";S.paletteSyncLast=0;shortcutEasyFor="";shortcutEasyURL="";shortcutEasyError="";persist();sheet(shortcutHTML());
   // Best-effort delete of the previous pending color record, never the wallpaper.
   if(code)fetch("/api/palette/sync",{method:"DELETE",headers:{"x-zulse-palette-key":code,...(KEY?{"x-key":KEY}:{})}}).catch(()=>{});
 }
@@ -1333,12 +1352,12 @@ document.addEventListener("click",e=>{
   else if(d.natureTopic)loadNaturePalette(d.natureTopic)
   else if(d.nextNature!==undefined)loadNaturePalette()
   else if(d.applyNature!==undefined)applyNaturePalette()
-  else if(d.shortcutPalette!==undefined)sheet(shortcutHTML())
+  else if(d.shortcutPalette!==undefined)showShortcutSettings()
   else if(d.paletteEnable!==undefined)enableShortcutPalette()
   else if(d.copyPalette)copyPaletteValue(d.copyPalette)
   else if(d.paletteCheck!==undefined)checkShortcutPalette(true)
   else if(d.paletteToggle!==undefined){S.paletteSyncEnabled=!S.paletteSyncEnabled;persist();sheet(shortcutHTML())}
-  else if(d.paletteReset!==undefined){if(confirm("Create a new sync code? You must update the code in your Shortcut."))enableShortcutPalette()}
+  else if(d.paletteReset!==undefined){if(confirm("Create a new wallpaper link and sync code? You must replace the old link or code in your Shortcut."))enableShortcutPalette()}
   else if(d.paletteDisconnect!==undefined)disconnectShortcut()
   else if(d.colorStyle&&Object.hasOwn(COLOR_STYLES,d.colorStyle)){S.colorStyle=d.colorStyle;applyColorTheme()}
   else if(d.wallColor!==undefined){const c=S.wallColors[Number(d.wallColor)];if(c)chooseColorSeed(c,"wallpaper")}

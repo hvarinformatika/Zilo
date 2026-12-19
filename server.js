@@ -82,6 +82,8 @@ const palettePools=new Map(),paletteUpdates=new Map(),paletteWrites=new Map(),pa
 const PALETTE_FILE=process.env.PALETTE_SYNC_FILE||"";
 const PALETTE_TTL=30*24*60*60e3;
 let wallhavenCalls=[];
+const SHORTCUT_THEMES=["landscape","cityscape","nature"], shortcutPools=new Map(), shortcutRecent=new Map(), shortcutInFlight=new Map();
+let shortcutCalls=[];
 function paletteColors(input){
   if(typeof input==="string")input=input.split(/[\s,;]+/).filter(Boolean);
   if(!Array.isArray(input)||input.length>12)return [];
@@ -157,9 +159,71 @@ async function randomNature(theme){
   }
   return {...pool.rows.splice(crypto.randomInt(pool.rows.length),1)[0],theme};
 }
+// The one-edit Shortcut URL is a write-only capability derived from the
+// existing random sync code. The resulting link token cannot be used as the sync/read code
+// or as the server access key. This public route only returns a single SFW
+// public Wallhaven result, never existing private channel records.
+function shortcutWallpaperRecord(data){
+  const record=wallpaperRecord(data,true);
+  if(!record||typeof data.path!=="string"||wallhavenID(data.path)!==record.id)return null;
+  let u;try{u=new URL(data.path)}catch(e){return null}
+  if(u.protocol!=="https:"||u.hostname!=="w.wallhaven.cc"||u.username||u.password||u.port||u.search||u.hash||!/^\/full\/[a-z0-9]{2}\/wallhaven-[a-z0-9]{6}\.(?:png|jpe?g|webp)$/i.test(u.pathname))return null;
+  if(Number(data.dimension_x)<1170||Number(data.dimension_y)<2532||!Number.isFinite(Number(data.dimension_x))||!Number.isFinite(Number(data.dimension_y)))return null;
+  return {...record,path:u.href};
+}
+async function shortcutWallpaper(theme,avoid){
+  let pool=shortcutPools.get(theme);
+  if(!pool||Date.now()-pool.at>10*60e3||!pool.rows.length){
+    const j=await wallhavenJSON("search",{q:theme,categories:"100",purity:"100",sorting:"random",atleast:"1170x2532",seed:crypto.randomBytes(3).toString("hex")});
+    const rows=(Array.isArray(j.data)?j.data:[]).slice(0,100).map(shortcutWallpaperRecord).filter(Boolean);
+    if(!rows.length)throw Object.assign(Error("No suitable wallpapers in that category."),{status:404});
+    pool={at:Date.now(),rows};shortcutPools.set(theme,pool);
+  }
+  const eligible=pool.rows.map((v,i)=>v.id!==avoid?i:-1).filter(i=>i>=0);
+  const index=eligible.length?eligible[crypto.randomInt(eligible.length)]:crypto.randomInt(pool.rows.length);
+  return pool.rows.splice(index,1)[0];
+}
+function storePaletteUpdate(channel,value){
+  const old=paletteUpdates.get(channel);
+  if(old&&old.id===value.id&&JSON.stringify(old.colors)===JSON.stringify(value.colors))return old;
+  const update={...wallSource(value.id),colors:value.colors,revision:nonce(),updatedAt:Date.now()};
+  paletteUpdates.delete(channel);paletteUpdates.set(channel,update);trimPaletteMap(paletteUpdates,PALETTE_TTL,500);savePaletteFile();
+  return update;
+}
+async function selectShortcutWallpaper(channel){
+  const last=shortcutRecent.get(channel);
+  // Network retries must not change the image selected by the first request.
+  if(last&&Date.now()-last.at<8000)return last.value;
+  const now=Date.now();shortcutCalls=shortcutCalls.filter(t=>now-t<60000);
+  if(shortcutCalls.length>=20)throw Object.assign(Error("Wallpaper link is busy. Try again shortly."),{status:429});
+  shortcutCalls.push(now);
+  const avoid=paletteUpdates.get(channel)?.id;
+  const themes=SHORTCUT_THEMES.slice(),chosen=themes.splice(crypto.randomInt(themes.length),1)[0];
+  themes.unshift(chosen);let record;
+  for(const theme of themes){try{record=await shortcutWallpaper(theme,avoid);break}catch(e){if(e.status!==404)throw e}}
+  if(!record)throw Object.assign(Error("No suitable wallpapers found. Try again later."),{status:404});
+  // Store the exact same candidate that the Shortcut will download.
+  storePaletteUpdate(channel,record);
+  const value={data:[{id:record.id,path:record.path,colors:record.colors}]};
+  shortcutRecent.set(channel,{at:Date.now(),value});trimPaletteMap(shortcutRecent,60000,300);
+  return value;
+}
+async function handleShortcutWallpaper(req,res,url){
+  const match=url.pathname.match(/^\/api\/palette\/shortcut\/([a-f0-9]{64})$/);
+  if(!match)return json(res,404,{error:"Invalid wallpaper link"});
+  if(req.method!=="GET")return json(res,405,{error:"Use GET"});
+  const channel=match[1];
+  try{
+    let request=shortcutInFlight.get(channel);
+    if(!request){if(shortcutInFlight.size>=20)return json(res,429,{error:"Wallpaper link is busy"});request=selectShortcutWallpaper(channel);shortcutInFlight.set(channel,request)}
+    try{return json(res,200,await request,{"referrer-policy":"no-referrer"})}
+    finally{if(shortcutInFlight.get(channel)===request)shortcutInFlight.delete(channel)}
+  }catch(e){return json(res,e.status||502,{error:e.status?e.message:"Wallpaper service is unavailable. Try again later."})}
+}
 async function handlePalette(req,res,url){
-  // The same server access key protects all palette routes. The random
-  // per-device channel token is separately required for sync reads/writes.
+  // This narrowly scoped write-only route serves only public wallpapers.
+  // All other palette requests still require the regular server access key.
+  if(url.pathname.startsWith("/api/palette/shortcut/"))return handleShortcutWallpaper(req,res,url);
   if(KEY&&(req.headers["x-key"]||"").trim().toLowerCase()!==KEY.trim().toLowerCase())return json(res,401,{error:"Access key needed"});
   if(url.pathname==="/api/palette/random"&&req.method==="GET"){
     try{return json(res,200,{palette:await randomNature(url.searchParams.get("theme")||"nature")})}catch(e){return json(res,e.status||502,{error:e.status?e.message:"Wallpaper service is unavailable. Try again later."})}
@@ -183,10 +247,7 @@ async function handlePalette(req,res,url){
     const last=paletteWrites.get(channel);if(last&&Date.now()-last.at<2000)return json(res,429,{error:"Wait a moment before sending another palette."});
     paletteWrites.set(channel,{at:Date.now()});trimPaletteMap(paletteWrites,60000,1000);
     const value=supplied.length?{...wallSource(id),colors:supplied}:await wallhavenDetail(id);
-    if(old&&old.id===value.id&&JSON.stringify(old.colors)===JSON.stringify(value.colors))return json(res,200,{ok:true,update:old});
-    const update={...value,revision:nonce(),updatedAt:Date.now()};
-    paletteUpdates.delete(channel);paletteUpdates.set(channel,update);trimPaletteMap(paletteUpdates,PALETTE_TTL,500);savePaletteFile();
-    return json(res,200,{ok:true,update});
+    return json(res,200,{ok:true,update:storePaletteUpdate(channel,value)});
   }catch(e){return json(res,e.status||400,{error:e.status?e.message:"Could not read the wallpaper request. Use a valid URL or colors."})}
 }
 
