@@ -1,0 +1,37 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync('index.html','utf8'),js=html.match(/<script>([\s\S]*?)<\/script>/)[1];new vm.Script(js);
+let now=1000,requests=[],feedback=[],events=new Map(),fixed=0;
+const strip={scrollLeft:0,scrollBy({left}){this.scrollLeft+=left}};
+const row={dataset:{sourceRow:'a'},querySelector:()=>strip,getBoundingClientRect:()=>({left:0}),style:{setProperty(){fixed++}}};
+const target={closest(s){return s==='[data-source-row]'?row:s==='.source-pull-zone'?{}:null}};
+const header={closest(s){return s==='[data-source-row]'?row:s==='.source-row-head'?{}:null}};
+const ctx={S:{layout:'mosaic',v:'home'},SEL:null,RD:{classList:{contains:()=>false}},sourceRefreshes:new Map(),manualRefreshPromise:null,pt:null,performance:{now:()=>now},document:{addEventListener(n,f){events.set(n,f)},removeEventListener(n){events.delete(n)}},$:()=>({addEventListener(){}}),sourceRowFeedback(_,state,text){feedback.push([state,text])},refreshOneSource(url){requests.push(url)},reduced:()=>true};
+vm.createContext(ctx);
+const slice=(a,b)=>vm.runInContext(js.slice(js.indexOf(a),js.indexOf(b)),ctx);
+slice('function sourceShelfView(','function sourceRowElement(');
+slice('const SOURCE_PULL_ARM=','let magazineGesture=null');
+const run=x=>vm.runInContext(x,ctx);
+const e=(x,y,target)=>({target,cancelable:true,touches:[{identifier:1,clientX:x,clientY:y}],changedTouches:[{identifier:1,clientX:x,clientY:y}],preventDefault(){this.prevented=true}});
+const start=(at=target)=>{ctx.event=e(30,100,at);run('startShelfGesture(event)')};
+const move=(dx,dy=0)=>{now+=24;ctx.event=e(30+dx,100+dy,target);run('moveShelfGesture(event)')};
+const end=(dx,dy=0)=>{ctx.event=e(30+dx,100+dy,target);run('endShelfGesture(event)')};
+for(const [layout,view] of [['mosaic','home'],['modern','src']]){
+ ctx.S.layout=layout;ctx.S.v=view;strip.scrollLeft=0;requests=[];
+ assert.equal(run('sourceShelfView()'),view);
+ start();move(12);move(55);assert.equal(run('shelfGesture.armed'),true);
+ move(34);assert.equal(run('shelfGesture.armed'),true);
+ end(18);assert.deepEqual(requests,['a'],'lift-off coordinates may jitter after visible release cue');
+ assert.equal(events.has('touchmove'),false);
+ requests=[];start();move(60);move(12);end(12);assert.deepEqual(requests,[],'deliberate reversal disarms');
+ start();move(57);run('cancelShelfGesture()');assert.deepEqual(requests,[],'canceled touch does not fetch');
+ start();move(2,30);end(60,40);assert.deepEqual(requests,[],'vertical scroll remains independent');
+ start();move(-15);move(-65);end(-65);assert.ok(strip.scrollLeft>60,'leftward edge browsing preserved');
+ start();assert.equal(run('shelfGesture'),null,'no accidental refresh away from beginning');
+ start(header);move(55);end(55);assert.deepEqual(requests,['a'],'header pull when scrolled');
+}
+ctx.S.layout='modern';ctx.S.v='home';start();assert.equal(run('sourceShelfView()'),null);assert.equal(run('shelfGesture'),null);
+assert.match(html,/data-refresh-source=/);assert.match(html,/data-source-row="\$\{esc\(fd.url\)\}"/);
+assert.match(html,/REG\[a.id\]=a\}\);/);assert.match(html,/ensureSourcePullZone\(strip\)/);
+assert.match(html,/\.source-pull-zone\{[^}]*touch-action:pan-y/);
+assert.match(html,/sourceScroll.set\(sourceShelfKey\(fo,url\),0\)/);
+console.log('PASS: shared row refresh view, stable armed release, deliberate reverse and cancellation, vertical scroll, protected left browse, off-edge protection, header pull, listener cleanup, refreshed article registration and first-tile replacement.');

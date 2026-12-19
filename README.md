@@ -4,6 +4,13 @@ Formerly Zulse. **v27** changes the app’s display name, install title, package
 
 A mobile-friendly news reader with a publisher-led editorial reading view. Zilo loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Supported third-party media loads near the viewport by default; switch to tap-to-load in Settings. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
 
+### Reliable per-source refresh in Modern and Mosaic (v30)
+
+- Both Mosaic Home and the Modern Sources tab have the same individual refresh icon and rightward pull gesture. Swipe right from within the first card near the left edge (at the beginning of the shelf), or from the left side of the source header even when its cards are scrolled. The operating system's absolute screen-edge navigation remains outside the web app's control.
+- Direction locks earlier, the release cue arms at 50 px, and stays armed through small backtracking; deliberately reversing below 24 px or canceling the touch disarms it. A small elastic shelf displacement and stable release feedback show recognition. The protected leading strip region preserves native scrolling elsewhere and supports leftward browsing itself.
+- Individual refresh updates only the selected source's cards and reading cutoff and registers newly fetched articles immediately. Other shelves retain their positions. Background refreshes wait for an in-flight scoped source request; automatic redraws wait until the active gesture ends. The protected leading region follows the first remaining card after a read-card removal. Global pull-down refresh stays unchanged.
+- Regression tests: tests/shelf-gesture.test.cjs and the mobile browser touch sequence for both layouts.
+
 ### Unified settings and more responsive reading action (v29)
 
 - Sources, personalization, read history and wallpaper utilities share the same quiet, outlined settings groups, consistent typography, action icons and row spacing. Match Wallpaper, Custom Color, Discover Wallhaven Palette and Wallpaper Shortcut retain their existing behavior and sync status.
