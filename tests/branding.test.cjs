@@ -5,14 +5,14 @@ assert.match(html,/<title>Zilo<\/title>/);
 assert.match(html,/name="application-name" content="Zilo"/);
 assert.match(html,/name="apple-mobile-web-app-title" content="Zilo"/);
 assert.match(html,/class="ver">Zilo \$\{VERSION\}/);
-assert.match(html,/const VERSION="v33"/);
+assert.match(html,/const VERSION="v34"/);
 assert.match(html,/zilo-subscriptions\.opml/);
 assert.match(html,/<title>Zilo subscriptions<\/title>/);
 assert.equal(JSON.parse(fs.readFileSync('package.json','utf8')).name,'zilo');
 // No migrations or new storage namespace: installed users keep their data.
 for(const key of ['zulse','zulse-key','zulse-items','zulse-thumbs']){
   assert.ok(html.includes('localStorage.getItem("'+key+'")'));
-  assert.ok(html.includes('localStorage.setItem("'+key+'",'));
+  assert.ok(html.includes('localStorage.setItem("'+key+'",')||html.includes('writeCriticalStorage("'+key+'",'));
 }
 assert.match(html,/X-Zulse-Palette-Key/);
 assert.match(server,/req\.headers\["x-zulse-palette-key"\]/);

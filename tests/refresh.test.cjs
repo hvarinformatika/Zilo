@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8'),js=html.match(/<script>([\s\S]*?)<\/script>/)[1];new vm.Script(js);
 const a='https://example.test/a',b='https://example.test/b',old='https://www.theguardian.com/uk/sport/rss',mirror='https://feeds.theguardian.com/theguardian/uk/sport/rss';
-let persisted=0,refreshes=0,globalLoads=0;const ctx={URL,Date,Map,Set,S:{rd:'dim',read:{a:100,b:100,c:300},hide:{},saved:{a:{id:'a'}},readCutoff:0,sourceReadCutoff:{}},VER:0,persist(){persisted++},refreshFeedView(){refreshes++},load(){globalLoads++;return Promise.resolve()},window:{BADKEY:false},LOADED:false,ITEMS:{[a]:[],[b]:[]},feedHealth:new Map()};
+let persisted=0,refreshes=0,globalLoads=0;const ctx={URL,Date,Map,Set,S:{rd:'dim',read:{a:100,b:100,c:300},hide:{},saved:{a:{id:'a'}},readCutoff:0,sourceReadCutoff:{}},VER:0,persist(){persisted++},validReadMode:v=>["hide","dim","show"].includes(v),restoringBackup:false,READ_MODE_KEY:"zulse-read-mode",writeCriticalStorage:()=>true,readStoredMode:()=>null,refreshFeedView(){refreshes++},load(){globalLoads++;return Promise.resolve()},window:{BADKEY:false},LOADED:false,ITEMS:{[a]:[],[b]:[]},feedHealth:new Map()};
 vm.createContext(ctx);
 const slice=(a,b)=>vm.runInContext(js.slice(js.indexOf(a),js.indexOf(b)),ctx);
 const run=x=>vm.runInContext(x,ctx);

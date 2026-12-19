@@ -692,9 +692,32 @@ S.feedOrder=Array.isArray(S.feedOrder)?[...new Set(S.feedOrder.filter(x=>typeof 
 if(typeof S.paletteSyncCode!=="string"||!(/^[a-f0-9]{64}$/).test(S.paletteSyncCode)){S.paletteSyncCode="";S.paletteSyncEnabled=false}if(typeof S.paletteSyncRevision!=="string")S.paletteSyncRevision="";S.paletteSyncLast=Number(S.paletteSyncLast)||0;
 if(S.lt==="cool"&&S.dk==="midnight"){S.lt="dyn";S.dk="dyn"}
 if(S.lt!=="dyn"&&!LT[S.lt])S.lt="dyn";if(S.dk!=="dyn"&&!DK[S.dk])S.dk="dyn";if(!Number.isFinite(S.hue))S.hue=265;S.hue=wrapHue(S.hue);if(!Object.hasOwn(COLOR_STYLES,S.colorStyle))S.colorStyle="tonal";S.seed=validSeed(S.seed);S.wallColors=Array.isArray(S.wallColors)?S.wallColors.map(validSeed).filter(Boolean).slice(0,5):[];if(S.w)S.colorOrigin="wallpaper";if(!["preset","wallpaper","custom"].includes(S.colorOrigin))S.colorOrigin="preset";if(!["hide","dim","show"].includes(S.rd))S.rd="hide";if(!S.read||typeof S.read!=="object")S.read={};if(!Array.isArray(S.order))S.order=[];if(!Array.isArray(S.subs))S.subs=[];if(!S.off||typeof S.off!=="object")S.off={};
+// A global, independently persisted reading preference. Old profiles still
+// contain rd for compatibility and backup; unrelated saves must not overwrite it.
+const READ_MODE_KEY="zulse-read-mode";
+const validReadMode=mode=>["hide","dim","show"].includes(mode);
+function readStoredMode(storage){
+  try{const mode=(storage||localStorage).getItem(READ_MODE_KEY);return validReadMode(mode)?mode:null}catch(e){return null}
+}
+function writeCriticalStorage(key,value,storage){
+  let target;try{target=storage||localStorage;target.setItem(key,value);return true}catch(e){
+    if(!target||!(e.name==="QuotaExceededError"||e.name==="NS_ERROR_DOM_QUOTA_REACHED"||e.code===22||e.code===1014))return false;
+  }
+  // Recover space only from regenerable caches; never discard subscriptions,
+  // saved articles, history, credentials or other websites' data.
+  for(const cacheKey of ["zulse-items","zulse-thumbs"]){
+    try{target.removeItem(cacheKey);target.setItem(key,value);return true}catch(e){}
+  }
+  return false;
+}
+function initializeReadMode(storage){
+  const stored=readStoredMode(storage);if(stored)return stored;
+  const mode=validReadMode(S.rd)?S.rd:"hide";writeCriticalStorage(READ_MODE_KEY,mode,storage);return mode;
+}
+S.rd=initializeReadMode();
 let restoringBackup=false;
-const profileData=()=>({layout:S.layout,sourceTopic:S.sourceTopic,taste:S.taste,feedOrder:S.feedOrder,colorStyle:S.colorStyle,seed:S.seed,wallColors:S.wallColors,colorOrigin:S.colorOrigin,paletteSyncCode:S.paletteSyncCode,paletteSyncEnabled:S.paletteSyncEnabled,paletteSyncRevision:S.paletteSyncRevision,paletteSyncLast:S.paletteSyncLast,paletteSource:S.paletteSource,fs:S.fs,serif:S.serif,inlineMedia:S.inlineMedia,readerBack:S.readerBack,saved:S.saved,pref:S.pref,hide:S.hide,mode:S.mode,lt:S.lt,dk:S.dk,hue:S.hue,w:S.w,rd:S.rd,read:S.read,readCutoff:S.readCutoff,sourceReadCutoff:S.sourceReadCutoff,feedMigration:S.feedMigration,order:S.order,setup:S.setup,subs:S.subs,off:S.off,useBundled:S.useBundled,topics:S.topics,libraryVersion:S.libraryVersion});
-const persist=()=>{if(restoringBackup)return;try{localStorage.setItem("zulse",JSON.stringify(profileData()))}catch(e){}};
+const profileData=()=>({layout:S.layout,sourceTopic:S.sourceTopic,taste:S.taste,feedOrder:S.feedOrder,colorStyle:S.colorStyle,seed:S.seed,wallColors:S.wallColors,colorOrigin:S.colorOrigin,paletteSyncCode:S.paletteSyncCode,paletteSyncEnabled:S.paletteSyncEnabled,paletteSyncRevision:S.paletteSyncRevision,paletteSyncLast:S.paletteSyncLast,paletteSource:S.paletteSource,fs:S.fs,serif:S.serif,inlineMedia:S.inlineMedia,readerBack:S.readerBack,saved:S.saved,pref:S.pref,hide:S.hide,mode:S.mode,lt:S.lt,dk:S.dk,hue:S.hue,w:S.w,rd:readStoredMode()||S.rd,read:S.read,readCutoff:S.readCutoff,sourceReadCutoff:S.sourceReadCutoff,feedMigration:S.feedMigration,order:S.order,setup:S.setup,subs:S.subs,off:S.off,useBundled:S.useBundled,topics:S.topics,libraryVersion:S.libraryVersion});
+const persist=()=>{if(restoringBackup)return false;try{return writeCriticalStorage("zulse",JSON.stringify(profileData()))}catch(e){return false}};
 let CM={};
 function theme(){
   const dk=S.mode==="dark"||(S.mode==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches),p=themePalette(S,dk);
@@ -718,7 +741,15 @@ const readAt=id=>Number(S.read[id])||0;
 const clearedRead=(id,url)=>readAt(id)>0&&readAt(id)<=Math.max(S.readCutoff||0,Number(S.sourceReadCutoff?.[url])||0);
 const vis=a=>!S.hide[a.id]&&!clearedRead(a.id,a.feedURL)&&!(S.rd==="hide"&&readAt(a.id));
 const rdc=a=>S.rd==="dim"&&readAt(a.id)&&!clearedRead(a.id,a.feedURL)?" rd":"";
-function setReadMode(mode){if(!["hide","dim","show"].includes(mode))return;S.rd=mode;persist();VER++}
+function setReadMode(mode){
+  if(!validReadMode(mode)||restoringBackup)return false;
+  if(!writeCriticalStorage(READ_MODE_KEY,mode)){toast("Could not save your reading preference. Check available browser storage.");return false}
+  S.rd=mode;persist();VER++;return true;
+}
+function syncReadMode(){
+  const stored=readStoredMode();if(!stored||stored===S.rd)return false;
+  S.rd=stored;VER++;return true;
+}
 function clearSourceReads(url,now=Date.now()){if(!S.sourceReadCutoff)S.sourceReadCutoff={};S.sourceReadCutoff[url]=Math.max(Number(S.sourceReadCutoff[url])||0,now);persist();VER++}
 function clearReadOnRefresh(now=Date.now()){S.readCutoff=Math.max(S.readCutoff||0,now);S.sourceReadCutoff={};persist();VER++}
 let manualRefreshPromise=null;
@@ -1389,10 +1420,10 @@ function layoutChoices(){
 }
 function switchLayout(layout){
   if(!LAYOUTS.some(x=>x[0]===layout)||layout===S.layout)return;
-  selOff();S.mosaicToday=false;S.layout=layout;S.v="home";magazinePublisher="";if(layout==="mosaic"&&!FO().some(x=>x.n===S.sourceTopic))S.sourceTopic="All";
+  syncReadMode();selOff();S.mosaicToday=false;S.layout=layout;S.v="home";magazinePublisher="";if(layout==="mosaic"&&!FO().some(x=>x.n===S.sourceTopic))S.sourceTopic="All";
   persist();theme();viewCache.clear();viewY.clear();mountedView=null;scrollTo(0,0);lastY=0;VER++;draw(false);replaceSheet(setHTML(),true);
 }
-const VERSION="v33";
+const VERSION="v34";
 window.addEventListener("pagehide",persist);
 function settingsIcon(name){
   const paths={backup:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 9h8M8 13h8M8 16h3"/>',add:'<path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="10"/>',manage:'<path d="M5 6h14M5 12h14M5 18h14M8 3v6M16 9v6M10 15v6"/>',export:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',refresh:'<path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/>',photo:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 6-5 4 3 4-5 4 4"/>',color:'<circle cx="12" cy="12" r="8"/><path d="M12 4c4 4 4 12 0 16M4 12h16"/>',nature:'<path d="m3 18 7-11 5 7 3-4 3 8H3Z"/><circle cx="17" cy="6" r="2"/>',shortcut:'<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>',tune:'<path d="M5 6h14M5 12h14M5 18h14M9 4v4M15 10v4M10 16v4"/>',history:'<path d="M3 11a9 9 0 1 1 2.5 7M3 4v7h7M12 7v5l3 2"/>'};
@@ -1521,7 +1552,7 @@ function chooseColorSeed(seed,origin){
 }
 function setHTML(){
   const seg=(k,a)=>a.map(([v,l])=>`<button class="sg ${S[k]===v?"on":""}" data-${k}="${v}" aria-pressed="${S[k]===v}">${l}</button>`).join("");
-  return `<div class="sheet glass"><b>Sources</b><div class="settings-actions" role="group" aria-label="Sources">${settingsAction("add","Add sources","data-add","",true)}${settingsAction("manage","Manage topics &amp; subscriptions","data-ord","",true)}${settingsAction("export","Export OPML","data-export-opml")}${settingsAction("refresh","Refresh feeds","data-refresh-feeds")}</div><b>Backup &amp; restore</b><div class="settings-actions">${settingsAction("backup","Local backup &amp; restore","data-backup","Sources, settings, saved articles &amp; Shortcut",true)}</div><b>App layout</b>${layoutChoices()}${S.layout==="magazine"?`<div class="settings-actions" style="margin-top:8px">${settingsAction("tune","Personalization","data-recommendations","",true)}</div>`:""}<b>Appearance</b><div class="seg">${seg("mode",[["auto","Auto"],["light","Light"],["dark","Dark"]])}</div>${colorSettings()}<p class="palette-note">Dynamic surfaces follow your theme color. Fixed light and dark surfaces keep their chosen tone.</p><b>Light style</b><div class="seg">${seg("lt",[["dyn","Dynamic"],["cool","Cool"],["paper","Paper"],["white","White"]])}</div><b>Dark style</b><div class="seg">${seg("dk",[["dyn","Dynamic"],["midnight","Midnight"],["black","Black"],["graphite","Graphite"]])}</div><b>Article reader</b><label class="setting-label" id="embeddedMediaLabel">Embedded media</label><div class="seg" role="group" aria-labelledby="embeddedMediaLabel"><button class="sg ${S.inlineMedia!==false?"on":""}" data-inline-media="auto" aria-pressed="${S.inlineMedia!==false}">Auto</button><button class="sg ${S.inlineMedia===false?"on":""}" data-inline-media="tap" aria-pressed="${S.inlineMedia===false}">Tap to load</button></div><label class="setting-label" id="readerBackLabel">Back button</label><div class="seg" role="group" aria-labelledby="readerBackLabel"><button class="sg ${S.readerBack!==false?"on":""}" data-reader-back="show" aria-pressed="${S.readerBack!==false}">Show</button><button class="sg ${S.readerBack===false?"on":""}" data-reader-back="gesture" aria-pressed="${S.readerBack===false}">Gesture only</button></div><p class="note">Magazine view loads public text and supported videos or posts. Web opens the publisher; Safari Reader can be enabled in iPhone Settings → Apps → Safari → Reader.</p><b>Read stories before refresh</b><div class="seg">${seg("rd",[["hide","Hide"],["dim","Dim"],["show","Show"]])}</div><p class="note">Shared across all layouts. Refreshing removes read stories; saved articles stay.</p><div class="settings-actions">${settingsAction("history","Clear read history","data-clr")}</div><p class="ver">Zilo ${VERSION}</p><button class="done" data-cl>Done</button></div>`;
+  return `<div class="sheet glass"><b>Sources</b><div class="settings-actions" role="group" aria-label="Sources">${settingsAction("add","Add sources","data-add","",true)}${settingsAction("manage","Manage topics &amp; subscriptions","data-ord","",true)}${settingsAction("export","Export OPML","data-export-opml")}${settingsAction("refresh","Refresh feeds","data-refresh-feeds")}</div><b>Backup &amp; restore</b><div class="settings-actions">${settingsAction("backup","Local backup &amp; restore","data-backup","Sources, settings, saved articles &amp; Shortcut",true)}</div><b>App layout</b>${layoutChoices()}${S.layout==="magazine"?`<div class="settings-actions" style="margin-top:8px">${settingsAction("tune","Personalization","data-recommendations","",true)}</div>`:""}<b>Appearance</b><div class="seg">${seg("mode",[["auto","Auto"],["light","Light"],["dark","Dark"]])}</div>${colorSettings()}<p class="palette-note">Dynamic surfaces follow your theme color. Fixed light and dark surfaces keep their chosen tone.</p><b>Light style</b><div class="seg">${seg("lt",[["dyn","Dynamic"],["cool","Cool"],["paper","Paper"],["white","White"]])}</div><b>Dark style</b><div class="seg">${seg("dk",[["dyn","Dynamic"],["midnight","Midnight"],["black","Black"],["graphite","Graphite"]])}</div><b>Article reader</b><label class="setting-label" id="embeddedMediaLabel">Embedded media</label><div class="seg" role="group" aria-labelledby="embeddedMediaLabel"><button class="sg ${S.inlineMedia!==false?"on":""}" data-inline-media="auto" aria-pressed="${S.inlineMedia!==false}">Auto</button><button class="sg ${S.inlineMedia===false?"on":""}" data-inline-media="tap" aria-pressed="${S.inlineMedia===false}">Tap to load</button></div><label class="setting-label" id="readerBackLabel">Back button</label><div class="seg" role="group" aria-labelledby="readerBackLabel"><button class="sg ${S.readerBack!==false?"on":""}" data-reader-back="show" aria-pressed="${S.readerBack!==false}">Show</button><button class="sg ${S.readerBack===false?"on":""}" data-reader-back="gesture" aria-pressed="${S.readerBack===false}">Gesture only</button></div><p class="note">Magazine view loads public text and supported videos or posts. Web opens the publisher; Safari Reader can be enabled in iPhone Settings → Apps → Safari → Reader.</p><b>Read stories before refresh</b><div class="seg">${seg("rd",[["hide","Hide"],["dim","Dim"],["show","Show"]])}</div><p class="note">One preference for all layouts. Refreshing or hiding already-read articles removes them from the feed without changing this setting; saved articles stay.</p><div class="settings-actions">${settingsAction("history","Clear read history","data-clr")}</div><p class="ver">Zilo ${VERSION}</p><button class="done" data-cl>Done</button></div>`;
 }
 const RD=$("#rd"),MN=$("#main"),SC=$("#sc"),P=$("#ptr"),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
 let closing=false,readerHistoryPending=false,OPENED=[],ORG=null,openedAt=0,g=null,WEL=false,pt=null,toastT=0,undoFn=null;
@@ -2465,20 +2496,20 @@ function validateBackup(p){
 function captureBackup(){
   return {format:BACKUP_FORMAT,version:BACKUP_VERSION,createdAt:new Date().toISOString(),origin:location.origin,profile:{...profileData(),v:S.v,f:S.f},accessKey:KEY,items:JSON.parse(JSON.stringify(ITEMS,(k,v)=>k==="fh"||k==="sc"?undefined:v)),thumbs:[...thumbnailMemo]};
 }
-// The four keys are scoped to this app. Keep an exact rollback copy before
+// These keys are scoped to this app. Keep an exact rollback copy before
 // removing caches to free space, and never clear unrelated browser data.
 function restoreBackupStorage(p,storage=localStorage){
-  const entries=[["zulse",JSON.stringify(p.profile)],["zulse-key",p.accessKey],["zulse-items",JSON.stringify(p.items)],["zulse-thumbs",JSON.stringify(p.thumbs)]],before=entries.map(([k])=>[k,storage.getItem(k)]);
+  const entries=[["zulse",JSON.stringify(p.profile)],["zulse-key",p.accessKey],["zulse-read-mode",p.profile.rd],["zulse-items",JSON.stringify(p.items)],["zulse-thumbs",JSON.stringify(p.thumbs)]],before=entries.map(([k])=>[k,storage.getItem(k)]);
   try{
     for(const [k] of entries)storage.removeItem(k);
-    for(const [k,v] of entries.slice(0,2))storage.setItem(k,v);
+    for(const [k,v] of entries.slice(0,3))storage.setItem(k,v);
   }catch(e){
     for(const [k] of entries)storage.removeItem(k);
     for(const [k,v] of before)if(v!==null)storage.setItem(k,v);
     throw Error("Not enough local storage to restore. Your previous data was kept.");
   }
   let cacheRestored=true;
-  for(const [k,v] of entries.slice(2)){try{storage.setItem(k,v)}catch(e){cacheRestored=false}}
+  for(const [k,v] of entries.slice(3)){try{storage.setItem(k,v)}catch(e){cacheRestored=false}}
   return cacheRestored;
 }
 let backupFileDraft=null,backupEncryptedDraft=null,backupRestoreDraft=null,backupFlow=0;
@@ -2889,7 +2920,7 @@ document.addEventListener("click",e=>{
   else if(d.manageAddBack!==undefined){organizerTopic=addTopicTarget||null;sheet(ordHTML())}
   else if(d.subs!==undefined){organizerTopic=null;sheet(ordHTML())}
   else if(t.id==="fab")sheet(fabHTML())
-  else if(d.mk){shut();if(d.mk==="all")markIds(all().filter(a=>(S.v==="home"?(S.layout==="mosaic"?(S.mosaicToday||S.sourceTopic==="All"||a.f===S.sourceTopic):(S.f==="All"||a.f===S.f)):true)&&vis(a)&&a.ts).map(a=>a.id));else if(d.mk==="hide"){setReadMode("hide");draw();toast("Read articles hidden")}else selOn()}
+  else if(d.mk){shut();if(d.mk==="all")markIds(all().filter(a=>(S.v==="home"?(S.layout==="mosaic"?(S.mosaicToday||S.sourceTopic==="All"||a.f===S.sourceTopic):(S.f==="All"||a.f===S.f)):true)&&vis(a)&&a.ts).map(a=>a.id));else if(d.mk==="hide"){clearReadOnRefresh();draw();toast("Read articles hidden · preference unchanged")}else selOn()}
   else if(d.selgo!==undefined){if(SEL){markIds([...SEL]);selOff()}}
   else if(d.selx!==undefined)selOff()
   else if(d.undo!==undefined){if(undoFn)undoFn();undoFn=null;$("#toast").classList.remove("on")}
@@ -2981,7 +3012,13 @@ addEventListener("scroll",()=>{lastFeedScroll=Date.now();if(sraf)return;sraf=req
   if(Math.abs(y-lastY)>4){const dn=y>lastY;lastY=y;NV.classList.toggle("hid",S.layout!=="modern"&&Date.now()>tabRestoreUntil&&dn&&y>90)}
   if(y<=90)NV.classList.remove("hid");
   updateReadFab(y,performance.now())})},{passive:true});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){pumpThumbnails();if(Date.now()-lastRun>5*6e4&&FOLD.length)load();checkShortcutPalette()}});
+function syncReadPreferenceView(){
+  if(!syncReadMode())return;
+  if($("#set").classList.contains("on")&&$("#sheetHost [data-rd]"))replaceSheet(setHTML(),true);
+  refreshFeedView();
+}
+window.addEventListener("storage",e=>{if(e.key===READ_MODE_KEY)syncReadPreferenceView()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){syncReadPreferenceView();pumpThumbnails();if(Date.now()-lastRun>5*6e4&&FOLD.length)load();checkShortcutPalette()}});
 setInterval(()=>{if(!document.hidden){if(FOLD.length&&Date.now()-lastRun>10*6e4)load();checkShortcutPalette()}},6e4);
 (async()=>{
   try{BASE=opml(await (await fetch("/feeds.opml")).text())}catch(e){if(S.useBundled&&!S.libraryVersion){$("#main").innerHTML=`<p class="empty">Couldn’t load your starter sources. Please reopen Zilo to retry.</p>`;return}}

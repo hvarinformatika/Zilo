@@ -4,6 +4,14 @@ Formerly Zulse. **v27** changes the app’s display name, install title, package
 
 A mobile-friendly news reader with a publisher-led editorial reading view. Zilo loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Supported third-party media loads near the viewport by default; switch to tap-to-load in Settings. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
 
+### Global read-story preference (v34)
+
+- Hide / Dim / Show is a single explicit global setting, stored independently of the rest of the profile at `zulse-read-mode`. The update migrates the existing valid preference, synchronizes it between same-origin open tabs, and rechecks it when switching layouts or returning to the app. Older/stale whole-profile writes cannot override the dedicated preference. The normal profile still contains the selected mode for backwards compatibility and encrypted backups.
+- Quick **Hide articles I’ve already read** now just hides already-read items via the existing read cutoff, rather than silently switching the global preference to Hide. Refreshing, selecting articles and switching between Modern, Magazine and Mosaic never change it.
+- Critical storage writes recover quota space by removing only regenerable feed and thumbnail caches. If the read preference cannot be stored, the app leaves the previous selection in place and reports the failure instead of silently appearing to save.
+- Full backup/restore saves and restores the dedicated mode alongside the existing profile and credentials, with the same rollback protection. The v1 backup schema remains compatible.
+- Regression tests: `node tests/read-mode.test.cjs`; mobile-browser repeated layout changes, quick hide, navigation/reload, two tabs and stale-profile write tests. Separate browser/site-data containers (e.g. Safari and an installed web app) are still independent; use the existing installed Zilo or a full backup to transfer settings.
+
 ### Responsive Today mosaic (v33)
 
 - Today is always directly before All in Mosaic's horizontal topic strip, and is also accessible from My sources. All remains the initial default and the last regular topic is retained when reopening. Home and Saved remain the only Mosaic bottom tabs.

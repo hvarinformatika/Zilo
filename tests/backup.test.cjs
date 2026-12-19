@@ -5,7 +5,7 @@ const profile=html.slice(html.indexOf('let S={'),html.indexOf('let existingProfi
 const serializer=html.slice(html.indexOf('const profileData='),html.indexOf('const persist='));
 const crypto=html.slice(html.indexOf('const BACKUP_FORMAT='),html.indexOf('let backupFileDraft='));
 const origin='https://zilo.test',url='https://news.test/feed',id='https://news.test/article';
-const c=vm.createContext({crypto:webcrypto,TextEncoder,TextDecoder,Uint8Array,btoa,atob,URL,location:{origin},safeURL:v=>{try{const u=new URL(v);return /^https?:$/.test(u.protocol)&&!u.username&&!u.password?u.href:""}catch{return ""}},validSeed:s=>s&&['h','c','l'].every(k=>Number.isFinite(s[k]))?s:null,console});
+const c=vm.createContext({readStoredMode:()=>null,crypto:webcrypto,TextEncoder,TextDecoder,Uint8Array,btoa,atob,URL,location:{origin},safeURL:v=>{try{const u=new URL(v);return /^https?:$/.test(u.protocol)&&!u.username&&!u.password?u.href:""}catch{return ""}},validSeed:s=>s&&['h','c','l'].every(k=>Number.isFinite(s[k]))?s:null,console});
 vm.runInContext(profile+serializer+crypto,c);
 const run=x=>vm.runInContext(x,c);
 const testArticle={id,link:id,t:'Story',src:'Example',f:'News',feedURL:url,fh:'<p>Full feed text</p>'};
@@ -32,10 +32,11 @@ class Storage{
  c.location.origin='https://different.test';await assert.rejects(run('openBackup(envelope,"backup-password")'),/different Zilo address/);c.location.origin=origin;
  assert.throws(()=>run('backupJSON(\'{"__proto__":{}}\')'),/Invalid backup/);
  c.bad={...restored,profile:{...restored.profile,subs:[{name:'bad',folder:'News',url:'javascript:alert(1)'}]}};assert.throws(()=>run('validateBackup(bad)'),/invalid or incomplete/);
- const initial={'zulse':'old-profile','zulse-key':'old-key','zulse-items':'old-items','zulse-thumbs':'old-thumbs',other:'untouched'};
+ const initial={'zulse':'old-profile','zulse-key':'old-key','zulse-read-mode':'hide','zulse-items':'old-items','zulse-thumbs':'old-thumbs',other:'untouched'};
  c.storage=new Storage(initial);c.restored=restored;
  assert.equal(run('restoreBackupStorage(restored,storage)'),true);
  assert.equal(c.storage.getItem('zulse-key'),payload.accessKey);
+ assert.equal(c.storage.getItem('zulse-read-mode'),'dim');
  assert.equal(JSON.parse(c.storage.getItem('zulse')).paletteSyncCode,payload.profile.paletteSyncCode);
  assert.deepEqual(JSON.parse(c.storage.getItem('zulse-items')),JSON.parse(JSON.stringify(payload.items)));
  assert.equal(c.storage.getItem('other'),'untouched');
