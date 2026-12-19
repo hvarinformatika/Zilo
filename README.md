@@ -4,6 +4,14 @@ Formerly Zulse. **v27** changes the app’s display name, install title, package
 
 A mobile-friendly news reader with a publisher-led editorial reading view. Zilo loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Supported third-party media loads near the viewport by default; switch to tap-to-load in Settings. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
 
+### Encrypted local backup & restore (v31)
+
+- Open Settings → Backup & restore → Local backup & restore. Create a password (at least eight characters), prepare the backup, and save the dated JSON file using the iOS share sheet (Save to Files) or the browser download. All encryption and file handling happen locally, with no backup upload or cloud account requirement.
+- The versioned AES-256-GCM file uses a unique random salt and IV with PBKDF2-SHA-256 (310,000 iterations). It contains subscriptions, topic/source ordering, empty topics, saved articles, read history and refresh cutoffs, preferences, personalization, reader and layout options, wallpaper palette and sync revision/code, access key, and available feed/thumbnail caches. The password itself is never stored, and cannot be recovered.
+- To restore, select the JSON file from the same Zilo address, unlock it, review the summary, and confirm replacement. The app reloads with the restored profile. The existing independent Wallhaven Shortcut can continue posting to exactly the same endpoint with the same connection code; no new Shortcut setup is required as long as that endpoint and code remain valid. The actual iOS Shortcut, wallpaper image, server configuration, and publisher-hosted media are not part of the backup.
+- Invalid, damaged, wrong-password, and other-origin files are rejected before modifying storage. Required profile and key writes have rollback protection; cached feeds and thumbnails are best effort if local storage is full and will reload. Back up the current profile before replacing it. OPML import/export remains a separate portable subscription-only option.
+- Regression tests: `node tests/backup.test.cjs`; mobile browser test of export, wrong password, restore/reload, and subsequent palette request using the original code and access key.
+
 ### Reliable per-source refresh in Modern and Mosaic (v30)
 
 - Both Mosaic Home and the Modern Sources tab have the same individual refresh icon and rightward pull gesture. Swipe right from within the first card near the left edge (at the beginning of the shelf), or from the left side of the source header even when its cards are scrolled. The operating system's absolute screen-edge navigation remains outside the web app's control.

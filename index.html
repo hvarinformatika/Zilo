@@ -670,7 +670,9 @@ S.feedOrder=Array.isArray(S.feedOrder)?[...new Set(S.feedOrder.filter(x=>typeof 
 if(typeof S.paletteSyncCode!=="string"||!(/^[a-f0-9]{64}$/).test(S.paletteSyncCode)){S.paletteSyncCode="";S.paletteSyncEnabled=false}if(typeof S.paletteSyncRevision!=="string")S.paletteSyncRevision="";S.paletteSyncLast=Number(S.paletteSyncLast)||0;
 if(S.lt==="cool"&&S.dk==="midnight"){S.lt="dyn";S.dk="dyn"}
 if(S.lt!=="dyn"&&!LT[S.lt])S.lt="dyn";if(S.dk!=="dyn"&&!DK[S.dk])S.dk="dyn";if(!Number.isFinite(S.hue))S.hue=265;S.hue=wrapHue(S.hue);if(!Object.hasOwn(COLOR_STYLES,S.colorStyle))S.colorStyle="tonal";S.seed=validSeed(S.seed);S.wallColors=Array.isArray(S.wallColors)?S.wallColors.map(validSeed).filter(Boolean).slice(0,5):[];if(S.w)S.colorOrigin="wallpaper";if(!["preset","wallpaper","custom"].includes(S.colorOrigin))S.colorOrigin="preset";if(!["hide","dim","show"].includes(S.rd))S.rd="hide";if(!S.read||typeof S.read!=="object")S.read={};if(!Array.isArray(S.order))S.order=[];if(!Array.isArray(S.subs))S.subs=[];if(!S.off||typeof S.off!=="object")S.off={};
-const persist=()=>{try{localStorage.setItem("zulse",JSON.stringify({layout:S.layout,sourceTopic:S.sourceTopic,taste:S.taste,feedOrder:S.feedOrder,colorStyle:S.colorStyle,seed:S.seed,wallColors:S.wallColors,colorOrigin:S.colorOrigin,paletteSyncCode:S.paletteSyncCode,paletteSyncEnabled:S.paletteSyncEnabled,paletteSyncRevision:S.paletteSyncRevision,paletteSyncLast:S.paletteSyncLast,paletteSource:S.paletteSource,fs:S.fs,serif:S.serif,inlineMedia:S.inlineMedia,readerBack:S.readerBack,saved:S.saved,pref:S.pref,hide:S.hide,mode:S.mode,lt:S.lt,dk:S.dk,hue:S.hue,w:S.w,rd:S.rd,read:S.read,readCutoff:S.readCutoff,sourceReadCutoff:S.sourceReadCutoff,feedMigration:S.feedMigration,order:S.order,setup:S.setup,subs:S.subs,off:S.off,useBundled:S.useBundled,topics:S.topics,libraryVersion:S.libraryVersion}))}catch(e){}};
+let restoringBackup=false;
+const profileData=()=>({layout:S.layout,sourceTopic:S.sourceTopic,taste:S.taste,feedOrder:S.feedOrder,colorStyle:S.colorStyle,seed:S.seed,wallColors:S.wallColors,colorOrigin:S.colorOrigin,paletteSyncCode:S.paletteSyncCode,paletteSyncEnabled:S.paletteSyncEnabled,paletteSyncRevision:S.paletteSyncRevision,paletteSyncLast:S.paletteSyncLast,paletteSource:S.paletteSource,fs:S.fs,serif:S.serif,inlineMedia:S.inlineMedia,readerBack:S.readerBack,saved:S.saved,pref:S.pref,hide:S.hide,mode:S.mode,lt:S.lt,dk:S.dk,hue:S.hue,w:S.w,rd:S.rd,read:S.read,readCutoff:S.readCutoff,sourceReadCutoff:S.sourceReadCutoff,feedMigration:S.feedMigration,order:S.order,setup:S.setup,subs:S.subs,off:S.off,useBundled:S.useBundled,topics:S.topics,libraryVersion:S.libraryVersion});
+const persist=()=>{if(restoringBackup)return;try{localStorage.setItem("zulse",JSON.stringify(profileData()))}catch(e){}};
 let CM={};
 function theme(){
   const dk=S.mode==="dark"||(S.mode==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches),p=themePalette(S,dk);
@@ -723,7 +725,7 @@ const setStat=t=>{ST=t;const e=$("#stat");if(e)e.textContent=t?" · "+t:""};
 async function api(u,retry,auth,meta=false,fresh=false){
   const r=await fetch("/api/fetch?url="+encodeURIComponent(u)+(fresh?"&fresh=1":""),{headers:{...(KEY?{"x-key":KEY}:{}),...(auth?{"x-auth":auth}:{})}});
   if(r.status===401){
-    if(!keyP)keyP=new Promise(res=>setTimeout(()=>{const k=prompt(KEY?"That key didn’t work. Enter your access key again:":"Enter your access key:");KEY=(k||"").trim();try{localStorage.setItem("zulse-key",KEY)}catch(e){}keyP=null;res()},0));
+    if(!keyP)keyP=new Promise(res=>setTimeout(()=>{if(restoringBackup){keyP=null;res();return}const k=prompt(KEY?"That key didn’t work. Enter your access key again:":"Enter your access key:");KEY=(k||"").trim();try{localStorage.setItem("zulse-key",KEY)}catch(e){}keyP=null;res()},0));
     await keyP;if(!retry&&KEY)return api(u,1,auth,meta,fresh);window.BADKEY=true;throw new Error("key");
   }
   if(!r.ok)throw new Error("fetch failed");if(!meta)return r.text();let base=u;try{base=safeURL(decodeURIComponent(r.headers.get("x-zulse-url")||""),u)||u}catch(e){}return {html:await r.text(),base};
@@ -953,7 +955,7 @@ async function loadRun(fresh=false){
   scheduleItemSave();
   setStat(window.BADKEY?"Wrong access key. Pull down to retry":"Updated "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}));
 }
-function scheduleItemSave(){const storeItems=()=>{try{localStorage.setItem("zulse-items",JSON.stringify(ITEMS,(k,v)=>k==="fh"?undefined:v))}catch(e){}};if(window.requestIdleCallback)requestIdleCallback(storeItems,{timeout:1500});else setTimeout(storeItems,100)}
+function scheduleItemSave(){const storeItems=()=>{if(restoringBackup)return;try{localStorage.setItem("zulse-items",JSON.stringify(ITEMS,(k,v)=>k==="fh"?undefined:v))}catch(e){}};if(window.requestIdleCallback)requestIdleCallback(storeItems,{timeout:1500});else setTimeout(storeItems,100)}
 function all(){const o=[];FOLD.forEach(fo=>fo.feeds.forEach(fd=>{if(ITEMS[fd.url])o.push(...ITEMS[fd.url])}));o.forEach(a=>REG[a.id]=a);return o}
 const bgi=(a,hi)=>{
   const thumb=photoCandidate(a.img,a.link),lead=photoCandidate(a.leadImg,a.link),original=hi?(lead||thumb):(thumb||lead);if(!original)return "";const url=hq(original,hi?1200:650),fallback=url!==original?original:hi&&thumb!==original?thumb:"";
@@ -1347,10 +1349,10 @@ function switchLayout(layout){
   selOff();S.layout=layout;S.v="home";magazinePublisher="";if(layout==="mosaic"&&!FO().some(x=>x.n===S.sourceTopic))S.sourceTopic="All";
   persist();theme();viewCache.clear();viewY.clear();mountedView=null;scrollTo(0,0);lastY=0;VER++;draw(false);replaceSheet(setHTML(),true);
 }
-const VERSION="v30";
+const VERSION="v31";
 window.addEventListener("pagehide",persist);
 function settingsIcon(name){
-  const paths={add:'<path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="10"/>',manage:'<path d="M5 6h14M5 12h14M5 18h14M8 3v6M16 9v6M10 15v6"/>',export:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',refresh:'<path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/>',photo:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 6-5 4 3 4-5 4 4"/>',color:'<circle cx="12" cy="12" r="8"/><path d="M12 4c4 4 4 12 0 16M4 12h16"/>',nature:'<path d="m3 18 7-11 5 7 3-4 3 8H3Z"/><circle cx="17" cy="6" r="2"/>',shortcut:'<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>',tune:'<path d="M5 6h14M5 12h14M5 18h14M9 4v4M15 10v4M10 16v4"/>',history:'<path d="M3 11a9 9 0 1 1 2.5 7M3 4v7h7M12 7v5l3 2"/>'};
+  const paths={backup:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 9h8M8 13h8M8 16h3"/>',add:'<path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="10"/>',manage:'<path d="M5 6h14M5 12h14M5 18h14M8 3v6M16 9v6M10 15v6"/>',export:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',refresh:'<path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/>',photo:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 6-5 4 3 4-5 4 4"/>',color:'<circle cx="12" cy="12" r="8"/><path d="M12 4c4 4 4 12 0 16M4 12h16"/>',nature:'<path d="m3 18 7-11 5 7 3-4 3 8H3Z"/><circle cx="17" cy="6" r="2"/>',shortcut:'<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>',tune:'<path d="M5 6h14M5 12h14M5 18h14M9 4v4M15 10v4M10 16v4"/>',history:'<path d="M3 11a9 9 0 1 1 2.5 7M3 4v7h7M12 7v5l3 2"/>'};
   return `<span class="settings-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${paths[name]||paths.manage}</svg></span>`;
 }
 function settingsAction(icon,label,attr,detail="",opens=false,extra=""){
@@ -1441,14 +1443,14 @@ async function copyPaletteValue(id){
   el.focus();el.select();try{if(document.execCommand("copy"))toast("Copied");else toast("Select and copy the text")}catch(e){toast("Select and copy the text")}
 }
 async function checkShortcutPalette(manual=false){
-  if(!S.paletteSyncCode||(!manual&&!S.paletteSyncEnabled)||paletteSyncBusy)return;
+  if(restoringBackup||!S.paletteSyncCode||(!manual&&!S.paletteSyncEnabled)||paletteSyncBusy)return;
   if(!manual&&(document.hidden||RD.classList.contains("open")||$("#set").classList.contains("on")||SEL||Date.now()-lastFeedScroll<300))return;
   const code=S.paletteSyncCode;paletteSyncBusy=true;
   try{
     const headers={"x-zulse-palette-key":code,...(KEY?{"x-key":KEY}:{})};
     let j;if(manual)j=await importRequest("/api/palette/sync",{headers:{"x-zulse-palette-key":code},cache:"no-store"});
     else{const r=await fetch("/api/palette/sync",{headers,cache:"no-store"});if(!r.ok)return;j=await r.json()}
-    if(S.paletteSyncCode!==code||(!manual&&!S.paletteSyncEnabled))return;
+    if(restoringBackup||S.paletteSyncCode!==code||(!manual&&!S.paletteSyncEnabled))return;
     if(!manual&&(document.hidden||RD.classList.contains("open")||$("#set").classList.contains("on")||SEL||Date.now()-lastFeedScroll<300))return;
     const record=paletteRecord(j.update);
     if(!record||!record.revision){if(manual)toast("Waiting for your Shortcut to send a wallpaper");return}
@@ -1476,7 +1478,7 @@ function chooseColorSeed(seed,origin){
 }
 function setHTML(){
   const seg=(k,a)=>a.map(([v,l])=>`<button class="sg ${S[k]===v?"on":""}" data-${k}="${v}" aria-pressed="${S[k]===v}">${l}</button>`).join("");
-  return `<div class="sheet glass"><b>Sources</b><div class="settings-actions" role="group" aria-label="Sources">${settingsAction("add","Add sources","data-add","",true)}${settingsAction("manage","Manage topics &amp; subscriptions","data-ord","",true)}${settingsAction("export","Export OPML","data-export-opml")}${settingsAction("refresh","Refresh feeds","data-refresh-feeds")}</div><b>App layout</b>${layoutChoices()}${S.layout==="magazine"?`<div class="settings-actions" style="margin-top:8px">${settingsAction("tune","Personalization","data-recommendations","",true)}</div>`:""}<b>Appearance</b><div class="seg">${seg("mode",[["auto","Auto"],["light","Light"],["dark","Dark"]])}</div>${colorSettings()}<p class="palette-note">Dynamic surfaces follow your theme color. Fixed light and dark surfaces keep their chosen tone.</p><b>Light style</b><div class="seg">${seg("lt",[["dyn","Dynamic"],["cool","Cool"],["paper","Paper"],["white","White"]])}</div><b>Dark style</b><div class="seg">${seg("dk",[["dyn","Dynamic"],["midnight","Midnight"],["black","Black"],["graphite","Graphite"]])}</div><b>Article reader</b><label class="setting-label" id="embeddedMediaLabel">Embedded media</label><div class="seg" role="group" aria-labelledby="embeddedMediaLabel"><button class="sg ${S.inlineMedia!==false?"on":""}" data-inline-media="auto" aria-pressed="${S.inlineMedia!==false}">Auto</button><button class="sg ${S.inlineMedia===false?"on":""}" data-inline-media="tap" aria-pressed="${S.inlineMedia===false}">Tap to load</button></div><label class="setting-label" id="readerBackLabel">Back button</label><div class="seg" role="group" aria-labelledby="readerBackLabel"><button class="sg ${S.readerBack!==false?"on":""}" data-reader-back="show" aria-pressed="${S.readerBack!==false}">Show</button><button class="sg ${S.readerBack===false?"on":""}" data-reader-back="gesture" aria-pressed="${S.readerBack===false}">Gesture only</button></div><p class="note">Magazine view loads public text and supported videos or posts. Web opens the publisher; Safari Reader can be enabled in iPhone Settings → Apps → Safari → Reader.</p><b>Read stories before refresh</b><div class="seg">${seg("rd",[["hide","Hide"],["dim","Dim"],["show","Show"]])}</div><p class="note">Shared across all layouts. Refreshing removes read stories; saved articles stay.</p><div class="settings-actions">${settingsAction("history","Clear read history","data-clr")}</div><p class="ver">Zilo ${VERSION}</p><button class="done" data-cl>Done</button></div>`;
+  return `<div class="sheet glass"><b>Sources</b><div class="settings-actions" role="group" aria-label="Sources">${settingsAction("add","Add sources","data-add","",true)}${settingsAction("manage","Manage topics &amp; subscriptions","data-ord","",true)}${settingsAction("export","Export OPML","data-export-opml")}${settingsAction("refresh","Refresh feeds","data-refresh-feeds")}</div><b>Backup &amp; restore</b><div class="settings-actions">${settingsAction("backup","Local backup &amp; restore","data-backup","Sources, settings, saved articles &amp; Shortcut",true)}</div><b>App layout</b>${layoutChoices()}${S.layout==="magazine"?`<div class="settings-actions" style="margin-top:8px">${settingsAction("tune","Personalization","data-recommendations","",true)}</div>`:""}<b>Appearance</b><div class="seg">${seg("mode",[["auto","Auto"],["light","Light"],["dark","Dark"]])}</div>${colorSettings()}<p class="palette-note">Dynamic surfaces follow your theme color. Fixed light and dark surfaces keep their chosen tone.</p><b>Light style</b><div class="seg">${seg("lt",[["dyn","Dynamic"],["cool","Cool"],["paper","Paper"],["white","White"]])}</div><b>Dark style</b><div class="seg">${seg("dk",[["dyn","Dynamic"],["midnight","Midnight"],["black","Black"],["graphite","Graphite"]])}</div><b>Article reader</b><label class="setting-label" id="embeddedMediaLabel">Embedded media</label><div class="seg" role="group" aria-labelledby="embeddedMediaLabel"><button class="sg ${S.inlineMedia!==false?"on":""}" data-inline-media="auto" aria-pressed="${S.inlineMedia!==false}">Auto</button><button class="sg ${S.inlineMedia===false?"on":""}" data-inline-media="tap" aria-pressed="${S.inlineMedia===false}">Tap to load</button></div><label class="setting-label" id="readerBackLabel">Back button</label><div class="seg" role="group" aria-labelledby="readerBackLabel"><button class="sg ${S.readerBack!==false?"on":""}" data-reader-back="show" aria-pressed="${S.readerBack!==false}">Show</button><button class="sg ${S.readerBack===false?"on":""}" data-reader-back="gesture" aria-pressed="${S.readerBack===false}">Gesture only</button></div><p class="note">Magazine view loads public text and supported videos or posts. Web opens the publisher; Safari Reader can be enabled in iPhone Settings → Apps → Safari → Reader.</p><b>Read stories before refresh</b><div class="seg">${seg("rd",[["hide","Hide"],["dim","Dim"],["show","Show"]])}</div><p class="note">Shared across all layouts. Refreshing removes read stories; saved articles stay.</p><div class="settings-actions">${settingsAction("history","Clear read history","data-clr")}</div><p class="ver">Zilo ${VERSION}</p><button class="done" data-cl>Done</button></div>`;
 }
 const RD=$("#rd"),MN=$("#main"),SC=$("#sc"),P=$("#ptr"),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
 let closing=false,readerHistoryPending=false,OPENED=[],ORG=null,openedAt=0,g=null,WEL=false,pt=null,toastT=0,undoFn=null;
@@ -1678,7 +1680,7 @@ function thumbnailFromPage(page){
 }
 function saveThumbnailMemo(id,img){
   thumbnailMemo.delete(id);thumbnailMemo.set(id,img);while(thumbnailMemo.size>700)thumbnailMemo.delete(thumbnailMemo.keys().next().value);
-  clearTimeout(thumbSaveTimer);thumbSaveTimer=setTimeout(()=>{try{localStorage.setItem("zulse-thumbs",JSON.stringify([...thumbnailMemo]))}catch(e){}},800);
+  clearTimeout(thumbSaveTimer);thumbSaveTimer=setTimeout(()=>{if(restoringBackup)return;try{localStorage.setItem("zulse-thumbs",JSON.stringify([...thumbnailMemo]))}catch(e){}},800);
 }
 function displayThumbnail(id,url){
   url=photoCandidate(url,id);if(!url)return;const a=REG[id];if(a&&!photoCandidate(a.img,a.link)){a.img=url;a.leadImg=url;}
@@ -1956,7 +1958,7 @@ function updateEditorial(a,data){
   const scrub=item=>{if(!item)return;for(const key of ["img","leadImg"])if(item[key]&&!validPhoto(item[key]))item[key]=""};
   scrub(a);scrub(REG[a.id]);scrub(S.saved[a.id]);
   for(const items of Object.values(ITEMS))for(const item of items||[])if(item.id===a.id)scrub(item);
-  if(thumbnailMemo.has(a.id)&&!validPhoto(thumbnailMemo.get(a.id))){thumbnailMemo.delete(a.id);try{localStorage.setItem("zulse-thumbs",JSON.stringify([...thumbnailMemo]))}catch(e){}}
+  if(!restoringBackup&&thumbnailMemo.has(a.id)&&!validPhoto(thumbnailMemo.get(a.id))){thumbnailMemo.delete(a.id);try{localStorage.setItem("zulse-thumbs",JSON.stringify([...thumbnailMemo]))}catch(e){}}
   document.querySelectorAll("img[data-thumb-id]").forEach(im=>{if(im.dataset.thumbId===a.id&&!validPhoto(im.getAttribute("src")))im.remove()});
   for(const v of viewCache.keys())if(v!==mountedView)viewCache.delete(v);
   let lead=validPhoto(data.image)||validPhoto(a.leadImg)||validPhoto(a.img),first=[...B.querySelectorAll("img")].find(i=>validPhoto(i.getAttribute("src"))&&!i.closest("blockquote,table"));
@@ -2359,6 +2361,148 @@ async function exportSubscriptions(){
   if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:"Zilo subscriptions"});return}catch(e){if(e.name==="AbortError")return}}
   const href=URL.createObjectURL(file),a=document.createElement("a");a.href=href;a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),30000);toast("OPML export created");
 }
+// Password-protected local backups. No network request is involved in export/import.
+const BACKUP_FORMAT="zilo-local-backup",BACKUP_VERSION=1,BACKUP_ROUNDS=310000,BACKUP_MAX=20*1024*1024;
+const backupObject=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
+const backupStrings=x=>Array.isArray(x)&&x.every(s=>typeof s==="string");
+function backupJSON(raw){return JSON.parse(raw,(k,v)=>{if(["__proto__","constructor","prototype"].includes(k))throw Error("Invalid backup data.");return v})}
+function backupB64(bytes){let s="";for(let i=0;i<bytes.length;i+=16384)s+=String.fromCharCode(...bytes.subarray(i,i+16384));return btoa(s)}
+function backupBytes(s){
+  if(typeof s!=="string"||s.length>BACKUP_MAX||s.length%4||!/^[A-Za-z0-9+/]*={0,2}$/.test(s))throw Error("Invalid backup file.");
+  return Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+}
+function backupEnvelope(e){
+  if(!backupObject(e)||e.format!==BACKUP_FORMAT||e.version!==BACKUP_VERSION||e.kdf!=="PBKDF2-SHA256"||e.rounds!==BACKUP_ROUNDS||e.cipher!=="AES-256-GCM")throw Error("This is not a supported Zilo backup file.");
+  const salt=backupBytes(e.salt),iv=backupBytes(e.iv),data=backupBytes(e.data);
+  if(salt.length!==16||iv.length!==12||data.length<16)throw Error("Invalid backup file.");
+  return {salt,iv,data};
+}
+function backupPasswordKey(password,salt){
+  if(!globalThis.crypto?.subtle)throw Error("Backup requires a secure HTTPS connection.");
+  const sub=crypto.subtle;
+  return sub.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveKey"]).then(key=>sub.deriveKey({name:"PBKDF2",hash:"SHA-256",salt,iterations:BACKUP_ROUNDS},key,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]));
+}
+async function sealBackup(payload,password){
+  if(password.length<8)throw Error("Use at least 8 characters for your backup password.");
+  if(!globalThis.crypto?.subtle)throw Error("Backup requires a secure HTTPS connection.");
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await backupPasswordKey(password,salt);
+  const bytes=new TextEncoder().encode(JSON.stringify(payload));
+  if(bytes.length>BACKUP_MAX*.70)throw Error("Your backup is too large. Remove some saved articles and try again.");
+  const encrypted=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:new TextEncoder().encode(BACKUP_FORMAT+" v1")},key,bytes);
+  return {format:BACKUP_FORMAT,version:BACKUP_VERSION,kdf:"PBKDF2-SHA256",rounds:BACKUP_ROUNDS,cipher:"AES-256-GCM",salt:backupB64(salt),iv:backupB64(iv),data:backupB64(new Uint8Array(encrypted))};
+}
+async function openBackup(envelope,password){
+  const {salt,iv,data}=backupEnvelope(envelope),key=await backupPasswordKey(password,salt);
+  let plain;try{plain=await crypto.subtle.decrypt({name:"AES-GCM",iv,additionalData:new TextEncoder().encode(BACKUP_FORMAT+" v1")},key,data)}catch(e){throw Error("Incorrect password or damaged backup file.")}
+  return validateBackup(backupJSON(new TextDecoder("utf-8",{fatal:true}).decode(plain)));
+}
+function backupArticle(a){return backupObject(a)&&["id","link","t","src","f"].every(k=>typeof a[k]==="string")&&!!safeURL(a.link)}
+function validateBackup(p){
+  const fail=()=>{throw Error("The backup contains invalid or incomplete Zilo data.")};
+  if(!backupObject(p)||p.format!==BACKUP_FORMAT||p.version!==BACKUP_VERSION||!Number.isFinite(Date.parse(p.createdAt)))fail();
+  if(p.origin!==location.origin)throw Error("This backup belongs to a different Zilo address. Open that address to restore its connection securely.");
+  const raw=p.profile;if(!backupObject(raw)||typeof p.accessKey!=="string"||p.accessKey.length>4096)fail();
+  const profile={};for(const k of Object.keys(profileData())){if(!Object.hasOwn(raw,k))fail();profile[k]=raw[k]}
+  for(const k of ["saved","pref","hide","read","off","sourceReadCutoff","taste"])if(!backupObject(profile[k]))fail();
+  for(const k of ["sources","topics","votes","sourcePrefs","topicPrefs"])if(!backupObject(profile.taste[k]))fail();
+  for(const k of ["order","topics","feedOrder"])if(!backupStrings(profile[k]))fail();
+  for(const k of ["layout","rd","mode","lt","dk","colorStyle","colorOrigin","sourceTopic","paletteSyncRevision","paletteSyncCode"])if(typeof profile[k]!=="string")fail();
+  if(!["modern","magazine","mosaic"].includes(profile.layout)||!["hide","dim","show"].includes(profile.rd)||!["auto","light","dark"].includes(profile.mode)||!["preset","wallpaper","custom"].includes(profile.colorOrigin))fail();
+  for(const k of ["fs","hue","readCutoff","paletteSyncLast","feedMigration","libraryVersion"])if(typeof profile[k]!=="number"||!Number.isFinite(profile[k]))fail();
+  for(const k of ["paletteSyncEnabled","serif","inlineMedia","readerBack","useBundled"])if(typeof profile[k]!=="boolean")fail();
+  if(![0,1,false,true].includes(profile.w)||![0,1,false,true].includes(profile.setup)||profile.fs<15||profile.fs>28)fail();
+  if(profile.paletteSyncCode&&!/^[a-f0-9]{64}$/.test(profile.paletteSyncCode)||profile.paletteSyncEnabled&&!profile.paletteSyncCode)fail();
+  if(profile.seed!==null&&!validSeed(profile.seed)||!Array.isArray(profile.wallColors)||profile.wallColors.length>5||!profile.wallColors.every(validSeed)||profile.paletteSource!==null&&!backupObject(profile.paletteSource))fail();
+  if(!Array.isArray(profile.subs)||!profile.subs.every(f=>backupObject(f)&&typeof f.name==="string"&&typeof f.folder==="string"&&!!safeURL(f.url)))fail();
+  if(!Object.values(profile.saved).every(backupArticle)||!backupObject(p.items)||!Object.entries(p.items).every(([url,rows])=>safeURL(url)&&Array.isArray(rows)&&rows.every(backupArticle)))fail();
+  if(!Array.isArray(p.thumbs)||p.thumbs.length>700||!p.thumbs.every(t=>Array.isArray(t)&&t.length===2&&t.every(s=>typeof s==="string")))fail();
+  profile.v=["home","src","saved"].includes(raw.v)?raw.v:"home";profile.f=typeof raw.f==="string"?raw.f:"All";
+  return {...p,profile};
+}
+function captureBackup(){
+  return {format:BACKUP_FORMAT,version:BACKUP_VERSION,createdAt:new Date().toISOString(),origin:location.origin,profile:{...profileData(),v:S.v,f:S.f},accessKey:KEY,items:JSON.parse(JSON.stringify(ITEMS,(k,v)=>k==="fh"||k==="sc"?undefined:v)),thumbs:[...thumbnailMemo]};
+}
+// The four keys are scoped to this app. Keep an exact rollback copy before
+// removing caches to free space, and never clear unrelated browser data.
+function restoreBackupStorage(p,storage=localStorage){
+  const entries=[["zulse",JSON.stringify(p.profile)],["zulse-key",p.accessKey],["zulse-items",JSON.stringify(p.items)],["zulse-thumbs",JSON.stringify(p.thumbs)]],before=entries.map(([k])=>[k,storage.getItem(k)]);
+  try{
+    for(const [k] of entries)storage.removeItem(k);
+    for(const [k,v] of entries.slice(0,2))storage.setItem(k,v);
+  }catch(e){
+    for(const [k] of entries)storage.removeItem(k);
+    for(const [k,v] of before)if(v!==null)storage.setItem(k,v);
+    throw Error("Not enough local storage to restore. Your previous data was kept.");
+  }
+  let cacheRestored=true;
+  for(const [k,v] of entries.slice(2)){try{storage.setItem(k,v)}catch(e){cacheRestored=false}}
+  return cacheRestored;
+}
+let backupFileDraft=null,backupEncryptedDraft=null,backupRestoreDraft=null,backupFlow=0;
+function resetBackupFlow(){backupFlow++;backupFileDraft=null;backupEncryptedDraft=null;backupRestoreDraft=null;for(const id of ["backupPassword","backupConfirm"]){const el=$("#"+id);if(el)el.value=""}}
+function backupHome(){
+  resetBackupFlow();
+  replaceSheet(`<div class="sheet glass backup-sheet"><button class="organizer-back" data-set>‹ Settings</button><h2 class="organizer-title">Backup &amp; restore</h2><p class="note">Keep a private, password-protected copy of your sources, topics, saved articles, reading history, preferences and wallpaper Shortcut connection. The file stays on your device unless you choose to share it.</p><div class="settings-actions">${settingsAction("backup","Create backup","data-backup-create","Save a complete local copy",true)}<label class="settings-action">${settingsIcon("export")}<span class="settings-action-label"><span>Restore from backup</span><small>Choose a Zilo backup file</small></span><span class="settings-action-arrow" aria-hidden="true">›</span><input id="backupFile" type="file" accept=".json,application/json" hidden></label></div><p class="note">A restore replaces your current Zilo data. Export a backup first if you want to keep it. OPML export is still available for use in other RSS readers.</p><button class="done" data-set>Back to settings</button></div>`);
+}
+function backupCreate(){
+  resetBackupFlow();
+  replaceSheet(`<div class="sheet glass backup-sheet"><button class="organizer-back" data-backup>‹ Backup &amp; restore</button><h2 class="organizer-title">Create local backup</h2><p class="note">Your password protects the access key and wallpaper sync connection as well as your reading data. Keep it somewhere safe; it cannot be recovered.</p><label class="manager-field">Backup password<input id="backupPassword" type="password" minlength="8" maxlength="256" autocomplete="new-password" placeholder="At least 8 characters"></label><label class="manager-field">Confirm password<input id="backupConfirm" type="password" maxlength="256" autocomplete="new-password"></label><p class="manager-error" id="backupError" role="status"></p><button class="done" data-backup-prepare>Prepare backup</button><button class="act" data-backup>Cancel</button></div>`);
+}
+function backupError(message){const el=$("#backupError");if(el)el.textContent=message}
+function backupActive(t,run){return run===backupFlow&&t.isConnected&&$("#set").classList.contains("on")}
+async function prepareBackup(t){
+  const password=$("#backupPassword")?.value||"";
+  if(password.length<8){backupError("Use at least 8 characters.");return}
+  if(password!==$("#backupConfirm")?.value){backupError("Passwords do not match.");return}
+  const run=backupFlow;t.disabled=true;backupError("Encrypting your backup…");
+  try{
+    const payload=captureBackup();validateBackup(payload);
+    const envelope=await sealBackup(payload,password);
+    if(!backupActive(t,run))return;
+    const date=new Date(),day=[date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");
+    backupFileDraft=new File([JSON.stringify(envelope)],"Zilo-backup-"+day+".json",{type:"application/json"});
+    replaceSheet(`<div class="sheet glass backup-sheet"><h2 class="organizer-title">Your backup is ready</h2><p class="note">Use Save to Files on iPhone, or download the encrypted file. Store it somewhere safe and retain your password.</p><button class="done" data-backup-save>Save backup file</button><button class="act" data-backup>Back to backup &amp; restore</button></div>`);
+  }catch(e){if(backupActive(t,run))backupError(e.message||"Could not create backup.")}finally{if(backupActive(t,run))t.disabled=false}
+}
+async function saveBackupFile(){
+  const file=backupFileDraft;if(!file)return;
+  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:"Zilo local backup"});return}catch(e){if(e.name==="AbortError")return}}
+  const href=URL.createObjectURL(file),a=document.createElement("a");a.href=href;a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),30000);toast("Backup file prepared for download");
+}
+async function chooseBackupFile(input){
+  const file=input.files?.[0];if(!file)return;
+  resetBackupFlow();const run=backupFlow;
+  try{
+    if(file.size>BACKUP_MAX)throw Error("That backup file is too large.");
+    const envelope=backupJSON(await file.text());backupEnvelope(envelope);
+    if(!backupActive(input,run))return;
+    backupEncryptedDraft=envelope;
+    replaceSheet(`<div class="sheet glass backup-sheet"><button class="organizer-back" data-backup>‹ Backup &amp; restore</button><h2 class="organizer-title">Unlock your backup</h2><p class="note">${esc(file.name)}. Enter the password used to create this backup.</p><label class="manager-field">Backup password<input id="backupPassword" type="password" maxlength="256" autocomplete="current-password"></label><p class="manager-error" id="backupError" role="status"></p><button class="done" data-backup-unlock>Unlock backup</button><button class="act" data-backup>Cancel</button></div>`);
+  }catch(e){if(backupActive(input,run)){input.value="";toast(e.message||"Could not read that backup file.")}}
+}
+async function unlockBackup(t){
+  const password=$("#backupPassword")?.value||"",run=backupFlow;
+  if(!password){backupError("Enter your backup password.");return}
+  t.disabled=true;backupError("Unlocking your backup…");
+  try{
+    const p=await openBackup(backupEncryptedDraft,password);
+    if(!backupActive(t,run))return;
+    backupRestoreDraft=p;backupEncryptedDraft=null;
+    const s=p.profile,rows=[["Created",new Date(p.createdAt).toLocaleString()],["Sources",s.subs.length],["Topics",s.topics.length],["Saved articles",Object.keys(s.saved).length],["Read stories",Object.keys(s.read).length],["Wallpaper Shortcut",s.paletteSyncCode?s.paletteSyncEnabled?"Connected · enabled":"Connected · paused":"Not connected"]];
+    replaceSheet(`<div class="sheet glass backup-sheet"><button class="organizer-back" data-backup>‹ Cancel restore</button><h2 class="organizer-title">Restore this backup?</h2>${rows.map(([k,v])=>`<div class="cr"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join("")}<p class="note">This replaces your current sources, articles, settings, and connection keys. Your existing Wallhaven Shortcut can continue using its original URL and code.</p><p class="manager-error" id="backupError" role="status"></p><button class="done" data-backup-restore>Restore and replace current data</button><button class="act" data-backup>Cancel</button></div>`);
+  }catch(e){if(backupActive(t,run))backupError(e.message||"Could not unlock backup.")}finally{if(backupActive(t,run))t.disabled=false}
+}
+function applyLocalBackup(t){
+  if(!backupRestoreDraft||restoringBackup)return;
+  t.disabled=true;restoringBackup=true;
+  try{
+    const cached=restoreBackupStorage(backupRestoreDraft);
+    resetBackupFlow();clearTimeout(thumbSaveTimer);clearTimeout(readerPersistTimer);
+    try{sessionStorage.setItem("zilo-restore-result",cached?"Backup restored":"Backup restored. Cached feeds will reload.")}catch(e){}
+    location.reload();
+  }catch(e){restoringBackup=false;t.disabled=false;backupError(e.message||"Could not restore backup.")}
+}
+
 let importDraft=null,importDraftTopics=[];
 function normalizeImport(list){const seen=new Set(),out=[];for(const f of Array.isArray(list)?list:[]){const url=canonicalFeedURL(f.url);if(!url||seen.has(url))continue;seen.add(url);out.push(canonicalFeedRecord({url,name:dec(f.name||url).slice(0,200),folder:dec(f.folder||"Imported").slice(0,100)}))}return out}
 function importPreview(list,provider,topics=[]){
@@ -2373,7 +2517,7 @@ function applyImport(replaceAll){
 }
 async function importRequest(path,options={},retry=false){
   const r=await fetch(path,{...options,headers:{...(KEY?{"x-key":KEY}:{}),...options.headers}});
-  if(r.status===401&&!retry){if(!keyP)keyP=new Promise(res=>setTimeout(()=>{KEY=(prompt("Enter your Zilo access key:")||"").trim();try{localStorage.setItem("zulse-key",KEY)}catch(e){}keyP=null;res()},0));await keyP;if(KEY)return importRequest(path,options,true)}
+  if(r.status===401&&!retry){if(!keyP)keyP=new Promise(res=>setTimeout(()=>{if(restoringBackup){keyP=null;res();return}KEY=(prompt("Enter your Zilo access key:")||"").trim();try{localStorage.setItem("zulse-key",KEY)}catch(e){}keyP=null;res()},0));await keyP;if(KEY)return importRequest(path,options,true)}
   const j=await r.json();if(!r.ok)throw Error(j.error||"Import failed");return j;
 }
 async function connectAccount(kind){
@@ -2416,6 +2560,7 @@ const fabHTML=()=>`<div class="sheet glass"><b>Mark as read</b><button class="ac
 const welcomeHTML=()=>`<div class="sheet glass"><b>Match your wallpaper</b><p style="margin:0 0 16px;color:var(--mute)">A web app can’t see your wallpaper on its own. Choose your wallpaper or a Home Screen screenshot. Zilo will create a coordinated palette on your device, then remember the colors. You can change them anytime in Settings.</p><label class="done" style="display:block;text-align:center;cursor:pointer">Choose screenshot<input type="file" accept="image/*" id="wp" hidden></label><button class="act" data-skip>Not now</button></div>`;
 let sheetOpener=null,sheetDrag=null;
 function replaceSheet(h,keepScroll=false){
+  if($("#sheetHost .backup-sheet")&&!h.includes("backup-sheet"))resetBackupFlow();
   cancelOrganizer();resetRowGesture();const host=$("#sheetHost"),y=keepScroll?host.scrollTop:0;
   host.innerHTML=h;host.scrollTop=y;
 }
@@ -2428,6 +2573,7 @@ function sheet(h,mode="bottom"){
   $("#magazineSectionsButton")?.setAttribute("aria-expanded",String(mode==="side"));replaceSheet(h);panel.classList.add("on");panel.setAttribute("aria-hidden","false");
 }
 function shut(){
+  if($("#sheetHost .backup-sheet"))resetBackupFlow();
   cancelOrganizer();resetRowGesture();const panel=$("#set");if(!panel.classList.contains("on"))return;
   panel.classList.remove("on");resetSheetDrag();panel.setAttribute("aria-hidden","true");$("#magazineSectionsButton")?.setAttribute("aria-expanded","false");natureRun++;natureBusy=false;
   if(WEL){WEL=false;S.setup=1;persist()}
@@ -2662,6 +2808,12 @@ document.addEventListener("click",e=>{
   else if(d.confirmMove!==undefined){let dest=$("#deleteDestination")?.value;if(dest==="__unsorted")dest=d.confirmMove.toLowerCase()==="unsorted"?"My Sources":"Unsorted";if(dest&&deleteTopic(d.confirmMove,dest)){syncLibrary(true);managerBack();toast("Topic removed; sources kept")}}
   else if(d.confirmTopic!==undefined){if(deleteTopic(d.confirmTopic)){syncLibrary(true);managerBack();toast("Topic removed")}}
   else if(d.confirmFeed!==undefined){if(removeSubscription(d.confirmFeed)){syncLibrary(true);managerBack();toast("Subscription removed")}}
+  else if(d.backup!==undefined)backupHome()
+  else if(d.backupCreate!==undefined)backupCreate()
+  else if(d.backupPrepare!==undefined)prepareBackup(t)
+  else if(d.backupSave!==undefined)saveBackupFile()
+  else if(d.backupUnlock!==undefined)unlockBackup(t)
+  else if(d.backupRestore!==undefined)applyLocalBackup(t)
   else if(d.exportOpml!==undefined)exportSubscriptions()
   else if(d.checkFeeds!==undefined)auditSubscriptions(organizerTopic)
   else if(d.checkUrl!==undefined){const raw=$("#sourceURL")?.value;t.disabled=true;managerError("Checking…");checkAddress(raw).then(result=>{if(t.isConnected)managerError(result.state==="ok"?result.count+" recent articles found.":result.state==="empty"?"Valid feed, no articles yet.":"Valid feed, but no recent articles.");if(t.isConnected&&result.final&&result.final!==result.url){const field=$("#sourceURL");if(field?.value===raw)field.value=result.final}}).catch(()=>{if(t.isConnected)managerError("Feed unavailable or not valid RSS/Atom. Check the URL and retry.")}).finally(()=>{if(t.isConnected)t.disabled=false})}
@@ -2740,6 +2892,7 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("keydown",e=>{if(e.target.id==="q"&&e.key==="Enter"){e.preventDefault();lookup(e.target.value)}});
 document.addEventListener("change",async e=>{
+  if(e.target.id==="backupFile"){await chooseBackupFile(e.target);return}
   if(e.target.id==="opml"&&e.target.files[0]){try{const fl=opml(await e.target.files[0].text()),list=[];fl.forEach(fo=>fo.feeds.forEach(f=>list.push({name:f.name,url:f.url,folder:fo.n})));importPreview(list,"OPML",fl.map(fo=>fo.n))}catch(x){toast("Couldn’t read that file")}return}
   if(e.target.id==="customColor"){const seed=hexSeed(e.target.value,S.hue);if(seed)chooseColorSeed(seed,"custom");return}
   if(e.target.id!=="wp"||!e.target.files?.[0])return;
@@ -2791,6 +2944,7 @@ setInterval(()=>{if(!document.hidden){if(FOLD.length&&Date.now()-lastRun>10*6e4)
   if(Object.keys(ITEMS).length)LOADED=true;
   {const m=/#import=(ready|denied|error)/.exec(location.hash);if(m){history.replaceState(null,"",location.pathname);S.setup=1;persist();setTimeout(()=>finishAccountImport(m[1]),100)}}
   draw(true);load();checkShortcutPalette();
+  try{const msg=sessionStorage.getItem("zilo-restore-result");if(msg){sessionStorage.removeItem("zilo-restore-result");toast(msg)}}catch(e){}
   if(!S.setup){S.setup=1;persist()}
 })();
 </script></body></html>
