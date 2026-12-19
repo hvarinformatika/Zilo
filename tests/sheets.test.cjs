@@ -2,7 +2,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const html=fs.readFileSync('index.html','utf8'),js=html.match(/<script>([\s\S]*?)<\/script>/)[1];new vm.Script(js);
 const classes=new Set(),props={},events={},docEvents={};let now=0;
 const panel={classList:{add(x){classes.add(x)},remove(x){classes.delete(x)},contains(x){return classes.has(x)}},style:{setProperty(k,v){props[k]=v},removeProperty(k){delete props[k]}},setAttribute(k,v){this[k]=v}};
-const frame={style:{transform:''},offsetHeight:650};const host={scrollTop:0,innerHTML:''};
+const frame={style:{transform:''},offsetHeight:650,offsetWidth:320};const host={scrollTop:0,innerHTML:''};
 const grip={addEventListener(n,f){events[n]=f},setPointerCapture(){}};
 const nodes={'#set':panel,'#sheetFrame':frame,'#sheetHost':host,'#sheetGrip':grip};
 const ctx={$:q=>nodes[q],document:{activeElement:null,addEventListener(n,f){docEvents[n]=f}},performance:{now:()=>now},natureRun:0,natureBusy:false,WEL:false,DIRTY:false,Math};
@@ -15,6 +15,12 @@ now=250;events.pointerup(p(128));assert.ok(classes.has('on'));assert.equal(frame
 events.pointerdown(p(100));now=500;events.pointermove(p(230));events.pointerup(p(230));assert.ok(!classes.has('on'));assert.equal(panel['aria-hidden'],'true');assert.equal(frame.style.transform,'');
 vm.runInContext('sheet("submenu")',ctx);events.pointerdown(p(100));events.pointermove(p(130));events.pointercancel(p(130));assert.ok(classes.has('on'));assert.equal(frame.style.transform,'');
 let escaped=false;docEvents.keydown({key:'Escape',preventDefault(){escaped=true}});assert.ok(escaped);assert.ok(!classes.has('on'));
+// A side drawer moves left with the finger; the normal vertical sheet gesture is unaffected.
+vm.runInContext('sheet("sections","side")',ctx);assert.ok(classes.has('side-menu'));assert.ok(classes.has('on'));
+const side=(x,id=2)=>({...p(100,id),clientX:x});
+events.pointerdown(side(210));now=600;events.pointermove(side(180));assert.equal(frame.style.transform,'translate3d(-30px,0,0)');now=800;events.pointerup(side(180));assert.ok(classes.has('on'));assert.equal(frame.style.transform,'');
+events.pointerdown(side(200));now=850;events.pointermove(side(60));events.pointerup(side(60));assert.ok(!classes.has('on'));assert.equal(panel['aria-hidden'],'true');
+vm.runInContext('sheet("settings")',ctx);assert.ok(!classes.has('side-menu'));assert.ok(classes.has('on'));vm.runInContext('shut()',ctx);
 vm.runInContext(js.slice(js.indexOf('function sectionAfterSwipe('),js.indexOf('function selectFeedTopic(')),ctx);
 assert.equal(vm.runInContext('sectionAfterSwipe("All",["All","News","Sport"],-110,9)',ctx),'News');
 assert.equal(vm.runInContext('sectionAfterSwipe("News",["All","News","Sport"],100,9)',ctx),'All');
@@ -23,4 +29,4 @@ assert.equal(vm.runInContext('sectionAfterSwipe("All",["All","News","Sport"],100
 assert.match(html,/id="sheetFrame"[\s\S]*?class="sheet-close" data-cl[\s\S]*?id="sheetHost"/);
 assert.doesNotMatch(html,/\$\("#set"\)\.innerHTML/);
 assert.match(html,/\.sheet-top\{[^}]*flex:none/);assert.match(html,/#sheetHost\{[^}]*overflow-y:auto/);
-console.log('PASS: persistent sheet chrome, scroll preservation, interactive drag threshold, snap-back and cancellation, Escape dismissal, and directional topic navigation');
+console.log('PASS: persistent sheet chrome, scroll preservation, interactive drag threshold, snap-back and cancellation, Escape dismissal, horizontal section drawer gesture, and directional topic navigation');

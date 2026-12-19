@@ -202,33 +202,58 @@ body:after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(100px +
 .layout-sample.modern i:first-child{grid-column:span 2}.layout-sample.magazine{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr 1fr}
 .layout-sample.magazine i:first-child{grid-column:span 2;background:var(--ink);opacity:.65}.layout-sample.mosaic{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr}
 .layout-sample.mosaic i{border-radius:2px}.layout-choice:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-/* Magazine: editorial story list with selected feature stories. */
+/* Magazine: compact editorial digest, a featured story, and topic navigation. */
+#magazineSectionsButton[hidden]{display:none}
+#magazineSectionsButton{flex:none;width:auto;padding:0 12px;gap:6px;display:flex;align-items:center;font-size:13px;border-radius:20px;white-space:nowrap}
+#magazineSectionsButton svg{width:18px;height:18px;flex:none}
+#magazineSectionsButton:not([hidden])+#ht{flex:1;min-width:0;margin-inline:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}#hd .hb{flex:none}
+#set.side-menu{align-items:stretch;justify-content:flex-start}
+#set.side-menu .sheet-frame{width:min(340px,88vw);height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;margin:0;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);border-radius:0 22px 22px 0;transform:translateX(-105%)}
+#set.side-menu.on .sheet-frame{transform:translateX(0)}
+#set.side-menu .sheet-grip::after{width:5px;height:29px;left:15px}
+.mag-sections h2{font-family:"Source Serif 4",Georgia,serif;font-size:30px;font-weight:600;line-height:1.15;letter-spacing:-.03em;margin:4px 0 16px}
+.mag-section-list{display:flex;flex-direction:column;gap:3px;margin:0 0 22px}
+.mag-section{min-height:47px;display:flex;align-items:center;text-align:left;gap:10px;padding:10px 12px;border-radius:11px;min-width:0;font-size:15px;font-weight:700}
+.mag-section span:first-of-type{flex:1;min-width:0;overflow-wrap:anywhere}
+.mag-section i{width:9px;height:9px;border-radius:50%;background:var(--ac);flex:none}
+.mag-section[aria-current="page"]{background:var(--secondary-container,var(--acc));color:var(--onsecondary-container,var(--onacc))}
+.mag-section-check{font-size:16px;flex:none}
+.mag-tune-title{display:block;font:600 23px/1.2 "Source Serif 4",Georgia,serif;margin:3px 0 15px;overflow-wrap:anywhere}
+.mag-tune-row{margin:18px 0}
+.mag-tune-row>strong{display:block;margin-bottom:8px;font-size:14px;overflow-wrap:anywhere}
+.mag-tune-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.mag-tune-options button{background:var(--bg);border-radius:10px;padding:12px 4px;font-size:13px;font-weight:700;color:var(--mute)}
+.mag-tune-options button[aria-pressed="true"]{background:var(--acc);color:var(--onacc);box-shadow:inset 0 0 0 1px var(--ac)}
+.mag-preference{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:11px 0}
+.mag-preference span{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700}
+.mag-preference small{display:block;color:var(--mute);font-weight:500}
+.mag-preference button{flex:none;padding:9px 11px;background:var(--bg);border-radius:10px;font-size:13px;font-weight:700}
 html[data-layout="magazine"] #main .lt h1{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(35px,10vw,47px);font-weight:600;letter-spacing:-.04em}
 html[data-layout="magazine"] #main .lt{padding-bottom:9px}
 html[data-layout="magazine"] .chips{gap:7px;border-bottom:1px solid var(--line);padding-bottom:11px}
 html[data-layout="magazine"] .chip{border:1px solid transparent;background:transparent;border-radius:10px;font-size:14px;padding:8px 13px;color:var(--mute)}
 html[data-layout="magazine"] .chip.on{background:var(--secondary-container);color:var(--onsecondary-container);border-color:transparent}
-.mag-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:6px 16px 0;touch-action:pan-y}
-.mag-card{min-width:0;display:flex;flex-direction:column;border-radius:0;background:transparent;box-shadow:none;overflow:hidden;contain:content;border-bottom:1px solid var(--line);padding:12px 0 9px}
-.mag-card.mag-wide{grid-column:1/-1;padding-top:9px}
-.mag-card .row{display:flex;flex-direction:row-reverse;align-items:flex-start;gap:14px;padding:0;text-align:left;width:100%;border-radius:0}
-.mag-card .im{flex:none;width:clamp(90px,27vw,122px);height:clamp(82px,24vw,110px);border-radius:12px;background:var(--acc)}
-.mag-card.mag-wide .row{flex-direction:column;gap:0}
-.mag-card.mag-wide .im{width:100%;height:auto;aspect-ratio:16/10;border-radius:14px}
+.mag-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:8px 14px 0;touch-action:pan-y}
+.mag-card{min-width:0;display:flex;flex-direction:column;border-radius:0;background:transparent;box-shadow:none;overflow:hidden;contain:content;border-bottom:1px solid var(--line);padding:11px 0 5px}
+.mag-card.mag-wide{grid-column:1/-1;padding:13px 12px 8px;background:var(--s);border:1px solid var(--line);border-radius:16px;margin-bottom:3px}
+.mag-card .row{display:flex;flex-direction:row;align-items:flex-start;gap:12px;padding:0;text-align:left;width:100%;border-radius:0}
+.mag-card .im{flex:none;width:clamp(76px,21vw,100px);height:clamp(76px,21vw,100px);border-radius:12px;background:var(--acc)}
+.mag-card.mag-wide .row{flex-direction:row-reverse;gap:12px;align-items:center}
+.mag-card.mag-wide .im{width:clamp(100px,32vw,180px);height:auto;aspect-ratio:4/5;border-radius:11px}
 .mag-card .tx{display:flex;flex-direction:column;padding:1px 0 0;gap:5px;min-width:0;flex:1}
-.mag-card.mag-wide .tx{padding:10px 0 0}
+.mag-card.mag-wide .tx{padding:1px 0 0}
 .mag-card .mag-pub{font:650 11px/1.35 system-ui,sans-serif;color:var(--mute);overflow-wrap:anywhere}
 .mag-card .mag-pub b{color:var(--ac);font-weight:750}
-.mag-card h3{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(19px,5.1vw,23px);font-weight:600;line-height:1.17;letter-spacing:-.015em;margin:0}
-.mag-card.mag-wide h3{font-size:clamp(27px,7vw,36px);line-height:1.1}
+.mag-card h3{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(17px,4.7vw,21px);font-weight:600;line-height:1.21;letter-spacing:-.015em;margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.mag-card.mag-wide h3{font-size:clamp(22px,6.1vw,32px);line-height:1.12;-webkit-line-clamp:4}
 .mag-deck{margin:0;color:var(--mute);font:13px/1.45 system-ui,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.mag-wide .mag-deck{font-size:15px;-webkit-line-clamp:3}
-.mag-feedback{display:flex;align-items:center;gap:4px;padding-top:7px}
+.mag-wide .mag-deck{font-size:13px;-webkit-line-clamp:3}
+.mag-feedback{display:flex;align-items:center;gap:3px;padding-top:3px;justify-content:flex-end}
 .mag-feedback button,.reader-rating button{border:1px solid var(--line);border-radius:8px;background:var(--s);padding:7px 10px;color:var(--mute);font:700 11px/1.25 system-ui,sans-serif}
-.mag-feedback button{background:transparent;border-color:transparent;padding:5px 9px}
+.mag-feedback button{background:transparent;border-color:transparent;min-width:38px;min-height:39px;padding:6px 8px;display:grid;place-items:center}.mag-feedback svg,.reader-rating svg{display:block;flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .mag-feedback button[aria-pressed="true"],.reader-rating button[aria-pressed="true"]{border-color:var(--ac);color:var(--onacc);background:var(--acc)}
-.reader-rating{display:flex;gap:8px;margin:17px 0 24px}
-.reader-rating button{flex:1;padding:11px 6px;font-size:13px}
+.reader-rating{display:flex;gap:6px;margin:15px 0 18px;font:700 13px/1.3 system-ui,sans-serif}
+.reader-rating button{flex:1;min-width:0;padding:10px 5px;font-size:12px;display:flex;gap:5px;align-items:center;justify-content:center}.reader-rating .tune-button{flex:none;padding:10px 12px}
 html[data-layout="magazine"] .art > h1{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:clamp(32px,8.5vw,47px);line-height:1.1;letter-spacing:-.035em}
 html[data-layout="magazine"] .art > .pb{border-bottom-width:1px}
 html[data-layout="magazine"] .cover{margin-inline:0;border-radius:5px}
@@ -278,7 +303,7 @@ html[data-layout="mosaic"] .source-tray .tile{width:124px;height:112px;min-heigh
 html[data-layout="mosaic"] .source-tray .tile .bg{height:100%}
 html[data-layout="mosaic"] .source-tray .tile > span.tile-title{font-size:11px;-webkit-line-clamp:2}
 .source-tray button[aria-current="true"]{outline:2px solid var(--ac);outline-offset:-2px;opacity:.72}
-@media(min-width:560px){.mag-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:560px){.mag-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}.mag-card.mag-wide .im{aspect-ratio:16/10}.mag-card.mag-wide .row{align-items:center}}
 
 /* Dynamic color roles are independent of the selected layout and light/dark mode. */
 .chip.on,html[data-layout="magazine"] .chip.on{background:var(--secondary-container,var(--acc));color:var(--onsecondary-container,var(--onacc))}
@@ -327,7 +352,7 @@ html[data-layout="mosaic"] .source-tray .tile > span.tile-title{font-size:11px;-
 .sync-copy button{flex:none;padding:9px 12px;border-radius:9px;background:var(--acc);color:var(--onacc);font-weight:800;font-size:12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
-<header id="hd"><span id="ht">Today</span><div class="hb"><button class="ib glass" id="sourceDirectoryButton" data-source-directory aria-label="Source directory" hidden><svg viewBox="0 0 24 24"><path d="M9 5h11M9 12h11M9 19h11"/><circle cx="4" cy="5" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="19" r="1"/></svg></button><button class="ib glass" data-set aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div></header>
+<header id="hd"><button class="ib glass" id="magazineSectionsButton" data-mag-sections aria-label="Magazine sections" aria-expanded="false" hidden><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h10M4 19h16"/></svg><span>Sections</span></button><span id="ht">Today</span><div class="hb"><button class="ib glass" id="sourceDirectoryButton" data-source-directory aria-label="Source directory" hidden><svg viewBox="0 0 24 24"><path d="M9 5h11M9 12h11M9 19h11"/><circle cx="4" cy="5" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="19" r="1"/></svg></button><button class="ib glass" data-set aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div></header>
 <main id="main"></main>
 <nav class="glass" id="nav"><div class="ind" id="ind"></div>
 <button data-v="home" class="on"><svg viewBox="0 0 24 24"><path d="M5 4h11a1 1 0 0 1 1 1v14H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1zM17 8h3v9a2 2 0 0 1-2 2M8 8h6M8 12h6M8 16h4"/></svg><span>For You</span></button>
@@ -454,10 +479,10 @@ async function wallPalette(file){
 }
 const DK={midnight:{bg:"#0B0F1E",s:"#151B30",line:"#262E4A",ink:"#EEF1FA",mute:"#9AA3C2"},black:{bg:"#000000",s:"#121214",line:"#26262A",ink:"#F4F4F5",mute:"#9B9BA3"},graphite:{bg:"#1C1C1E",s:"#2C2C2E",line:"#3A3A3C",ink:"#F2F2F7",mute:"#A1A1A6"}};
 const LT={cool:{bg:"#F2F4F8",s:"#FFFFFF",line:"#DDE1EC",ink:"#0F1630",mute:"#5B6482"},paper:{bg:"#F4EFE6",s:"#FFFBF4",line:"#E3DACA",ink:"#2A2118",mute:"#7A6C58"},white:{bg:"#FFFFFF",s:"#F5F5F7",line:"#E5E5EA",ink:"#111111",mute:"#6E6E73"}};
-let S={paletteSyncCode:"",paletteSyncEnabled:false,paletteSyncRevision:"",paletteSyncLast:0,paletteSource:null,colorStyle:"tonal",seed:null,wallColors:[],colorOrigin:"preset",layout:"modern",sourceTopic:"All",feedOrder:[],taste:{sources:{},topics:{},votes:{}},v:"home",f:"All",fs:20,serif:false,saved:{},pref:{},hide:{},mode:"auto",lt:"dyn",dk:"dyn",hue:265,w:0,rd:"hide",read:{},order:[],setup:0,subs:[],off:{},useBundled:true};
+let S={paletteSyncCode:"",paletteSyncEnabled:false,paletteSyncRevision:"",paletteSyncLast:0,paletteSource:null,colorStyle:"tonal",seed:null,wallColors:[],colorOrigin:"preset",layout:"modern",sourceTopic:"All",feedOrder:[],taste:{sources:{},topics:{},votes:{},sourcePrefs:{},topicPrefs:{}},v:"home",f:"All",fs:20,serif:false,saved:{},pref:{},hide:{},mode:"auto",lt:"dyn",dk:"dyn",hue:265,w:0,rd:"hide",read:{},order:[],setup:0,subs:[],off:{},useBundled:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem("zulse")||"{}"))}catch(e){}
 if(!["modern","magazine","mosaic"].includes(S.layout))S.layout="modern";if(S.layout==="mosaic")S.v="src";
-if(!S.taste||typeof S.taste!=="object")S.taste={};for(const k of ["sources","topics","votes"])if(!S.taste[k]||typeof S.taste[k]!=="object"||Array.isArray(S.taste[k]))S.taste[k]={};
+if(!S.taste||typeof S.taste!=="object")S.taste={};for(const k of ["sources","topics","votes","sourcePrefs","topicPrefs"])if(!S.taste[k]||typeof S.taste[k]!=="object"||Array.isArray(S.taste[k]))S.taste[k]={};
 if(typeof S.sourceTopic!=="string")S.sourceTopic="All";
 S.feedOrder=Array.isArray(S.feedOrder)?[...new Set(S.feedOrder.filter(x=>typeof x==="string"))]:[];
 if(typeof S.paletteSyncCode!=="string"||!(/^[a-f0-9]{64}$/).test(S.paletteSyncCode)){S.paletteSyncCode="";S.paletteSyncEnabled=false}if(typeof S.paletteSyncRevision!=="string")S.paletteSyncRevision="";S.paletteSyncLast=Number(S.paletteSyncLast)||0;
@@ -562,28 +587,54 @@ function rateStory(a,value){
   toast(next===1?"More stories like this":next===-1?"Fewer stories like this":"Feedback removed");
   if(!RD.classList.contains("open"))warmViews();
 }
-function ratingButtons(a,reader=false){
+const thumbIcon=up=>`<svg viewBox="0 0 24 24" aria-hidden="true"${up?"":' style="transform:rotate(180deg)"'}><path d="M7 10v10H3V10zM7 10l5-7c2 0 3 1.5 2.5 3.5L13 10h6a2 2 0 0 1 2 2.4l-1.6 6a2 2 0 0 1-2 1.6H7"/></svg>`;
+const tuneIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="var(--s)"/><circle cx="16" cy="12" r="2" fill="var(--s)"/><circle cx="10" cy="18" r="2" fill="var(--s)"/></svg>';
+function preferenceOf(group,key){return Math.sign(tasteScore(group,key))}
+function setTastePreference(group,key,value){
+  if(!["sourcePrefs","topicPrefs"].includes(group)||typeof key!=="string"||!key.trim()||![-1,0,1].includes(value)||preferenceOf(group,key)===value)return false;
+  const map=S.taste[group]||(S.taste[group]={}),k=tasteKey(key);
+  if(value)map[k]=value;else delete map[k];
+  persist();VER++;return true;
+}
+function tuneOptions(a,group,label,key){
+  const current=preferenceOf(group,key);
+  return `<div class="mag-tune-row"><strong>${label}: ${esc(key)}</strong><div class="mag-tune-options" role="group" aria-label="${label} preference">${[[-1,"Less"],[0,"Balanced"],[1,"More"]].map(([v,name])=>`<button data-tune-group="${group}" data-tune-value="${v}" data-tune-id="${esc(a.id)}" aria-pressed="${v===current}">${name}</button>`).join("")}</div></div>`;
+}
+function tuneHTML(a){
+  return `<div class="sheet glass"><b>Personalize this story</b><strong class="mag-tune-title">${esc(a.t)}</strong>${ratingButtons(a,true,false)}${tuneOptions(a,"sourcePrefs","Publisher",a.src)}${tuneOptions(a,"topicPrefs","Section",a.f)}<p class="note">Your choices change future Magazine recommendations, without unfollowing sources.</p><button class="done" data-cl>Done</button></div>`;
+}
+function recommendationsHTML(){
+  const group=(id,label)=>{const items=Object.entries(S.taste[id]||{}).filter(([k,v])=>k.startsWith("$")&&[-1,1].includes(v));return items.length?`<b>${label}</b>${items.map(([k,v])=>`<div class="mag-preference"><span>${esc(k.slice(1))}<small>${v===1?"Show more":"Show less"}</small></span><button data-clear-preference="${id}" data-preference-key="${esc(k.slice(1))}">Reset</button></div>`).join("")}`:""};
+  const entries=group("sourcePrefs","Publishers")+group("topicPrefs","Sections");
+  return `<div class="sheet glass"><b>Recommendation preferences</b>${entries||'<p class="note">No publisher or section preferences yet. Use Tune on a story to set them.</p>'}<button class="act" data-reset-taste>Reset all learned interests and ratings</button><button class="done" data-cl>Done</button></div>`;
+}
+function magazineSectionsHTML(){
+  const topics=[{n:"All"},...FO()];
+  return `<div class="sheet glass mag-sections"><h2>Sections</h2><div class="mag-section-list">${topics.map(fo=>`<button class="mag-section" data-mag-topic="${esc(fo.n)}"${S.f===fo.n?' aria-current="page"':""}><i style="background:${fo.n==="All"?"var(--ac)":col(fo.n)}"></i><span>${esc(fo.n==="All"?"Top Stories":fo.n)}</span>${S.f===fo.n?'<span class="mag-section-check" aria-hidden="true">✓</span>':""}</button>`).join("")}</div><button class="act" data-ord>Reorder sections</button><button class="act" data-add>Add sources</button><button class="act" data-recommendations>Personalization</button></div>`;
+}
+function ratingButtons(a,reader=false,tune=true){
   const vote=ratingOf(a),cls=reader?"reader-rating":"mag-feedback";
-  return `<div class="${cls}" role="group" aria-label="Personalize recommendations"><button type="button" data-rate="1" data-story="${esc(a.id)}" aria-label="Recommend more stories like this" aria-pressed="${vote===1}">${reader?"More like this":"+ More"}</button><button type="button" data-rate="-1" data-story="${esc(a.id)}" aria-label="Recommend fewer stories like this" aria-pressed="${vote===-1}">${reader?"Less like this":"− Less"}</button></div>`;
+  return `<div class="${cls}" role="group" aria-label="Personalize recommendations"><button type="button" data-rate="1" data-story="${esc(a.id)}" title="More like this" aria-label="Recommend more stories like this" aria-pressed="${vote===1}">${thumbIcon(true)}${reader?"More like this":""}</button><button type="button" data-rate="-1" data-story="${esc(a.id)}" title="Less like this" aria-label="Recommend fewer stories like this" aria-pressed="${vote===-1}">${thumbIcon(false)}${reader?"Less like this":""}</button>${tune?`<button class="tune-button" data-tune-story="${esc(a.id)}" title="Tune recommendations" aria-label="Tune publisher and section recommendations">${tuneIcon}${reader?"Tune":""}</button>`:""}</div>`;
 }
 function magazineRank(rows,now=Date.now()){
   const seen=new Set(),counts=new Map();
   return rows.filter(a=>{
     if(seen.has(a.id)||!a.ts||!vis(a)||(S.f!=="All"&&S.f!==a.f))return false;
     seen.add(a.id);return true;
-  }).map(a=>({a,score:-Math.max(0,now-a.ts)/36e5+(Number(S.pref[a.f])||0)*6+tasteScore("sources",a.src)*6+tasteScore("topics",a.f)*4+ratingOf(a)*12}))
+  }).map(a=>({a,score:-Math.max(0,now-a.ts)/36e5+(Number(S.pref[a.f])||0)*6+tasteScore("sources",a.src)*6+tasteScore("topics",a.f)*4+ratingOf(a)*12+preferenceOf("sourcePrefs",a.src)*36+preferenceOf("topicPrefs",a.f)*24}))
     .sort((x,y)=>y.score-x.score||y.a.ts-x.a.ts)
     .filter(({a})=>{const key=a.src,ct=(counts.get(key)||0)+1;counts.set(key,ct);return ct<=3}).slice(0,36).map(x=>x.a);
 }
 function magazineHome(){
+  if(!["All",...FO().map(x=>x.n)].includes(S.f))S.f="All";
   const L=magazineRank(all());
-  let h=`<div class="chips magazine-topics" aria-label="Story topics">${["All",...FO().map(x=>x.n)].map(f=>`<button class="chip ${S.f===f?"on":""}" data-f="${esc(f)}" aria-pressed="${S.f===f}">${f==="All"?"Top Stories":esc(f)}</button>`).join("")}<button class="chip" data-add aria-label="Add sources">+</button><button class="chip" data-ord aria-label="Reorder topics">✎</button></div>`;
+  let h=`<div class="chips magazine-topics" aria-label="Story topics">${["All",...FO().map(x=>x.n)].map(f=>`<button class="chip ${S.f===f?"on":""}" data-f="${esc(f)}" aria-pressed="${S.f===f}">${f==="All"?"Top Stories":esc(f)}</button>`).join("")}</div>`;
   if(!L.length)return h+(LOADED?`<p class="empty">You’re all caught up. Pull down for new stories.</p>`:`<div class="sk"></div><div class="sk"></div><div class="sk"></div>`);
-  const leadIndex=Math.max(0,L.slice(0,5).findIndex(a=>a.img)),lead=L.splice(leadIndex,1)[0];L.unshift(lead);
+  // The highest-ranked story is featured even without an image.
   h+='<div class="mag-grid">';
   L.forEach((a,i)=>{
-    const wide=i===0||i>0&&i%9===0&&!!a.img,deck=(wide||!a.img)&&a.sum&&a.sum.trim()!==a.t.trim();
-    h+=`<div class="card mag-card${wide?" mag-wide":""}${rdc(a)}"><button class="row" data-o="${esc(a.id)}">${a.img?`<div class="im">${bgi(a,wide)}</div>`:""}<div class="tx"><span class="mag-pub"><b>${esc(a.src)}</b>${a.ts?" · "+esc(ago(a.ts)):""}</span><h3>${esc(a.t)}</h3>${deck?`<p class="mag-deck">${esc(a.sum)}</p>`:""}</div></button>${ratingButtons(a)}</div>`;
+    const wide=i===0,deck=a.sum&&a.sum.trim()!==a.t.trim();
+    h+=`<div class="card mag-card${wide?" mag-wide":""}${rdc(a)}"><button class="row" data-o="${esc(a.id)}" aria-label="${esc(a.t)}">${a.img?`<div class="im">${bgi(a,wide)}</div>`:""}<div class="tx"><span class="mag-pub"><b>${esc(a.src)}</b>${a.ts?" · "+esc(ago(a.ts)):""}</span><h3>${esc(a.t)}</h3>${deck?`<p class="mag-deck">${esc(a.sum)}</p>`:""}</div></button>${ratingButtons(a)}</div>`;
   });
   return h+"</div>";
 }
@@ -731,7 +782,7 @@ function draw(anim,tabSwitch=false){
   if(!tabSwitch)viewRevision++;
   const nav=$("#nav"),order=tabOrder();if([...nav.querySelectorAll("button")].map(b=>b.dataset.v).join()!==order.join())for(const key of order)nav.append(nav.querySelector(`button[data-v="${key}"]`));
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
-  $("#ind").style.transform=`translateX(${tabOrder().indexOf(v)*100}%)`;$("#ht").textContent=tabTitle(v);const navHome=$("#nav button[data-v=home] span");if(navHome)navHome.textContent=S.layout==="magazine"?"Top Stories":S.layout==="mosaic"?"Highlights":"For You";$("#fab").hidden=v==="saved";$("#sourceDirectoryButton").hidden=S.layout!=="mosaic"||v!=="src";
+  $("#ind").style.transform=`translateX(${tabOrder().indexOf(v)*100}%)`;$("#ht").textContent=tabTitle(v);const navHome=$("#nav button[data-v=home] span");if(navHome)navHome.textContent=S.layout==="magazine"?"Top Stories":S.layout==="mosaic"?"Highlights":"For You";$("#fab").hidden=v==="saved";$("#sourceDirectoryButton").hidden=S.layout!=="mosaic"||v!=="src";$("#magazineSectionsButton").hidden=S.layout!=="magazine"||v!=="home";
   let entry=viewCache.get(v);if(!entry||entry.key!==viewKey(v))entry=makeView(v);
   if(IO)IO.disconnect();
   if(M.firstElementChild!==entry.node){entry.node.classList.toggle("enter",!!anim&&prev===null);M.replaceChildren(entry.node)}
@@ -765,7 +816,7 @@ function switchLayout(layout){
   selOff();S.layout=layout;S.v=layout==="mosaic"?"src":"home";if(layout==="mosaic"&&!FO().some(x=>x.n===S.sourceTopic))S.sourceTopic="All";
   persist();theme();viewCache.clear();viewY.clear();mountedView=null;scrollTo(0,0);lastY=0;VER++;draw(false);replaceSheet(setHTML(),true);
 }
-const VERSION="v20";
+const VERSION="v21";
 function colorSettings(){
   const current=validSeed(S.seed)||seedForHue(S.hue),dk=!!S.isDark,style=S.colorStyle;
   const styles=Object.entries(COLOR_STYLES).map(([key,v])=>{
@@ -885,7 +936,7 @@ function chooseColorSeed(seed,origin){
 }
 function setHTML(){
   const seg=(k,a)=>a.map(([v,l])=>`<button class="sg ${S[k]===v?"on":""}" data-${k}="${v}">${l}</button>`).join("");
-  return `<div class="sheet glass"><b>Sources</b><button class="act" data-add>Add sources…</button><button class="act" data-subs>My subscriptions</button><button class="act" data-ord>Reorder topics</button><button class="act" data-refresh-feeds>Refresh feeds</button><b>App layout</b>${layoutChoices()}${S.layout==="magazine"?'<button class="act" data-reset-taste>Reset recommendations</button>':""}<b>Appearance</b><div class="seg">${seg("mode",[["auto","Auto"],["light","Light"],["dark","Dark"]])}</div>${colorSettings()}<p class="palette-note">Dynamic surfaces follow your theme color. Fixed light and dark surfaces keep their chosen tone.</p><b>Light style</b><div class="seg">${seg("lt",[["dyn","Dynamic"],["cool","Cool"],["paper","Paper"],["white","White"]])}</div><b>Dark style</b><div class="seg">${seg("dk",[["dyn","Dynamic"],["midnight","Midnight"],["black","Black"],["graphite","Graphite"]])}</div><b>Read stories</b><div class="seg">${seg("rd",[["hide","Hide"],["dim","Dim"],["show","Show"]])}</div><button class="act" data-clr>Clear read history</button><p class="ver">Zulse ${VERSION}</p><button class="done" data-cl>Done</button></div>`;
+  return `<div class="sheet glass"><b>Sources</b><button class="act" data-add>Add sources…</button><button class="act" data-subs>My subscriptions</button><button class="act" data-ord>Reorder topics</button><button class="act" data-refresh-feeds>Refresh feeds</button><b>App layout</b>${layoutChoices()}${S.layout==="magazine"?'<button class="act" data-recommendations>Personalization</button>':""}<b>Appearance</b><div class="seg">${seg("mode",[["auto","Auto"],["light","Light"],["dark","Dark"]])}</div>${colorSettings()}<p class="palette-note">Dynamic surfaces follow your theme color. Fixed light and dark surfaces keep their chosen tone.</p><b>Light style</b><div class="seg">${seg("lt",[["dyn","Dynamic"],["cool","Cool"],["paper","Paper"],["white","White"]])}</div><b>Dark style</b><div class="seg">${seg("dk",[["dyn","Dynamic"],["midnight","Midnight"],["black","Black"],["graphite","Graphite"]])}</div><b>Read stories</b><div class="seg">${seg("rd",[["hide","Hide"],["dim","Dim"],["show","Show"]])}</div><button class="act" data-clr>Clear read history</button><p class="ver">Zulse ${VERSION}</p><button class="done" data-cl>Done</button></div>`;
 }
 const RD=$("#rd"),MN=$("#main"),SC=$("#sc"),P=$("#ptr"),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
 let closing=false,ignUntil=0,OPENED=[],ORG=null,openedAt=0,g=null,WEL=false,pt=null,toastT=0,undoFn=null;
@@ -1300,7 +1351,7 @@ async function openR(a,srcEl,dir,ctx){
   let origin="";try{origin=new URL(a.link).origin}catch(e){}
   const directEmbed=embedInfo(a.link),directVideo=directEmbed&&!directEmbed.social,card=srcEl&&srcEl.closest(".card,.hero,.tile"),cardImg=imgOf(card),firstImage=safeURL(cardImg?.currentSrc||cardImg?.src||a.img,a.link);
   const tray=sourceTray(a);
-  RD.innerHTML=`<div class="rs" id="rs"><article class="art ${S.serif?"serif":""}" style="--fs:${S.fs}px"><div class="pb"><span class="lg">${esc(a.src[0])}${origin?`<img src="${esc(origin)}/favicon.ico" alt="" onerror="this.remove()">`:""}</span><div class="publine"><span class="pn">${esc(a.src)}</span><span class="pf">${esc(a.f)}</span></div></div><h1>${esc(a.t)}</h1><p class="dek" id="dek" hidden></p><figure class="cover${firstImage?"":" no"}" id="cv"><img alt="" decoding="async" referrerpolicy="no-referrer"${firstImage?` src="${esc(firstImage)}"`:""}></figure><p class="leadCaption" id="leadCaption"></p><div class="by"><strong id="author">${esc(a.author||"")}</strong><span id="articleDate">${esc(articleDate(a.ts))}</span></div><p class="readStatus" id="readStatus" role="status">${directVideo?"":"Loading story…"}</p><button type="button" class="readerRetry" id="retryArticle" data-retry-article hidden>Retry full article</button><div id="body">${a.sum?`<p>${esc(a.sum)}</p>`:""}</div>${S.layout==="magazine"?ratingButtons(a,true):""}<div id="more"><a class="orig" href="${esc(a.link)}" target="_blank" rel="noopener noreferrer">Open original at ${esc(a.src)}</a></div></article></div><div class="readerTop"></div><div id="pg"></div><div class="rfade"></div><button class="back glass" data-x aria-label="Back">‹</button><div class="aa glass"><button data-s="-1">A−</button><button data-s="1">A+</button><button data-ser>${S.serif?"Sans":"Serif"}</button><button data-th>◐</button></div><div class="tb glass"><button data-sv>${S.saved[a.id]?"Saved":"Save"}</button><button data-aa>Aa</button>${tray?'<button data-source-tray aria-expanded="false" aria-controls="sourceTray">Source</button>':""}<button data-sh>Share</button></div>${tray}`;
+  RD.innerHTML=`<div class="rs" id="rs"><article class="art ${S.serif?"serif":""}" style="--fs:${S.fs}px"><div class="pb"><span class="lg">${esc(a.src[0])}${origin?`<img src="${esc(origin)}/favicon.ico" alt="" onerror="this.remove()">`:""}</span><div class="publine"><span class="pn">${esc(a.src)}</span><span class="pf">${esc(a.f)}</span></div></div><h1>${esc(a.t)}</h1><p class="dek" id="dek" hidden></p>${S.layout==="magazine"?ratingButtons(a,true):""}<figure class="cover${firstImage?"":" no"}" id="cv"><img alt="" decoding="async" referrerpolicy="no-referrer"${firstImage?` src="${esc(firstImage)}"`:""}></figure><p class="leadCaption" id="leadCaption"></p><div class="by"><strong id="author">${esc(a.author||"")}</strong><span id="articleDate">${esc(articleDate(a.ts))}</span></div><p class="readStatus" id="readStatus" role="status">${directVideo?"":"Loading story…"}</p><button type="button" class="readerRetry" id="retryArticle" data-retry-article hidden>Retry full article</button><div id="body">${a.sum?`<p>${esc(a.sum)}</p>`:""}</div><div id="more"><a class="orig" href="${esc(a.link)}" target="_blank" rel="noopener noreferrer">Open original at ${esc(a.src)}</a></div></article></div><div class="readerTop"></div><div id="pg"></div><div class="rfade"></div><button class="back glass" data-x aria-label="Back">‹</button><div class="aa glass"><button data-s="-1">A−</button><button data-s="1">A+</button><button data-ser>${S.serif?"Sans":"Serif"}</button><button data-th>◐</button></div><div class="tb glass"><button data-sv>${S.saved[a.id]?"Saved":"Save"}</button><button data-aa>Aa</button>${tray?'<button data-source-tray aria-expanded="false" aria-controls="sourceTray">Source</button>':""}<button data-sh>Share</button></div>${tray}`;
   const im=$("#cv img");im.onerror=()=>{if(active())$("#cv")?.classList.add("no")};const resizeCover=()=>{const cv=$("#cv");if(!active()||!cv||!im.naturalHeight||!im.naturalWidth||$("#rs").scrollTop>80)return;const ratio=Math.max(.85,Math.min(2.4,im.naturalWidth/im.naturalHeight));cv.style.setProperty("--cover-ratio",ratio)};im.addEventListener("load",resizeCover);if(im.complete)resizeCover();
   if(!was){history.pushState({r:1},"");openedAt=Date.now();const r=card&&card.getBoundingClientRect();if(r&&r.width>0)zoomIn(r,card);else{RD.classList.add("open");slide(0,false);RD.offsetWidth;slide(1,true)}}
   else{openedAt=Date.now();history.replaceState({r:1},"");if(dir){const r2=$("#rs");r2.animate([{transform:`translate3d(${dir*38}%,0,0)`,opacity:.45},{transform:"none",opacity:1}],{duration:270,easing:"cubic-bezier(.2,.8,.2,1)"})}}
@@ -1417,13 +1468,14 @@ function replaceSheet(h,keepScroll=false){
 function resetSheetDrag(){
   sheetDrag=null;const panel=$("#set"),frame=$("#sheetFrame");panel.classList.remove("dragging");frame.style.transform="";panel.style.removeProperty("--sheet-dim");
 }
-function sheet(h){
+function sheet(h,mode="bottom"){
   const panel=$("#set");if(!panel.classList.contains("on"))sheetOpener=document.activeElement;
-  resetSheetDrag();replaceSheet(h);panel.classList.add("on");panel.setAttribute("aria-hidden","false");
+  resetSheetDrag();if(mode==="side")panel.classList.add("side-menu");else panel.classList.remove("side-menu");
+  $("#magazineSectionsButton")?.setAttribute("aria-expanded",String(mode==="side"));replaceSheet(h);panel.classList.add("on");panel.setAttribute("aria-hidden","false");
 }
 function shut(){
   const panel=$("#set");if(!panel.classList.contains("on"))return;
-  panel.classList.remove("on");resetSheetDrag();panel.setAttribute("aria-hidden","true");natureRun++;natureBusy=false;
+  panel.classList.remove("on");resetSheetDrag();panel.setAttribute("aria-hidden","true");$("#magazineSectionsButton")?.setAttribute("aria-expanded","false");natureRun++;natureBusy=false;
   if(WEL){WEL=false;S.setup=1;persist()}
   if(sheetOpener?.isConnected&&document.activeElement?.closest("#set"))sheetOpener.focus({preventScroll:true});sheetOpener=null;
   if(DIRTY){DIRTY=false;build();VER++;draw();loadAgain()}
@@ -1432,15 +1484,17 @@ function sheetShouldDismiss(dy,velocity){return dy>=92||dy>22&&velocity>.55}
 const sheetGrip=$("#sheetGrip");
 sheetGrip.addEventListener("pointerdown",e=>{
   if(!$("#set").classList.contains("on")||e.button!==0||!e.isPrimary)return;
-  sheetDrag={id:e.pointerId,y:e.clientY,lastY:e.clientY,at:performance.now(),velocity:0,dy:0};
+  const side=$("#set").classList.contains("side-menu"),start=side?-e.clientX:e.clientY;
+  sheetDrag={id:e.pointerId,side,start,last:start,at:performance.now(),velocity:0,dy:0};
   $("#set").classList.add("dragging");sheetGrip.setPointerCapture?.(e.pointerId);
 });
 sheetGrip.addEventListener("pointermove",e=>{
   const q=sheetDrag;if(!q||e.pointerId!==q.id)return;const now=performance.now();
-  q.velocity=(e.clientY-q.lastY)/Math.max(1,now-q.at);q.lastY=e.clientY;q.at=now;
-  q.dy=Math.max(0,e.clientY-q.y);
-  $("#sheetFrame").style.transform=`translate3d(0,${q.dy}px,0)`;
-  $("#set").style.setProperty("--sheet-dim",String(.38*Math.max(0,1-q.dy/Math.max(160,$("#sheetFrame").offsetHeight))));
+  const pos=q.side?-e.clientX:e.clientY;
+  q.velocity=(pos-q.last)/Math.max(1,now-q.at);q.last=pos;q.at=now;
+  q.dy=Math.max(0,pos-q.start);
+  $("#sheetFrame").style.transform=q.side?`translate3d(${-q.dy}px,0,0)`:`translate3d(0,${q.dy}px,0)`;
+  $("#set").style.setProperty("--sheet-dim",String(.38*Math.max(0,1-q.dy/Math.max(160,q.side?$("#sheetFrame").offsetWidth:$("#sheetFrame").offsetHeight))));
 });
 sheetGrip.addEventListener("pointerup",e=>{
   const q=sheetDrag;if(!q||q.id!==e.pointerId)return;
@@ -1468,13 +1522,19 @@ document.addEventListener("click",e=>{
   if(Date.now()<magazineClickUntil&&e.target.closest(".mag-grid")){e.preventDefault();return}
   const t=e.target.closest("button");if(!t)return;const d=t.dataset;
   if(d.layoutChoice){switchLayout(d.layoutChoice)}
+  else if(d.magSections!==undefined){sheet(magazineSectionsHTML(),"side")}
+  else if(d.magTopic){shut();selectFeedTopic(d.magTopic)}
+  else if(d.recommendations!==undefined){sheet(recommendationsHTML())}
+  else if(d.tuneStory){const a=REG[d.tuneStory]||(S.cur?.id===d.tuneStory?S.cur:null);if(a)sheet(tuneHTML(a))}
+  else if(d.tuneGroup){const a=REG[d.tuneId]||(S.cur?.id===d.tuneId?S.cur:null);if(a&&setTastePreference(d.tuneGroup,d.tuneGroup==="sourcePrefs"?a.src:a.f,Number(d.tuneValue)))replaceSheet(tuneHTML(a),true)}
+  else if(d.clearPreference){if(setTastePreference(d.clearPreference,d.preferenceKey,0))replaceSheet(recommendationsHTML(),true)}
   else if(d.sourceTopic){selectFeedTopic(d.sourceTopic,true)}
   else if(d.sourceDirectory!==undefined){directoryEditing=false;sheet(sourceDirectoryHTML())}
   else if(d.directoryEdit!==undefined){directoryEditing=!directoryEditing;replaceSheet(sourceDirectoryHTML(),true)}
   else if(d.moveFeed){if(reorderMosaicFeed(d.moveTopic,d.moveFeed,Number(d.direction))){draw(false);replaceSheet(sourceDirectoryHTML(),true)}}
   else if(d.jumpFeed){jumpToMosaicFeed(d.jumpTopic,d.jumpFeed)}
   else if(d.rate){const a=REG[d.story]||(S.cur?.id===d.story?S.cur:null);rateStory(a,Number(d.rate))}
-  else if(d.resetTaste!==undefined){if(confirm("Clear learned interests and ratings? Your sources, saved articles and reading history will stay.")){S.taste={sources:{},topics:{},votes:{}};persist();VER++;draw();replaceSheet(setHTML(),true);toast("Recommendations reset")}}
+  else if(d.resetTaste!==undefined){if(confirm("Clear learned interests, ratings and explicit recommendation preferences? Your sources, saved articles and reading history will stay.")){S.taste={sources:{},topics:{},votes:{},sourcePrefs:{},topicPrefs:{}};persist();VER++;draw();replaceSheet(setHTML(),true);toast("Recommendations reset")}}
   else if(d.sourceTray!==undefined)toggleSourceTray()
   else if(d.trayStory){const a=REG[d.trayStory];if(a&&S.cur?.id!==a.id&&!closing){const ids=[...t.closest(".strip").querySelectorAll("[data-tray-story]")].map(b=>b.dataset.trayStory);const old=ids.indexOf(S.cur?.id);CTX=ids;CI=ids.indexOf(a.id);openR(a,null,CI>=old?1:-1)}}
   else if(d.v){if(S.v!==d.v){selOff();S.v=d.v;draw(true,true)}}

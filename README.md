@@ -71,6 +71,26 @@ publishers within their topics. This order is saved locally and only changes
 Mosaic; new subscriptions append after the existing ordered publishers.
 Add feeds, reorder topics and manage subscriptions from the directory.
 
+### Personalized Magazine (v21)
+
+Magazine is a denser editorial digest: a compact featured story followed by
+full-width stories with leading thumbnails, publisher, headline and a
+short excerpt. On wider screens it uses two columns. The **Sections** button
+opens a modern side drawer for Top Stories and all subscribed topics, with
+section ordering, source management and personalization. Dismiss it by
+swiping the top handle left, tapping the close button, or tapping outside;
+the story-list horizontal topic gesture and ordinary menu gestures remain.
+
+Thumbs-up and thumbs-down on a story teach the local recommendation model
+without moving the story while you are interacting with it. Feedback is
+available on cards and directly below the article headline. **Tune** lets
+you independently choose More, Balanced, or Less for the publisher and
+section. These explicit choices affect subsequent ranking; they do not
+unsubscribe feeds or hide articles from Sources. Reset individual explicit
+preferences from Sections → Personalization, or reset all recommendation
+learning without losing subscriptions, history or saved stories. Ranking
+still accounts for freshness and publication diversity.
+
 ### Dynamic color and gestures (v16)
 
 Open Settings → Color personality for Tonal, Vibrant, Pastel, Expressive,
