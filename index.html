@@ -164,8 +164,8 @@ html:not([data-layout="modern"]) #nav.hid,body.sel #nav{transform:translate(-50%
 .tb{transition:transform .35s cubic-bezier(.3,.9,.3,1),opacity .25s}.tb.hid{transform:translate(-50%,170%);opacity:0;pointer-events:none}
 #fly{position:fixed;z-index:45;background-size:cover;background-position:center;background-color:#222;pointer-events:none;will-change:transform,clip-path}
 #grow{position:fixed;inset:0;z-index:39;background:var(--s);pointer-events:none;will-change:clip-path}
-.fab{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);z-index:31;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;transition:transform .35s cubic-bezier(.3,1.4,.5,1),opacity .25s}
-.fab[hidden],body.sel .fab{display:none}.fab.gone{transform:scale(.4) translateY(30px);opacity:0;pointer-events:none}
+.fab{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);z-index:31;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;transition:transform .23s cubic-bezier(.2,.8,.25,1),opacity .18s}
+.fab[hidden],body.sel .fab{display:none}.fab.gone{transform:translateY(14px) scale(.84);opacity:0;pointer-events:none}
 .fab svg{width:22px;height:22px;fill:none;stroke:var(--ac);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #selbar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);transform:translate(-50%,170%);opacity:0;z-index:31;display:flex;align-items:center;gap:12px;padding:8px 10px 8px 18px;border-radius:99px;font-weight:700;transition:transform .4s cubic-bezier(.3,1.2,.5,1),opacity .25s;white-space:nowrap}
 #selbar.on{transform:translate(-50%,0);opacity:1}
@@ -294,6 +294,23 @@ html[data-layout="mosaic"] .tile .tile-publisher{position:relative;align-self:fl
 html:not([data-layout="modern"]) #nav{width:min(190px,calc(100% - 128px))}
 html:not([data-layout="modern"]) #nav .ind{width:calc((100% - 8px)/2)}
 .setting-label{display:block;color:var(--mute);font-size:13px;font-weight:650;margin:10px 0 7px}
+.settings-actions{display:flex;flex-direction:column;min-width:0;background:var(--s);border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.settings-actions+.settings-actions{margin-top:8px}
+.settings-action{display:flex;align-items:center;width:100%;min-width:0;min-height:48px;gap:11px;padding:11px 12px;text-align:left;background:transparent;font-size:14px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.settings-action+.settings-action{border-top:1px solid var(--line)}
+.settings-action:active{background:color-mix(in srgb,var(--ink) 5%,var(--s))}
+.settings-action:focus-visible{outline-offset:-3px}
+.settings-action-icon{width:24px;height:24px;flex:none;display:grid;place-items:center;color:var(--ac)}
+.settings-action-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.settings-action-label{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere;line-height:1.3}
+.settings-action-label small{font-size:11px;font-weight:500;color:var(--mute)}
+.settings-action-arrow{flex:none;color:var(--mute);font-size:19px;line-height:1;font-weight:500}
+.settings-action.is-current .settings-action-label>span{color:var(--ac)}
+.settings-action input[type=color]{flex:none;width:38px;height:27px;border:0;padding:0;background:none;cursor:pointer}
+.settings-action.danger .settings-action-icon{color:#c24052}
+.settings-palette-actions{margin-top:5px}
+.settings-actions .settings-action-label span{min-width:0}
+
 .source-row-head{display:flex;align-items:center;gap:6px;min-height:33px;padding:0 12px}
 html[data-layout="mosaic"] .source-row-head b.source-heading{flex:1;min-width:0;padding:0}
 .source-row-status{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1307,8 +1324,15 @@ function switchLayout(layout){
   selOff();S.layout=layout;S.v="home";magazinePublisher="";if(layout==="mosaic"&&!FO().some(x=>x.n===S.sourceTopic))S.sourceTopic="All";
   persist();theme();viewCache.clear();viewY.clear();mountedView=null;scrollTo(0,0);lastY=0;VER++;draw(false);replaceSheet(setHTML(),true);
 }
-const VERSION="v28";
+const VERSION="v29";
 window.addEventListener("pagehide",persist);
+function settingsIcon(name){
+  const paths={add:'<path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="10"/>',manage:'<path d="M5 6h14M5 12h14M5 18h14M8 3v6M16 9v6M10 15v6"/>',export:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',refresh:'<path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/>',photo:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 6-5 4 3 4-5 4 4"/>',color:'<circle cx="12" cy="12" r="8"/><path d="M12 4c4 4 4 12 0 16M4 12h16"/>',nature:'<path d="m3 18 7-11 5 7 3-4 3 8H3Z"/><circle cx="17" cy="6" r="2"/>',shortcut:'<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>',tune:'<path d="M5 6h14M5 12h14M5 18h14M9 4v4M15 10v4M10 16v4"/>',history:'<path d="M3 11a9 9 0 1 1 2.5 7M3 4v7h7M12 7v5l3 2"/>'};
+  return `<span class="settings-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${paths[name]||paths.manage}</svg></span>`;
+}
+function settingsAction(icon,label,attr,detail="",opens=false,extra=""){
+  return `<button class="settings-action${extra?" "+extra:""}" ${attr}>${settingsIcon(icon)}<span class="settings-action-label"><span>${label}</span>${detail?`<small>${detail}</small>`:""}</span>${opens?'<span class="settings-action-arrow" aria-hidden="true">›</span>':""}</button>`;
+}
 function colorSettings(){
   const current=validSeed(S.seed)||seedForHue(S.hue),dk=!!S.isDark,style=S.colorStyle;
   const styles=Object.entries(COLOR_STYLES).map(([key,v])=>{
@@ -1318,7 +1342,8 @@ function colorSettings(){
   const preset=COLOR_PRESETS.map(([h,label])=>`<button class="dot ${S.colorOrigin==="preset"&&S.hue===h?"on":""}" data-hue="${h}" style="background:${ok(.60,.17,h)}" aria-label="${label}" title="${label}" aria-pressed="${S.colorOrigin==="preset"&&S.hue===h}"></button>`).join("");
   const wallpaper=S.wallColors.length?`<div class="wall-colors"><span>Wallpaper colors</span><div class="sw">${S.wallColors.map((c,i)=>{const on=S.w&&hueDistance(c.h,current.h)<.1&&Math.abs(c.c-current.c)<.005;return `<button class="dot ${on?"on":""}" data-wall-color="${i}" style="background:${ok(clamp(c.l,.24,.83),c.c,c.h)}" aria-label="Wallpaper color ${i+1}" aria-pressed="${on}"></button>`}).join("")}</div></div>`:"";
   const sourceLabel=S.w&&S.paletteSource?.id&&/^[a-z0-9]{6}$/.test(S.paletteSource.id)?`<a class="palette-source-link" target="_blank" rel="noopener noreferrer" href="https://wallhaven.cc/w/${esc(S.paletteSource.id)}">Current Wallhaven palette</a>`:"";
-  return `<b>Color personality</b><div class="color-style-grid">${styles}</div><b>Theme color</b><div class="sw palette-swatches">${preset}</div><div class="color-actions"><label class="color-action ${S.w?"on":""}"><span>Match wallpaper</span><small>Choose a wallpaper or screenshot</small><input type="file" accept="image/*" id="wp" hidden></label><label class="color-action custom-action"><span>Custom color</span><input type="color" id="customColor" value="${ok(current.l,current.c,current.h)}" aria-label="Choose a custom theme color"></label></div>${wallpaper}${sourceLabel}<div class="palette-extra"><button class="color-action" data-nature-palette><span>Discover nature palette</span><small>Explore random wallpaper colors</small></button><button class="color-action" data-shortcut-palette><span>Wallpaper Shortcut</span><small>${S.paletteSyncCode?S.paletteSyncEnabled?"Sync enabled":"Sync paused":"Match your changing wallpaper"}</small></button></div>`;
+  return `<b>Color personality</b><div class="color-style-grid">${styles}</div><b>Theme color</b><div class="sw palette-swatches">${preset}</div><div class="settings-actions settings-palette-actions" role="group" aria-label="Wallpaper and custom colors"><label class="settings-action${S.w?" is-current":""}">${settingsIcon("photo")}<span class="settings-action-label"><span>Match wallpaper</span><small>Choose a wallpaper or screenshot</small></span><span class="settings-action-arrow" aria-hidden="true">›</span><input type="file" accept="image/*" id="wp" hidden></label><label class="settings-action${S.colorOrigin==="custom"?" is-current":""}">${settingsIcon("color")}<span class="settings-action-label"><span>Custom color</span></span><input type="color" id="customColor" value="${ok(current.l,current.c,current.h)}" aria-label="Choose a custom theme color"></label>${settingsAction("nature","Discover Wallhaven palette","data-nature-palette","Explore random nature wallpapers",true)}${settingsAction("shortcut","Wallpaper Shortcut","data-shortcut-palette",S.paletteSyncCode?S.paletteSyncEnabled?"Sync enabled":"Sync paused":"Match your changing wallpaper",true)}</div>${wallpaper}${sourceLabel}`;
+
 }
 const NATURE_CHOICES=[["nature","Nature"],["earth","Earth"],["forest","Forest"],["mountains","Mountains"],["ocean","Ocean"],["desert","Desert"]];
 let natureTheme="nature",natureDraft=null,natureBusy=false,natureError="",natureRun=0,paletteSyncBusy=false;
@@ -1428,7 +1453,7 @@ function chooseColorSeed(seed,origin){
 }
 function setHTML(){
   const seg=(k,a)=>a.map(([v,l])=>`<button class="sg ${S[k]===v?"on":""}" data-${k}="${v}" aria-pressed="${S[k]===v}">${l}</button>`).join("");
-  return `<div class="sheet glass"><b>Sources</b><button class="act" data-add>Add sources…</button><button class="act" data-ord>Manage topics &amp; subscriptions</button><button class="act" data-export-opml>Export OPML</button><button class="act" data-refresh-feeds>Refresh feeds</button><b>App layout</b>${layoutChoices()}${S.layout==="magazine"?'<button class="act" data-recommendations>Personalization</button>':""}<b>Appearance</b><div class="seg">${seg("mode",[["auto","Auto"],["light","Light"],["dark","Dark"]])}</div>${colorSettings()}<p class="palette-note">Dynamic surfaces follow your theme color. Fixed light and dark surfaces keep their chosen tone.</p><b>Light style</b><div class="seg">${seg("lt",[["dyn","Dynamic"],["cool","Cool"],["paper","Paper"],["white","White"]])}</div><b>Dark style</b><div class="seg">${seg("dk",[["dyn","Dynamic"],["midnight","Midnight"],["black","Black"],["graphite","Graphite"]])}</div><b>Article reader</b><label class="setting-label" id="embeddedMediaLabel">Embedded media</label><div class="seg" role="group" aria-labelledby="embeddedMediaLabel"><button class="sg ${S.inlineMedia!==false?"on":""}" data-inline-media="auto" aria-pressed="${S.inlineMedia!==false}">Auto</button><button class="sg ${S.inlineMedia===false?"on":""}" data-inline-media="tap" aria-pressed="${S.inlineMedia===false}">Tap to load</button></div><label class="setting-label" id="readerBackLabel">Back button</label><div class="seg" role="group" aria-labelledby="readerBackLabel"><button class="sg ${S.readerBack!==false?"on":""}" data-reader-back="show" aria-pressed="${S.readerBack!==false}">Show</button><button class="sg ${S.readerBack===false?"on":""}" data-reader-back="gesture" aria-pressed="${S.readerBack===false}">Gesture only</button></div><p class="note">Magazine view loads public text and supported videos or posts. Web opens the publisher; Safari Reader can be enabled in iPhone Settings → Apps → Safari → Reader.</p><b>Read stories before refresh</b><div class="seg">${seg("rd",[["hide","Hide"],["dim","Dim"],["show","Show"]])}</div><p class="note">Shared across all layouts. Refreshing removes read stories; saved articles stay.</p><button class="act" data-clr>Clear read history</button><p class="ver">Zilo ${VERSION}</p><button class="done" data-cl>Done</button></div>`;
+  return `<div class="sheet glass"><b>Sources</b><div class="settings-actions" role="group" aria-label="Sources">${settingsAction("add","Add sources","data-add","",true)}${settingsAction("manage","Manage topics &amp; subscriptions","data-ord","",true)}${settingsAction("export","Export OPML","data-export-opml")}${settingsAction("refresh","Refresh feeds","data-refresh-feeds")}</div><b>App layout</b>${layoutChoices()}${S.layout==="magazine"?`<div class="settings-actions" style="margin-top:8px">${settingsAction("tune","Personalization","data-recommendations","",true)}</div>`:""}<b>Appearance</b><div class="seg">${seg("mode",[["auto","Auto"],["light","Light"],["dark","Dark"]])}</div>${colorSettings()}<p class="palette-note">Dynamic surfaces follow your theme color. Fixed light and dark surfaces keep their chosen tone.</p><b>Light style</b><div class="seg">${seg("lt",[["dyn","Dynamic"],["cool","Cool"],["paper","Paper"],["white","White"]])}</div><b>Dark style</b><div class="seg">${seg("dk",[["dyn","Dynamic"],["midnight","Midnight"],["black","Black"],["graphite","Graphite"]])}</div><b>Article reader</b><label class="setting-label" id="embeddedMediaLabel">Embedded media</label><div class="seg" role="group" aria-labelledby="embeddedMediaLabel"><button class="sg ${S.inlineMedia!==false?"on":""}" data-inline-media="auto" aria-pressed="${S.inlineMedia!==false}">Auto</button><button class="sg ${S.inlineMedia===false?"on":""}" data-inline-media="tap" aria-pressed="${S.inlineMedia===false}">Tap to load</button></div><label class="setting-label" id="readerBackLabel">Back button</label><div class="seg" role="group" aria-labelledby="readerBackLabel"><button class="sg ${S.readerBack!==false?"on":""}" data-reader-back="show" aria-pressed="${S.readerBack!==false}">Show</button><button class="sg ${S.readerBack===false?"on":""}" data-reader-back="gesture" aria-pressed="${S.readerBack===false}">Gesture only</button></div><p class="note">Magazine view loads public text and supported videos or posts. Web opens the publisher; Safari Reader can be enabled in iPhone Settings → Apps → Safari → Reader.</p><b>Read stories before refresh</b><div class="seg">${seg("rd",[["hide","Hide"],["dim","Dim"],["show","Show"]])}</div><p class="note">Shared across all layouts. Refreshing removes read stories; saved articles stay.</p><div class="settings-actions">${settingsAction("history","Clear read history","data-clr")}</div><p class="ver">Zilo ${VERSION}</p><button class="done" data-cl>Done</button></div>`;
 }
 const RD=$("#rd"),MN=$("#main"),SC=$("#sc"),P=$("#ptr"),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
 let closing=false,readerHistoryPending=false,OPENED=[],ORG=null,openedAt=0,g=null,WEL=false,pt=null,toastT=0,undoFn=null;
@@ -2658,7 +2683,32 @@ document.addEventListener("change",async e=>{
     toast("Wallpaper palette applied");
   }catch(x){toast("Couldn’t read this image. Try a screenshot or JPEG.") }
 });
-let lastY=0,fabT=0,sraf=0;const HD=$("#hd"),NV=$("#nav"),FB=$("#fab");
+const FAB_IDLE_MS=170;
+function nextFabMotion(prev,position,now){
+  const y=Math.max(0,position),dy=y-prev.y,dt=Math.max(8,Math.min(64,now-prev.at||16)),velocity=Math.abs(dy)/dt;
+  let {down=0,up=0,slowSince=null,hidden=false}=prev;
+  if(y<=24)return {y,at:now,down:0,up:0,slowSince:null,hidden:false};
+  if(dy<-1){up+=-dy;down=0;if(up>=6){hidden=false;down=0}}
+  else if(dy>1){down+=dy;up=0;if(down>=14&&velocity>=.36)hidden=true}
+  if(velocity<.20){
+    if(slowSince===null)slowSince=now;
+    if(now-slowSince>=80){hidden=false;down=0}
+  }else slowSince=null;
+  return {y,at:now,down,up,slowSince,hidden};
+}
+let lastY=0,fabT=0,sraf=0,fabMotion={y:Math.max(0,scrollY),at:performance.now(),down:0,up:0,slowSince:null,hidden:false};const HD=$("#hd"),NV=$("#nav"),FB=$("#fab");
+function showReadFab(y=scrollY,now=performance.now()){
+  FB.classList.remove("gone");fabMotion={y:Math.max(0,y),at:now,down:0,up:0,slowSince:null,hidden:false};
+}
+function updateReadFab(y,now){
+  clearTimeout(fabT);
+  if(Date.now()<tabRestoreUntil||y<=24){showReadFab(y,now);return}
+  // Keep the motion state aligned with explicit tab/refresh visibility changes.
+  if(!FB.classList.contains("gone"))fabMotion.hidden=false;
+  fabMotion=nextFabMotion(fabMotion,y,now);
+  FB.classList.toggle("gone",fabMotion.hidden);
+  fabT=setTimeout(()=>showReadFab(),FAB_IDLE_MS);
+}
 let navTouch=null;
 NV.addEventListener("touchstart",e=>{const b=e.target.closest("button[data-v]"),t=e.touches[0];navTouch=b&&e.touches.length===1?{id:t.identifier,x:t.clientX,y:t.clientY,v:b.dataset.v}:null},{passive:true});
 NV.addEventListener("touchend",e=>{const q=navTouch;navTouch=null;if(!q)return;const t=[...e.changedTouches].find(x=>x.identifier===q.id);if(t&&Math.hypot(t.clientX-q.x,t.clientY-q.y)<14){if(e.cancelable)e.preventDefault();tapTab(q.v)}},{passive:false});
@@ -2666,7 +2716,7 @@ NV.addEventListener("touchcancel",()=>{navTouch=null});
 addEventListener("scroll",()=>{lastFeedScroll=Date.now();if(sraf)return;sraf=requestAnimationFrame(()=>{sraf=0;const y=scrollY;HD.classList.toggle("sc",y>60);
   if(Math.abs(y-lastY)>4){const dn=y>lastY;lastY=y;NV.classList.toggle("hid",S.layout!=="modern"&&Date.now()>tabRestoreUntil&&dn&&y>90)}
   if(y<=90)NV.classList.remove("hid");
-  FB.classList.add("gone");clearTimeout(fabT);fabT=setTimeout(()=>FB.classList.remove("gone"),700)})},{passive:true});
+  updateReadFab(y,performance.now())})},{passive:true});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){pumpThumbnails();if(Date.now()-lastRun>5*6e4&&FOLD.length)load();checkShortcutPalette()}});
 setInterval(()=>{if(!document.hidden){if(FOLD.length&&Date.now()-lastRun>10*6e4)load();checkShortcutPalette()}},6e4);
 (async()=>{

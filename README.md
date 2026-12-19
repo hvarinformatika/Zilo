@@ -4,6 +4,12 @@ Formerly Zulse. **v27** changes the app’s display name, install title, package
 
 A mobile-friendly news reader with a publisher-led editorial reading view. Zilo loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Supported third-party media loads near the viewport by default; switch to tap-to-load in Settings. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
 
+### Unified settings and more responsive reading action (v29)
+
+- Sources, personalization, read history and wallpaper utilities share the same quiet, outlined settings groups, consistent typography, action icons and row spacing. Match Wallpaper, Custom Color, Discover Wallhaven Palette and Wallpaper Shortcut retain their existing behavior and sync status.
+- The floating Mark as read button hides only after meaningful downward movement at scrolling speed, returns as soon as the user reverses direction, and reappears during sustained slow scrolling. Idle fallback reduced from 700 ms to 170 ms. Its more subtle fade/slide transition leaves the tab navigation and reader animations untouched.
+- Run tests/settings.test.cjs with Node for directional/velocity threshold and settings action regression coverage.
+
 ### Shared reading state, scoped refresh and healthier feeds (v28)
 
 - Hide / Dim / Show is a single persisted preference, applied to all three layouts and every visible instance of a read story. A normal layout or tab switch never clears reading history. Pulling down or reselecting the active For You / Top Stories / Home tab clears previously read stories globally and reloads feeds. Saved items are retained.
