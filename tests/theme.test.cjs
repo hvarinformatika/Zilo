@@ -24,5 +24,5 @@ const wall=evalJs(`themePalette(${JSON.stringify(w)},false)`);assert.notEqual(wa
 const custom=evalJs('hexSeed("#3277db")');assert.ok(custom.c>.05);assert.equal(evalJs('hexSeed("javascript:alert(1)")'),null);
 for(const dk of [false,true]){const mono=evalJs(`themePalette(${JSON.stringify({...state,colorStyle:'mono'})},${dk})`);assert.equal(mono.ac.slice(1,3),mono.ac.slice(3,5));assert.equal(mono.ac.slice(3,5),mono.ac.slice(5,7))}
 assert.match(html,/data-color-style=/);assert.match(html,/id="customColor"/);assert.match(html,/id="wp" hidden/);assert.match(html,/wallColors:S.wallColors/);
-assert.doesNotMatch(html,/<button[^>]*id="rf"/);assert.match(html,/await load\(true\)/);assert.match(html,/api\(fd.url,0,null,false,fresh\)/);
+assert.doesNotMatch(html,/<button[^>]*id="rf"/);assert.match(html,/await manualRefresh\(\)/);assert.match(html,/api\(fd.url,0,null,false,fresh\)/);
 console.log(`PASS: ${combinations} light/dark palette combinations, text and role contrast, multi-color wallpaper sampling, neutral fallback, custom colors, saved palette state and fresh pull-to-refresh`);

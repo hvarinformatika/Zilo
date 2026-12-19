@@ -2,6 +2,15 @@
 
 A mobile-friendly news reader with a publisher-led editorial reading view. Zulse loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Embedded third-party media loads only when tapped. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
 
+### Navigation, shared organization and feed reliability (v22)
+
+- Modern retains **For You**, **Sources**, and **Saved**. Magazine has a single personalized news home with topic and ordered publisher filters; Mosaic uses horizontal publisher shelves as its home. Both keep Saved, but neither repeats the separate Sources tab.
+- Open **Settings → Reorder topics & sources** in any layout. Drag the handles up or down (the list scrolls automatically near the edges), then tap a topic to arrange publishers within it. Orders are remembered locally. Keyboard users can move a focused handle with Up/Down.
+- Manual pull-to-refresh (or Settings → Refresh feeds) removes already-read stories from the news views regardless of the previous Hide/Dim/Show setting. The setting controls only stories read since the last manual refresh. Saved stories remain accessible, and explicitly clearing reading history resets this behavior. Background polling is not a manual refresh.
+- Legacy Bleacher Report league feeds migrate to the current all-sports publisher feed, and known obsolete feed addresses are normalized when starting the app or importing subscriptions. The subscription directory now lists 114 optional feeds including newer sports, cycling, motorsport, technology, gaming, Croatian news and culture sources.
+- RSS/Atom image extraction supports Media RSS, image enclosures and lazy-loaded HTML images. Missing thumbnails can be obtained from public article image metadata as cards approach the viewport; these fetches are bounded and cached, and do not replace unavailable images with unrelated pictures. Some publishers (including ESPN) may restrict access or omit images. An optional ESPN via Google News feed is available for headline discovery; links may still lead to Google News.
+- Feed failures preserve cached articles and are distinguished from empty feeds. Undated articles retain a first-seen timestamp rather than receiving a new publication date every update.
+
 ### Editorial article view (v13+)
 
 All stories use a single-column editorial layout. Publisher headers and layout
@@ -194,7 +203,7 @@ Requires Node 18 or later. Run `npm start` and open http://localhost:3000.
 
 ## Import or change sources
 
-Open Sources → Add sources. You can search for website feeds, import an **OPML** file from another reader, or connect an eligible Inoreader or Feedly account. For each import, review the detected topics and choose **Merge with my sources** or **Use imported sources only**. The second choice replaces followed feeds but preserves local saved articles and read history. Duplicate feed URLs are imported once (the first detected topic is used). Source imports are snapshots, not ongoing two-way synchronization.
+Open Settings → Add sources (or Sources → Add sources in Modern). You can search for website feeds, import an **OPML** file from another reader, or connect an eligible Inoreader or Feedly account. For each import, review the detected topics and choose **Merge with my sources** or **Use imported sources only**. The second choice replaces followed feeds but preserves local saved articles and read history. Duplicate feed URLs are imported once (the first detected topic is used). Source imports are snapshots, not ongoing two-way synchronization.
 
 `feeds.opml` is still the bundled starter list. Sources are stored locally in the browser; exporting a new OPML file or reconnecting an account imports the latest list.
 
@@ -218,4 +227,4 @@ Never commit provider credentials or access tokens to GitHub. On an installed iO
 
 ## Regression check
 
-Run `node tests/editorial.test.cjs`, `node tests/motion.test.cjs`, `node tests/layouts.test.cjs`, `node tests/theme.test.cjs`, `node tests/palette-sync.test.cjs`, `node tests/shortcut-link.test.cjs`, and `node tests/sheets.test.cjs` from the repository root to verify the article markup safeguards, image matching and proxy fallback behavior.
+Run `node tests/editorial.test.cjs`, `node tests/motion.test.cjs`, `node tests/layouts.test.cjs`, `node tests/theme.test.cjs`, `node tests/palette-sync.test.cjs`, `node tests/shortcut-link.test.cjs`, `node tests/sheets.test.cjs`, and `node tests/feeds.test.cjs` from the repository root to verify the article markup safeguards, image matching and proxy fallback behavior.

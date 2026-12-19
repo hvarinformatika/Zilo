@@ -2,7 +2,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const html=fs.readFileSync('index.html','utf8'),js=html.match(/<script>([\s\S]*?)<\/script>/)[1];new vm.Script(js);
 const classes=new Set(),props={},events={},docEvents={};let now=0;
 const panel={classList:{add(x){classes.add(x)},remove(x){classes.delete(x)},contains(x){return classes.has(x)}},style:{setProperty(k,v){props[k]=v},removeProperty(k){delete props[k]}},setAttribute(k,v){this[k]=v}};
-const frame={style:{transform:''},offsetHeight:650,offsetWidth:320};const host={scrollTop:0,innerHTML:''};
+const frame={style:{transform:''},offsetHeight:650,offsetWidth:320};const host={scrollTop:0,innerHTML:'',addEventListener(){}};
 const grip={addEventListener(n,f){events[n]=f},setPointerCapture(){}};
 const nodes={'#set':panel,'#sheetFrame':frame,'#sheetHost':host,'#sheetGrip':grip};
 const ctx={$:q=>nodes[q],document:{activeElement:null,addEventListener(n,f){docEvents[n]=f}},performance:{now:()=>now},natureRun:0,natureBusy:false,WEL:false,DIRTY:false,Math};
@@ -29,4 +29,14 @@ assert.equal(vm.runInContext('sectionAfterSwipe("All",["All","News","Sport"],100
 assert.match(html,/id="sheetFrame"[\s\S]*?class="sheet-close" data-cl[\s\S]*?id="sheetHost"/);
 assert.doesNotMatch(html,/\$\("#set"\)\.innerHTML/);
 assert.match(html,/\.sheet-top\{[^}]*flex:none/);assert.match(html,/#sheetHost\{[^}]*overflow-y:auto/);
+// The drag algorithm reorders around row centers, including moving the last item first.
+const order=['a','b','c'];
+const rows=order.map(key=>({dataset:{sortKey:key},offsetHeight:50,getBoundingClientRect(){return {top:order.indexOf(key)*50}},get nextElementSibling(){return rows.find(r=>r.dataset.sortKey===order[order.indexOf(key)+1])||null}}));
+const list={get children(){return order.map(key=>rows.find(r=>r.dataset.sortKey===key))},insertBefore(row,next){const key=row.dataset.sortKey;order.splice(order.indexOf(key),1);order.splice(next?order.indexOf(next.dataset.sortKey):order.length,0,key)}};
+ctx.list=list;ctx.rows=rows;ctx.reduced=()=>true;
+assert.equal(vm.runInContext('moveOrganizerRow(list,rows[0],140)',ctx),true);
+assert.deepEqual(order,['b','c','a']);
+assert.equal(vm.runInContext('moveOrganizerRow(list,rows[0],0)',ctx),true);
+assert.deepEqual(order,['a','b','c']);
+assert.equal(vm.runInContext('moveOrganizerRow(list,rows[0],20)',ctx),false);
 console.log('PASS: persistent sheet chrome, scroll preservation, interactive drag threshold, snap-back and cancellation, Escape dismissal, horizontal section drawer gesture, and directional topic navigation');
