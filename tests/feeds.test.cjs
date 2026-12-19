@@ -37,5 +37,14 @@ assert.equal(run('feedImage(node,hd,"https://example.test/story",true)'),'https:
 assert.equal(run('hq("https://a.espncdn.com/photo.jpg?w=250",650)'),'https://a.espncdn.com/photo.jpg?w=650');
 assert.equal(run('hq("https://a.espncdn.com/photo.jpg?w=250&sig=xyz",650)'),'https://a.espncdn.com/photo.jpg?w=250&sig=xyz');
 assert.equal(run('hq("https://unknown.test/photo.jpg?w=250",650)'),'https://unknown.test/photo.jpg?w=250');
+assert.equal(run('photoCandidate("https://www.24sata.hr/static/img/icon/google_icon.png")'),'');
+assert.equal(run('photoCandidate("https://www.24sata.hr/static/img/kladionica/admiral_desk_rubrike.jpg")'),'');
+assert.equal(run('publisherPromotion("https://www.google.com/preferences/source?q=24sata.hr","")'),true);
+assert.equal(run('publisherPromotion("https://www.google.com/search?q=Liverpool","Read about Liverpool")'),false);
+assert.equal(run('photoCandidate("https://img.example.test/news/google-pixel-review.jpg")'),'https://img.example.test/news/google-pixel-review.jpg');
+const anchor={getAttribute:k=>k==="href"?"https://www.google.com/preferences/source?q=24sata.hr":null,textContent:"Dodaj 24sata među omiljene izvore na Googleu"};
+const promo=el('img',{src:'https://publisher.test/opaque-image.jpg'});promo.closest=s=>s==="a"?anchor:null;
+ctx.node.getElementsByTagNameNS=()=>[];ctx.hd.querySelectorAll=()=>[promo,el('img',{src:'https://publisher.test/actual-match.jpg'})];
+assert.equal(run('feedImage(node,hd,"https://publisher.test/story")'),'https://publisher.test/actual-match.jpg');
 const catalog=JSON.parse(js.match(/const CAT=(\[[\s\S]*?\]);/)[1]);assert.ok(catalog.length>=110);assert.equal(new Set(catalog.map(x=>x[2])).size,catalog.length);assert.ok(catalog.some(x=>x[2]===br));assert.ok(catalog.every(x=>/^https?:/.test(x[2])));
 console.log('PASS: feed migration and deduplication, read cutoff in all modes including saved retention, media and article metadata thumbnail discovery, non-feed rejection and expanded subscription directory ('+catalog.length+' entries)');

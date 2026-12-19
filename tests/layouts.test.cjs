@@ -80,6 +80,6 @@ ctx.S.layout='mosaic';ctx.S.f='All';
 let jumped=false,closed=false;
 ctx.shut=()=>{closed=true};ctx.document.querySelectorAll=sel=>sel==='#main [data-source-row]'?[{dataset:{sourceRow:'b',sourceFolder:'Tech'},scrollIntoView(){jumped=true}}]:[];ctx.scrollY=0;
 run('jumpToMosaicFeed("Tech","b")');assert.ok(closed&&jumped);assert.equal(ctx.S.sourceTopic,'Tech');
-assert.match(html,/feedOrder:S.feedOrder/);assert.match(html,/data-mag-sections/);assert.match(html,/id="dek" hidden><\/p>\$\{S\.layout==="magazine"\?ratingButtons\(a,true\)/);assert.match(html,/width:clamp\(84px,calc\(\(100% - 12px\)\/3\.1\),148px\)/);
+assert.match(html,/feedOrder:S.feedOrder/);assert.match(html,/data-mag-sections/);assert.match(html,/id="body">.*?<\/div>\$\{S\.layout==="magazine"\?ratingButtons\(a,true\)/);assert.match(html,/width:clamp\(84px,calc\(\(100% - 12px\)\/3\.1\),148px\)/);
 run('switchLayout("modern")');assert.equal(ctx.S.v,'home');assert.equal(run('tabOrder().join(",")'),'home,src,saved');assert.equal(run('sourceTray(all()[0])'),'');assert.match(run('home()'),/class="hero/);assert.match(html,/layout:S.layout,sourceTopic:S.sourceTopic,taste:S.taste/);
 console.log('PASS: three layout choices, shared data retention, compact Magazine, section navigation, story ratings, separate reversible publisher and topic preferences and reading interest, mosaic topic filter, ten source tiles, independent row position, same-source tray, source directory, scrolling to a publisher and persistent source reordering');

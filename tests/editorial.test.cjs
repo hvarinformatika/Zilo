@@ -10,6 +10,17 @@ assert.match(html,/#hd\{position:sticky/);assert.doesNotMatch(html,/(?:^|\n)head
 assert.match(html,/#body\{display:flow-root/);assert.match(html,/FORBID_ATTR:\["style","class","id","width","height","align"/);
 assert.match(html,/ALLOW_DATA_ATTR:false/);assert.match(html,/role"\)==="presentation"/);assert.match(html,/isAccessibleForFree===false/);
 assert.match(html,/articleHTML\(a.link,fresh\)/);
+vm.runInContext(js.match(/const safeURL=.*?;\n/)[0],context);
+vm.runInContext(js.slice(js.indexOf('function embedInfo('),js.indexOf('function mediaLink(')),context);
+assert.match(vm.runInContext('embedInfo("https://www.youtube.com/watch?v=uc0qjGA3PpY").src',context),/youtube-nocookie\.com/);
+assert.equal(vm.runInContext('embedInfo("https://youtube.com.evil.example/embed/uc0qjGA3PpY")',context),null);
+assert.match(vm.runInContext('embedInfo("https://twitter.com/test/status/123456").src',context),/platform\.twitter\.com/);
+assert.match(html,/data-reader-magazine data-state="loading"/);
+assert.match(html,/state==="preview"\|\|state==="full"&&!directVideo\)loadContent\(true\)/);
+assert.match(html,/readerEmbedObserver=new IntersectionObserver/);
+assert.match(html,/!x.closest\("\.embed-card"\)/);
+assert.match(html,/\.rs\{inset:var\(--reader-top\) 0 var\(--reader-bottom\)/);
+assert.match(html,/<a href="\$\{esc\(a.link\)\}" target="_blank" rel="noopener noreferrer" aria-label="Open publisher website">/);
 let handler,attempts=0;
 const sandbox={process:{env:{}},console,URL,URLSearchParams,Buffer,TextDecoder,AbortSignal,__dirname:process.cwd(),require:x=>x==='http'?{createServer:fn=>{handler=fn;return {listen(){}}}}:x==='dns'?{promises:{lookup:async()=>[{address:'93.184.216.34'}]}}:require(x),fetch:async(url)=>{
   attempts++;

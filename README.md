@@ -1,6 +1,14 @@
 # Zulse (self-hosted)
 
-A mobile-friendly news reader with a publisher-led editorial reading view. Zulse loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Embedded third-party media loads only when tapped. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
+A mobile-friendly news reader with a publisher-led editorial reading view. Zulse loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Supported third-party media loads near the viewport by default; switch to tap-to-load in Settings. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
+
+### Magazine reader and inline media (v24)
+
+- All three app layouts open the same redesigned editorial article view with a fixed reading toolbar, publisher masthead, headline, standfirst, byline, wide cover photo, captions, and generous reading typography. Recommendations follow the article rather than interrupt its opening.
+- Article photography is taken from RSS, public publisher metadata or genuine body images. Google preferred-source promotions, site icons and known advertising elements are excluded from cover selection, including old cached image URLs. The December 19, 2026 24sata Liverpool–Tottenham story was used to verify this correction.
+- **Magazine** in the persistent bottom toolbar retries public article extraction even for a short preview. **Web** opens the original publisher. If the site restricts access or provides only limited HTML, the magazine view uses available feed content and clearly labels the preview; it cannot force inaccessible or subscription content. On iOS, enable Settings → Apps → Safari → Reader → All Websites for automatic Safari Reader wherever supported. A web app cannot set that Safari preference itself.
+- Inline video/audio controls and allowlisted embeds (YouTube, Vimeo, X, Instagram, Facebook, TikTok, Dailymotion, JWPlayer and Sofascore) preserve available rich media. Providers may restrict embedding; every embed retains an original-media link. Embedded media is lazy-loaded close to view, without requesting autoplay. Settings → Article reader switches to manual loading for privacy/data usage.
+- The opening animation now uses uniform scaling, not separate width and height stretching. Closing retains the shared swipe/button trajectory and pauses media. Fixed reader chrome avoids large translucent overlays during scrolling. Reduced-motion preferences are respected.
 
 ### Editable library, mobile gestures and feed audit (v23)
 
@@ -27,7 +35,7 @@ tables are normalized; logos and metadata are kept separate from article text.
 The reader prefers an identifiable article-body element, falls back to
 Readability or other public prose containers, and uses the feed's supplied HTML
 when available. Lead images, captions, hyperlinks, data tables, supported
-video/audio, and tap-to-load social posts remain in the reading flow. A preview
+video/audio, and supported social posts remain in the reading flow. A preview
 is clearly identified and can be retried if the fetch is incomplete.
 Redirected articles use their final URL to resolve relative media and links.
 
