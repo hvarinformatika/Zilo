@@ -2,6 +2,13 @@
 
 A mobile-friendly news reader with a publisher-led editorial reading view. Zulse loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Supported third-party media loads near the viewport by default; switch to tap-to-load in Settings. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
 
+### Unified glass controls and article dismissal (v25)
+
+- The original main navigation is unchanged. The reader now uses a matching floating icon-and-label toolbar (Magazine, Save, Text, Share, Web), with theme-aware translucent material, outlines, highlights and clearly selected controls. Common app actions, topic selectors, source-management controls, and preferences share this glass treatment. Only floating chrome uses backdrop blur to avoid taxing long scrolling lists.
+- Back is a separate outlined glass button in the lower-left thumb area. It hides while the article scrolls in either direction and returns 700 ms after the final scroll event, without changing article dimensions or hiding the persistent action bar.
+- A completed right swipe anywhere in normal article content invokes the same full card-shrink animation as tapping Back, in Modern, Magazine and Mosaic. There is no separate finger-driven scale, shortened fade, or interrupted animation. Canceled and short swipes do not dismiss. Leftward article swipes still advance; home topic and source-row gestures remain unchanged. The extreme iOS browser edge gesture is controlled by Safari/the operating system; Zulse also reserves a narrow in-app swipe strip immediately inside the reader.
+- Verified by regression tests and a mobile Chromium touch simulation at 320px and 390px widths. The test compared actual animation keyframes and options for Back versus swipe in all layouts, checked the icon and label fit, saved state, and the scroll-idle Back button. Physical iOS Safari testing is still needed.
+
 ### Magazine reader and inline media (v24)
 
 - All three app layouts open the same redesigned editorial article view with a fixed reading toolbar, publisher masthead, headline, standfirst, byline, wide cover photo, captions, and generous reading typography. Recommendations follow the article rather than interrupt its opening.
