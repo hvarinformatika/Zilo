@@ -430,70 +430,66 @@ html[data-layout="mosaic"] .source-tray .tile > span.tile-title{font-size:11px;-
 @media(min-width:740px){#rd .cover{margin-inline:0;border-radius:4px}}
 @media(prefers-reduced-motion:reduce){#rd *,#rd{scroll-behavior:auto!important;animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
 
-/* v25: shared glass controls. Static reflections instead of per-card blur
-   preserve scrolling performance; only the floating chrome blurs its backdrop. */
-:root{--control-edge:color-mix(in srgb,var(--line) 75%,var(--ink) 25%);--control-fill:color-mix(in srgb,var(--s) 78%,var(--bg));--control-glint:linear-gradient(180deg,rgba(255,255,255,.19),rgba(255,255,255,.035) 44%,transparent 55%,rgba(0,0,0,.035));--control-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 2px 6px rgba(0,0,0,.045)}
-.chip,html[data-layout="magazine"] .chip,.sg,.wpl,.sheet-close,.ord button,.cr button,.srch .go,.done,.readerRetry,.orig,.layout-choice,.color-style,.color-action,.import-actions button,.import-actions label,.sheet .act,.sheet .act:first-of-type,.library-empty .act,.organizer-grip,.organizer-more,.directory-actions button,.directory-reorder button,.mag-feedback button,.reader-rating button,.mag-section,.mag-tune-options button,.mag-preference button,.sync-copy button,.mo,#selbar button,.aa button,#body .embed-card button{
-  background:var(--control-glint),var(--control-fill);border:1px solid var(--control-edge);box-shadow:var(--control-shadow)
+/* v26: quiet controls. Glass belongs to floating navigation and main
+   actions; secondary buttons keep their simpler, flat themed surfaces. */
+:root{--control-edge:color-mix(in srgb,var(--line) 86%,var(--ink) 14%);--control-fill:color-mix(in srgb,var(--s) 85%,var(--bg));--control-glint:linear-gradient(180deg,rgba(255,255,255,.09),transparent 55%)}
+.ib.glass,.fab.glass,.readerSources.glass{
+  background:var(--control-glint),color-mix(in srgb,var(--s) 86%,transparent);border:1px solid var(--control-edge);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent),0 3px 12px #0001
 }
-.chip,html[data-layout="magazine"] .chip,html[data-layout="mosaic"] .chip,.sg,.wpl,.cr button,.srch .go,.readerRetry{border-radius:99px}
-.chip.on,html[data-layout="magazine"] .chip.on,.sg.on,.wpl.on,.layout-choice.on,.color-action.on,.color-style.on,.done,.srch .go,.orig,.import-actions button,.import-actions label,.reader-rating button[aria-pressed="true"],.mag-feedback button[aria-pressed="true"],.mag-tune-options button[aria-pressed="true"],.mag-section[aria-current="page"],.directory-actions button,.sync-copy button,#selbar #selgo,#body .embed-card button{
-  background:var(--control-glint),var(--acc);border-color:color-mix(in srgb,var(--ac) 40%,var(--line));color:var(--onacc)
-}
-.chip.on,html[data-layout="magazine"] .chip.on{background:var(--control-glint),var(--secondary-container,var(--acc));color:var(--onsecondary-container,var(--onacc))}
-.cr button:not(.on){color:var(--onacc);background:var(--control-glint),var(--acc)}
-.cr button.on{color:var(--mute)}
-.sheet .act,.sheet .act:first-of-type{border-radius:15px;margin-block:5px;padding:13px 15px}
-.library-empty .act{border-radius:16px;margin-block:7px;text-align:center;padding:12px}.mo{min-width:36px;border-radius:99px;padding:3px 11px;font-size:16px;line-height:1.35}.mag-section{border-radius:14px}.mag-tune-options button,.mag-preference button,.directory-reorder button,.sync-copy button{border-radius:13px}.sheet .act.danger{color:#c24052}.manager-actions .act{margin:0;padding:10px 12px}
-.organizer-grip,.organizer-more{border-radius:12px;min-height:40px}
-.mag-feedback button{border-radius:13px;border-color:color-mix(in srgb,var(--line) 80%,transparent);box-shadow:none}
-.mag-feedback button[aria-pressed="true"]{border-color:var(--ac)}
-.ib.glass,.fab.glass,.readerSources.glass{background:var(--control-glint),color-mix(in srgb,var(--s) 83%,transparent);border:1px solid var(--control-edge);box-shadow:inset 0 1px 0 var(--gb),0 4px 12px #0001}
-.ib.glass,.fab.glass{backdrop-filter:blur(8px) saturate(135%);-webkit-backdrop-filter:blur(8px) saturate(135%)}
+.ib.glass,.fab.glass{-webkit-backdrop-filter:blur(8px) saturate(130%);backdrop-filter:blur(8px) saturate(130%)}
 #magazineSectionsButton{border-radius:22px}
 .sheet-close,.ib,.fab{border-radius:50%}
-@media (hover:hover){.sheet .act:hover,.chip:not(.on):hover,.sg:not(.on):hover{background:var(--control-glint),color-mix(in srgb,var(--ink) 8%,var(--s))}}
-/* Article controls follow the existing bottom navigation's icon/label pattern.
-   Keep the content viewport stable, and the back button separate and reachable. */
-#rd{--reader-bottom:calc(79px + env(safe-area-inset-bottom,0px))}
+/* Keep a subtle primary action and readable outlines without shiny rims. */
+.done{background:var(--control-glint),var(--acc)}
+.readerRetry{border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--s) 90%,var(--bg));box-shadow:none}
+.library-empty .act{border:1px solid var(--line);border-radius:13px;margin-block:7px;text-align:center;padding:12px}
+/* Centered, compact icon-only reader toolbar. Main navigation is untouched. */
+#rd{--reader-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+#rd:has(.back:not([hidden])){--reader-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
 #rd .tb{
-  left:auto;right:max(10px,env(safe-area-inset-right,0px),calc((100% - 690px)/2));
-  bottom:calc(env(safe-area-inset-bottom,0px) + 10px);width:min(336px,calc(100% - 80px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));
-  height:62px;padding:4px;gap:1px;border-radius:32px;border:1px solid var(--control-edge);
-  background:color-mix(in srgb,var(--s) 62%,transparent);box-shadow:inset 0 1px 0 var(--gb),0 5px 20px #0002;
-  -webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);overflow:visible
+  left:50%;right:auto;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);
+  width:min(256px,calc(100% - 32px));height:54px;padding:4px;gap:2px;justify-content:space-between;
+  border-radius:28px;border:1px solid var(--control-edge);
+  background:var(--control-glint),color-mix(in srgb,var(--s) 80%,transparent);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent),0 4px 16px #0002;
+  -webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);overflow:visible
 }
-#rd .tb::before,#rd .back::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.24),transparent 48%);pointer-events:none}
 #rd .tb button,#rd .tb a{
-  position:relative;flex:1 1 0;min-width:0;height:52px;padding:5px 1px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  color:var(--mute);border:1px solid transparent;border-radius:26px;font:700 10.5px/1.1 system-ui,sans-serif;letter-spacing:-.02em;text-decoration:none;touch-action:manipulation
+  position:relative;flex:1 1 0;min-width:44px;min-height:44px;height:44px;padding:0;
+  display:grid;place-items:center;color:var(--mute);border:0;border-radius:22px;text-decoration:none;touch-action:manipulation
 }
-#rd .tb button svg,#rd .tb a svg,#rd .back svg,.readerSources svg{display:block;width:23px;height:23px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-#rd .tb button span,#rd .tb a span,#rd .back span{display:block;white-space:nowrap;pointer-events:none}
-#rd .tb [data-reader-magazine]{background:var(--control-glint),var(--acc);color:var(--onacc);padding-inline:1px;border-color:color-mix(in srgb,var(--ac) 26%,transparent)}
-#rd .tb button[aria-pressed="true"]{color:var(--onacc);background:var(--control-glint),color-mix(in srgb,var(--acc) 75%,var(--s))}
+#rd .tb button svg,#rd .tb a svg,#rd .back svg,.readerSources svg{
+  display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;pointer-events:none
+}
+#rd .tb [data-reader-magazine]{
+  background:color-mix(in srgb,var(--ac) 12%,transparent);color:var(--ac);padding:0;border:0;box-shadow:none
+}
+#rd .tb [data-state="preview"]{box-shadow:none}
+#rd .tb [data-state="loading"]{opacity:.68}
+#rd .tb [data-state="restricted"]{color:var(--mute)}
+#rd .tb button[data-sv][aria-pressed="true"],#rd .tb button[aria-expanded="true"]{color:var(--ac)}
 #rd .tb button[data-sv][aria-pressed="true"] svg{fill:currentColor;stroke:currentColor}
-#rd .tb [data-state="preview"]{box-shadow:inset 0 0 0 1px var(--onacc)}
-#rd .tb [data-state="loading"]{opacity:.7}
-#rd .tb button:active,#rd .tb a:active{transform:scale(.94);background-color:var(--control-fill)}
+#rd .tb button:active,#rd .tb a:active{transform:scale(.94);background-color:color-mix(in srgb,var(--ink) 7%,transparent)}
 #rd .back{
   position:absolute;top:auto;left:max(12px,env(safe-area-inset-left,0px),calc((100% - 690px)/2));
-  bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:54px;height:54px;
-  border:1px solid var(--control-edge);border-radius:50%;background:var(--control-glint),color-mix(in srgb,var(--s) 72%,transparent);
-  box-shadow:inset 0 1px 0 var(--gb),0 5px 20px #0002;-webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);
-  color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 10px/1.05 system-ui,sans-serif;
-  transition:transform .28s cubic-bezier(.22,.8,.25,1),opacity .20s ease,visibility 0s;touch-action:manipulation
+  bottom:calc(env(safe-area-inset-bottom,0px) + 34px);width:44px;height:44px;
+  border:1px solid var(--control-edge);border-radius:50%;background:var(--control-glint),color-mix(in srgb,var(--s) 90%,transparent);
+  box-shadow:0 3px 10px #0001;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  color:var(--ink);display:grid;place-items:center;transition:transform .28s cubic-bezier(.22,.8,.25,1),opacity .20s ease,visibility 0s;touch-action:manipulation
 }
+#rd .back[hidden]{display:none}
 #rd .back svg{width:24px;height:24px;stroke-width:2}
 #rd .back.gone:not(:focus-visible){opacity:0;visibility:hidden;transform:scale(.65) translateY(18px);pointer-events:none;transition:opacity .18s ease,transform .28s cubic-bezier(.22,.8,.25,1),visibility 0s .28s}
 #rd .back:active{transform:scale(.94)}
-#rd .aa{bottom:calc(var(--reader-bottom) + 5px);border-color:var(--control-edge);box-shadow:0 6px 24px #0002}
+#rd .aa{bottom:calc(var(--reader-bottom) + 5px);border-color:var(--line);box-shadow:0 5px 16px #0002}
 #rd .readerSources{display:flex;align-items:center;gap:4px;right:9px;height:36px;top:calc(env(safe-area-inset-top,0px) + 8px);padding:0 10px;border-radius:99px;color:var(--ink)}
 .readerSources svg{width:16px;height:16px}
 #rd .readerTop{padding-inline:94px}
 #rd .reader-swipe-edge{position:absolute;z-index:2;left:0;top:var(--reader-top);bottom:var(--reader-bottom);width:16px;touch-action:none}
 #rd.moving .tb,#rd.moving .back,#rd.moving .readerSources{-webkit-backdrop-filter:none;backdrop-filter:none;background-color:var(--s)}
-@media(max-width:350px){#rd .tb{width:calc(100% - 72px);right:6px;gap:0;padding:3px}#rd .tb button,#rd .tb a{font-size:9.5px}#rd .back{left:8px;width:50px;height:50px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}#rd .tb button svg,#rd .tb a svg{width:21px;height:21px}}
+/* On very narrow screens the raised Back button sits entirely above the bar. */
+@media(max-width:374px){#rd .back{left:10px;bottom:calc(var(--reader-bottom) + 6px)}#rd:has(.back:not([hidden])) .art{padding-bottom:84px}}
 @media(prefers-reduced-transparency:reduce){#rd .tb,#rd .back,.ib.glass,.fab.glass{background-color:var(--s);-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style></head><body>
 <header id="hd"><button class="ib glass" id="magazineSectionsButton" data-mag-sections aria-label="Magazine sections" aria-expanded="false" hidden><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h10M4 19h16"/></svg><span>Sections</span></button><span id="ht">Today</span><div class="hb"><button class="ib glass" id="sourceDirectoryButton" data-source-directory aria-label="Source directory" hidden><svg viewBox="0 0 24 24"><path d="M9 5h11M9 12h11M9 19h11"/><circle cx="4" cy="5" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="19" r="1"/></svg></button><button class="ib glass" data-set aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div></header>
@@ -623,7 +619,7 @@ async function wallPalette(file){
 }
 const DK={midnight:{bg:"#0B0F1E",s:"#151B30",line:"#262E4A",ink:"#EEF1FA",mute:"#9AA3C2"},black:{bg:"#000000",s:"#121214",line:"#26262A",ink:"#F4F4F5",mute:"#9B9BA3"},graphite:{bg:"#1C1C1E",s:"#2C2C2E",line:"#3A3A3C",ink:"#F2F2F7",mute:"#A1A1A6"}};
 const LT={cool:{bg:"#F2F4F8",s:"#FFFFFF",line:"#DDE1EC",ink:"#0F1630",mute:"#5B6482"},paper:{bg:"#F4EFE6",s:"#FFFBF4",line:"#E3DACA",ink:"#2A2118",mute:"#7A6C58"},white:{bg:"#FFFFFF",s:"#F5F5F7",line:"#E5E5EA",ink:"#111111",mute:"#6E6E73"}};
-let S={paletteSyncCode:"",paletteSyncEnabled:false,paletteSyncRevision:"",paletteSyncLast:0,paletteSource:null,colorStyle:"tonal",seed:null,wallColors:[],colorOrigin:"preset",layout:"modern",sourceTopic:"All",feedOrder:[],taste:{sources:{},topics:{},votes:{},sourcePrefs:{},topicPrefs:{}},v:"home",f:"All",fs:20,serif:true,inlineMedia:true,saved:{},pref:{},hide:{},mode:"auto",lt:"dyn",dk:"dyn",hue:265,w:0,rd:"hide",read:{},order:[],setup:0,subs:[],off:{},useBundled:false,topics:[],libraryVersion:0,readCutoff:0,feedMigration:0};
+let S={paletteSyncCode:"",paletteSyncEnabled:false,paletteSyncRevision:"",paletteSyncLast:0,paletteSource:null,colorStyle:"tonal",seed:null,wallColors:[],colorOrigin:"preset",layout:"modern",sourceTopic:"All",feedOrder:[],taste:{sources:{},topics:{},votes:{},sourcePrefs:{},topicPrefs:{}},v:"home",f:"All",fs:20,serif:true,inlineMedia:true,readerBack:true,saved:{},pref:{},hide:{},mode:"auto",lt:"dyn",dk:"dyn",hue:265,w:0,rd:"hide",read:{},order:[],setup:0,subs:[],off:{},useBundled:false,topics:[],libraryVersion:0,readCutoff:0,feedMigration:0};
 let existingProfile=false;try{const old=JSON.parse(localStorage.getItem("zulse")||"{}");existingProfile=!!old&&Object.keys(old).length>0;Object.assign(S,old);if(existingProfile&&old.useBundled===undefined)S.useBundled=true}catch(e){}
 if(!["modern","magazine","mosaic"].includes(S.layout))S.layout="modern";if(S.layout!=="modern"&&S.v==="src")S.v="home";
 if(!S.taste||typeof S.taste!=="object")S.taste={};for(const k of ["sources","topics","votes","sourcePrefs","topicPrefs"])if(!S.taste[k]||typeof S.taste[k]!=="object"||Array.isArray(S.taste[k]))S.taste[k]={};
@@ -634,7 +630,7 @@ S.feedOrder=Array.isArray(S.feedOrder)?[...new Set(S.feedOrder.filter(x=>typeof 
 if(typeof S.paletteSyncCode!=="string"||!(/^[a-f0-9]{64}$/).test(S.paletteSyncCode)){S.paletteSyncCode="";S.paletteSyncEnabled=false}if(typeof S.paletteSyncRevision!=="string")S.paletteSyncRevision="";S.paletteSyncLast=Number(S.paletteSyncLast)||0;
 if(S.lt==="cool"&&S.dk==="midnight"){S.lt="dyn";S.dk="dyn"}
 if(S.lt!=="dyn"&&!LT[S.lt])S.lt="dyn";if(S.dk!=="dyn"&&!DK[S.dk])S.dk="dyn";if(!Number.isFinite(S.hue))S.hue=265;S.hue=wrapHue(S.hue);if(!Object.hasOwn(COLOR_STYLES,S.colorStyle))S.colorStyle="tonal";S.seed=validSeed(S.seed);S.wallColors=Array.isArray(S.wallColors)?S.wallColors.map(validSeed).filter(Boolean).slice(0,5):[];if(S.w)S.colorOrigin="wallpaper";if(!["preset","wallpaper","custom"].includes(S.colorOrigin))S.colorOrigin="preset";if(!["hide","dim","show"].includes(S.rd))S.rd="hide";if(!S.read||typeof S.read!=="object")S.read={};if(!Array.isArray(S.order))S.order=[];if(!Array.isArray(S.subs))S.subs=[];if(!S.off||typeof S.off!=="object")S.off={};
-const persist=()=>{try{localStorage.setItem("zulse",JSON.stringify({layout:S.layout,sourceTopic:S.sourceTopic,taste:S.taste,feedOrder:S.feedOrder,colorStyle:S.colorStyle,seed:S.seed,wallColors:S.wallColors,colorOrigin:S.colorOrigin,paletteSyncCode:S.paletteSyncCode,paletteSyncEnabled:S.paletteSyncEnabled,paletteSyncRevision:S.paletteSyncRevision,paletteSyncLast:S.paletteSyncLast,paletteSource:S.paletteSource,fs:S.fs,serif:S.serif,inlineMedia:S.inlineMedia,saved:S.saved,pref:S.pref,hide:S.hide,mode:S.mode,lt:S.lt,dk:S.dk,hue:S.hue,w:S.w,rd:S.rd,read:S.read,readCutoff:S.readCutoff,feedMigration:S.feedMigration,order:S.order,setup:S.setup,subs:S.subs,off:S.off,useBundled:S.useBundled,topics:S.topics,libraryVersion:S.libraryVersion}))}catch(e){}};
+const persist=()=>{try{localStorage.setItem("zulse",JSON.stringify({layout:S.layout,sourceTopic:S.sourceTopic,taste:S.taste,feedOrder:S.feedOrder,colorStyle:S.colorStyle,seed:S.seed,wallColors:S.wallColors,colorOrigin:S.colorOrigin,paletteSyncCode:S.paletteSyncCode,paletteSyncEnabled:S.paletteSyncEnabled,paletteSyncRevision:S.paletteSyncRevision,paletteSyncLast:S.paletteSyncLast,paletteSource:S.paletteSource,fs:S.fs,serif:S.serif,inlineMedia:S.inlineMedia,readerBack:S.readerBack,saved:S.saved,pref:S.pref,hide:S.hide,mode:S.mode,lt:S.lt,dk:S.dk,hue:S.hue,w:S.w,rd:S.rd,read:S.read,readCutoff:S.readCutoff,feedMigration:S.feedMigration,order:S.order,setup:S.setup,subs:S.subs,off:S.off,useBundled:S.useBundled,topics:S.topics,libraryVersion:S.libraryVersion}))}catch(e){}};
 let CM={};
 function theme(){
   const dk=S.mode==="dark"||(S.mode==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches),p=themePalette(S,dk);
@@ -1216,7 +1212,7 @@ function switchLayout(layout){
   selOff();S.layout=layout;S.v="home";magazinePublisher="";if(layout==="mosaic"&&!FO().some(x=>x.n===S.sourceTopic))S.sourceTopic="All";
   persist();theme();viewCache.clear();viewY.clear();mountedView=null;scrollTo(0,0);lastY=0;VER++;draw(false);replaceSheet(setHTML(),true);
 }
-const VERSION="v25";
+const VERSION="v26";
 function colorSettings(){
   const current=validSeed(S.seed)||seedForHue(S.hue),dk=!!S.isDark,style=S.colorStyle;
   const styles=Object.entries(COLOR_STYLES).map(([key,v])=>{
@@ -1336,7 +1332,7 @@ function chooseColorSeed(seed,origin){
 }
 function setHTML(){
   const seg=(k,a)=>a.map(([v,l])=>`<button class="sg ${S[k]===v?"on":""}" data-${k}="${v}">${l}</button>`).join("");
-  return `<div class="sheet glass"><b>Sources</b><button class="act" data-add>Add sources…</button><button class="act" data-ord>Manage topics &amp; subscriptions</button><button class="act" data-export-opml>Export OPML</button><button class="act" data-refresh-feeds>Refresh feeds</button><b>App layout</b>${layoutChoices()}${S.layout==="magazine"?'<button class="act" data-recommendations>Personalization</button>':""}<b>Appearance</b><div class="seg">${seg("mode",[["auto","Auto"],["light","Light"],["dark","Dark"]])}</div>${colorSettings()}<p class="palette-note">Dynamic surfaces follow your theme color. Fixed light and dark surfaces keep their chosen tone.</p><b>Light style</b><div class="seg">${seg("lt",[["dyn","Dynamic"],["cool","Cool"],["paper","Paper"],["white","White"]])}</div><b>Dark style</b><div class="seg">${seg("dk",[["dyn","Dynamic"],["midnight","Midnight"],["black","Black"],["graphite","Graphite"]])}</div><b>Article reader</b><button class="act" data-inline-media>Inline media: ${S.inlineMedia!==false?"On":"Tap to load"}</button><p class="note">Magazine view loads public text and supported videos or posts. Web opens the publisher; Safari Reader can be enabled in iPhone Settings → Apps → Safari → Reader.</p><b>Read stories before refresh</b><div class="seg">${seg("rd",[["hide","Hide"],["dim","Dim"],["show","Show"]])}</div><p class="note">Refreshing removes read stories in every layout. Saved articles stay.</p><button class="act" data-clr>Clear read history</button><p class="ver">Zulse ${VERSION}</p><button class="done" data-cl>Done</button></div>`;
+  return `<div class="sheet glass"><b>Sources</b><button class="act" data-add>Add sources…</button><button class="act" data-ord>Manage topics &amp; subscriptions</button><button class="act" data-export-opml>Export OPML</button><button class="act" data-refresh-feeds>Refresh feeds</button><b>App layout</b>${layoutChoices()}${S.layout==="magazine"?'<button class="act" data-recommendations>Personalization</button>':""}<b>Appearance</b><div class="seg">${seg("mode",[["auto","Auto"],["light","Light"],["dark","Dark"]])}</div>${colorSettings()}<p class="palette-note">Dynamic surfaces follow your theme color. Fixed light and dark surfaces keep their chosen tone.</p><b>Light style</b><div class="seg">${seg("lt",[["dyn","Dynamic"],["cool","Cool"],["paper","Paper"],["white","White"]])}</div><b>Dark style</b><div class="seg">${seg("dk",[["dyn","Dynamic"],["midnight","Midnight"],["black","Black"],["graphite","Graphite"]])}</div><b>Article reader</b><button class="act" data-inline-media>Inline media: ${S.inlineMedia!==false?"On":"Tap to load"}</button><button class="act" data-reader-back>Article Back button: ${S.readerBack!==false?"Show":"Gesture only"}</button><p class="note">Magazine view loads public text and supported videos or posts. Web opens the publisher; Safari Reader can be enabled in iPhone Settings → Apps → Safari → Reader.</p><b>Read stories before refresh</b><div class="seg">${seg("rd",[["hide","Hide"],["dim","Dim"],["show","Show"]])}</div><p class="note">Refreshing removes read stories in every layout. Saved articles stay.</p><button class="act" data-clr>Clear read history</button><p class="ver">Zulse ${VERSION}</p><button class="done" data-cl>Done</button></div>`;
 }
 const RD=$("#rd"),MN=$("#main"),SC=$("#sc"),P=$("#ptr"),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
 let closing=false,readerHistoryPending=false,OPENED=[],ORG=null,openedAt=0,g=null,WEL=false,pt=null,toastT=0,undoFn=null;
@@ -1842,13 +1838,13 @@ function updateEditorial(a,data){
   const status=$("#readStatus"),retry=$("#retryArticle");
   status.textContent=data.restricted?"Publisher access is restricted · showing available preview":data.preview?"Magazine preview · full text may be available at the publisher":"";
   if(retry)retry.hidden=!data.preview||data.restricted;
-  const mag=$("#readerMagazine");if(mag){mag.dataset.state=data.restricted?"restricted":data.preview?"preview":"full";mag.setAttribute("aria-label","Retry magazine extraction");}
+  const mag=$("#readerMagazine");if(mag){mag.dataset.state=data.restricted?"restricted":data.preview?"preview":"full";mag.setAttribute("aria-label","Retry magazine extraction");mag.setAttribute("title","Retry magazine extraction");}
 }
 function addEnclosure(a){
   const B=$("#body"),m=a.media;if(!B||!m?.url||B.querySelector("video,audio"))return;const u=safeURL(m.url,a.link);if(!u)return;
   const el=document.createElement(m.type.startsWith("video/")?"video":"audio");el.src=u;el.controls=true;el.preload="none";el.setAttribute("playsinline","");B.prepend(el);
 }
-// Reader actions use the same icon-over-label convention as the main tabs.
+// Reader actions use compact icons, with accessible names and hover labels.
 function readerIcon(name){
   const icons={
     back:'<path d="m15 5-7 7 7 7"/>',
@@ -1862,12 +1858,11 @@ function readerIcon(name){
   return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${icons[name]||""}</svg>`;
 }
 function readerToolbar(a){
-  const saved=!!S.saved[a.id],link=esc(a.link);
-  return `<div class="tb glass" role="toolbar" aria-label="Article actions"><button id="readerMagazine" data-reader-magazine data-state="loading" aria-label="Magazine view">${readerIcon("magazine")}<span>Magazine</span></button><button data-sv aria-pressed="${saved}" aria-label="${saved?"Remove from Saved":"Save article"}">${readerIcon("save")}<span>${saved?"Saved":"Save"}</span></button><button data-aa aria-expanded="false" aria-controls="readerAppearance" aria-label="Reading appearance">${readerIcon("text")}<span>Text</span></button><button data-sh aria-label="Share article">${readerIcon("share")}<span>Share</span></button><a href="${link}" target="_blank" rel="noopener noreferrer" aria-label="Open publisher website">${readerIcon("web")}<span>Web</span></a></div>`;
+  const saved=!!S.saved[a.id],link=esc(a.link),saveLabel=saved?"Remove from Saved":"Save article";
+  return `<div class="tb glass" role="toolbar" aria-label="Article actions"><button id="readerMagazine" data-reader-magazine data-state="loading" aria-label="Magazine view" title="Magazine view">${readerIcon("magazine")}</button><button data-sv aria-pressed="${saved}" aria-label="${saveLabel}" title="${saveLabel}">${readerIcon("save")}</button><button data-aa aria-expanded="false" aria-controls="readerAppearance" aria-label="Reading appearance" title="Reading appearance">${readerIcon("text")}</button><button data-sh aria-label="Share article" title="Share article">${readerIcon("share")}</button><a href="${link}" target="_blank" rel="noopener noreferrer" aria-label="Open publisher website" title="Open publisher website">${readerIcon("web")}</a></div>`;
 }
 function syncReaderSave(button,saved){
-  button.setAttribute("aria-pressed",String(saved));button.setAttribute("aria-label",saved?"Remove from Saved":"Save article");
-  const label=button.querySelector("span");if(label)label.textContent=saved?"Saved":"Save";
+  const label=saved?"Remove from Saved":"Save article";button.setAttribute("aria-pressed",String(saved));button.setAttribute("aria-label",label);button.setAttribute("title",label);
 }
 function toggleReaderAppearance(force){
   const aa=$(".aa"),b=$("[data-aa]");if(!aa||!b)return;
@@ -1891,7 +1886,7 @@ async function openR(a,srcEl,dir,ctx){
   let origin="";try{origin=new URL(a.link).origin}catch(e){}
   const directEmbed=embedInfo(a.link),directVideo=!!directEmbed,card=srcEl&&srcEl.closest(".card,.hero,.tile"),cardImg=imgOf(card),firstImage=photoCandidate(a.leadImg,a.link)||photoCandidate(a.img,a.link)||photoCandidate(cardImg?.currentSrc||cardImg?.src,a.link),firstHQ=hq(firstImage,1440)||firstImage;
   const tray=sourceTray(a);
-  RD.innerHTML=`<div class="rs" id="rs"><article class="art ${S.serif?"serif":""}" style="--fs:${S.fs}px"><div class="pb"><span class="lg">${esc(a.src[0])}${origin?`<img src="${esc(origin)}/favicon.ico" alt="" onerror="this.remove()">`:""}</span><div class="publine"><span class="pn">${esc(a.src)}</span><span class="pf">${esc(a.f)}</span></div></div><h1>${esc(a.t)}</h1><p class="dek" id="dek" hidden></p><div class="by"><strong id="author">${esc(a.author||"")}</strong><span id="articleDate">${esc(articleDate(a.dateUnknown?0:a.ts))}</span></div><figure class="cover${firstImage?"":" no"}" id="cv"><img alt="" decoding="async" referrerpolicy="no-referrer"${firstImage?` fetchpriority="high" src="${esc(firstHQ)}"`:""}></figure><p class="leadCaption" id="leadCaption"></p><p class="readStatus" id="readStatus" role="status">${directVideo?"":"Loading story…"}</p><button type="button" class="readerRetry" id="retryArticle" data-retry-article hidden>Retry full article</button><div id="body">${a.sum?`<p>${esc(a.sum)}</p>`:""}</div>${S.layout==="magazine"?ratingButtons(a,true):""}<div id="more"><a class="orig" href="${esc(a.link)}" target="_blank" rel="noopener noreferrer">Read at ${esc(a.src)}</a></div></article></div><div class="readerTop"><span>${esc(a.src)}</span></div><div id="pg"></div><div class="reader-swipe-edge" aria-hidden="true"></div><button class="back glass" data-x aria-label="Back">${readerIcon("back")}<span>Back</span></button><div class="aa glass" id="readerAppearance"><button data-s="-1">A−</button><button data-s="1">A+</button><button data-ser>${S.serif?"Sans":"Serif"}</button><button data-th>◐</button></div>${readerToolbar(a)}${tray}${tray?`<button class="readerSources glass" data-source-tray aria-expanded="false" aria-controls="sourceTray">${readerIcon("source")}<span>Source</span></button>`:""}`;
+  RD.innerHTML=`<div class="rs" id="rs"><article class="art ${S.serif?"serif":""}" style="--fs:${S.fs}px"><div class="pb"><span class="lg">${esc(a.src[0])}${origin?`<img src="${esc(origin)}/favicon.ico" alt="" onerror="this.remove()">`:""}</span><div class="publine"><span class="pn">${esc(a.src)}</span><span class="pf">${esc(a.f)}</span></div></div><h1>${esc(a.t)}</h1><p class="dek" id="dek" hidden></p><div class="by"><strong id="author">${esc(a.author||"")}</strong><span id="articleDate">${esc(articleDate(a.dateUnknown?0:a.ts))}</span></div><figure class="cover${firstImage?"":" no"}" id="cv"><img alt="" decoding="async" referrerpolicy="no-referrer"${firstImage?` fetchpriority="high" src="${esc(firstHQ)}"`:""}></figure><p class="leadCaption" id="leadCaption"></p><p class="readStatus" id="readStatus" role="status">${directVideo?"":"Loading story…"}</p><button type="button" class="readerRetry" id="retryArticle" data-retry-article hidden>Retry full article</button><div id="body">${a.sum?`<p>${esc(a.sum)}</p>`:""}</div>${S.layout==="magazine"?ratingButtons(a,true):""}<div id="more"><a class="orig" href="${esc(a.link)}" target="_blank" rel="noopener noreferrer">Read at ${esc(a.src)}</a></div></article></div><div class="readerTop"><span>${esc(a.src)}</span></div><div id="pg"></div><div class="reader-swipe-edge" aria-hidden="true"></div><button class="back glass" data-x aria-label="Back" title="Back"${S.readerBack===false?" hidden":""}>${readerIcon("back")}</button><div class="aa glass" id="readerAppearance"><button data-s="-1">A−</button><button data-s="1">A+</button><button data-ser>${S.serif?"Sans":"Serif"}</button><button data-th>◐</button></div>${readerToolbar(a)}${tray}${tray?`<button class="readerSources glass" data-source-tray aria-expanded="false" aria-controls="sourceTray">${readerIcon("source")}<span>Source</span></button>`:""}`;
 
   const im=$("#cv img");im.onerror=()=>{if(!active())return;if(firstImage&&im.getAttribute("src")===firstHQ&&firstHQ!==firstImage){im.src=firstImage;return}$("#cv")?.classList.add("no")};const resizeCover=()=>{const cv=$("#cv");if(!active()||!cv||!im.naturalHeight||!im.naturalWidth||$("#rs").scrollTop>80)return;const ratio=Math.max(.85,Math.min(2.4,im.naturalWidth/im.naturalHeight));cv.style.setProperty("--cover-ratio",ratio)};im.addEventListener("load",resizeCover);if(im.complete)resizeCover();
   if(!was){readerHistoryPending=false;history.pushState({r:1},"");openedAt=Date.now();const r=card&&card.getBoundingClientRect();if(r&&r.width>0)zoomIn(r,card);else{RD.classList.add("open");slide(0,false);RD.offsetWidth;slide(1,true)}}
@@ -2317,7 +2312,7 @@ sheetGrip.addEventListener("pointerup",e=>{
 });
 sheetGrip.addEventListener("pointercancel",resetSheetDrag);
 sheetGrip.addEventListener("lostpointercapture",()=>{if(sheetDrag)resetSheetDrag()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#set").classList.contains("on")){e.preventDefault();shut()}});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if($("#set").classList.contains("on")){e.preventDefault();shut()}else if(typeof RD!=="undefined"&&RD.classList.contains("open")&&!document.fullscreenElement){e.preventDefault();back()}});
 
 // Drag a stable pointer-captured handle, move a placeholder, and commit only
 // when released. The ghost is separate from scrollable sheet content.
@@ -2479,6 +2474,7 @@ document.addEventListener("click",e=>{
   else if(t.hasAttribute("data-sv")){const a=S.cur;if(S.saved[a.id])delete S.saved[a.id];else S.saved[a.id]=a;syncReaderSave(t,!!S.saved[a.id]);persist()}
   else if(d.loadEmbed){loadEmbed(t)}
   else if(d.inlineMedia!==undefined){S.inlineMedia=S.inlineMedia===false;persist();replaceSheet(setHTML(),true)}
+  else if(d.readerBack!==undefined){S.readerBack=S.readerBack===false;persist();replaceSheet(setHTML(),true)}
   else if(d.aa!==undefined){toggleSourceTray(false);toggleReaderAppearance()}
   else if(t.hasAttribute("data-sh")){const a=S.cur;if(navigator.share)navigator.share({title:a.t,url:a.link}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(a.link)}
   else if(d.set!==undefined)sheet(setHTML());

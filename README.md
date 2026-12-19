@@ -2,6 +2,12 @@
 
 A mobile-friendly news reader with a publisher-led editorial reading view. Zulse loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Supported third-party media loads near the viewport by default; switch to tap-to-load in Settings. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
 
+### Quiet glass reader toolbar (v26)
+
+- The shared reader toolbar is compact, centered and icon-only. Magazine, Save, Text, Share and Web retain accessible names and tooltips; Magazine no longer has a bright preview outline. Saved articles use a filled bookmark and the theme accent.
+- The small Back icon sits higher at the bottom-left, separate from the toolbar, and retains its scroll-idle behavior. Settings → Article reader → Article Back button switches between Show and Gesture only. Escape and browser history also return from an article. The v25 closing animation and all main navigation gestures are unchanged.
+- Secondary controls return to simple flat themed surfaces and subtle outlines. Glass is reserved for floating primary controls and navigation, with a much softer highlight in the reader.
+
 ### Unified glass controls and article dismissal (v25)
 
 - The original main navigation is unchanged. The reader now uses a matching floating icon-and-label toolbar (Magazine, Save, Text, Share, Web), with theme-aware translucent material, outlines, highlights and clearly selected controls. Common app actions, topic selectors, source-management controls, and preferences share this glass treatment. Only floating chrome uses backdrop blur to avoid taxing long scrolling lists.

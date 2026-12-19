@@ -20,14 +20,20 @@ assert.match(html,/state==="preview"\|\|state==="full"&&!directVideo\)loadConten
 assert.match(html,/readerEmbedObserver=new IntersectionObserver/);
 assert.match(html,/!x.closest\("\.embed-card"\)/);
 assert.match(html,/\.rs\{inset:var\(--reader-top\) 0 var\(--reader-bottom\)/);
-assert.match(html,/<a href="\$\{link\}" target="_blank" rel="noopener noreferrer" aria-label="Open publisher website">/);
-// Reader actions retain their icon/label structure, saved state and external link.
+assert.match(html,/<a href="\$\{link\}" target="_blank" rel="noopener noreferrer" aria-label="Open publisher website" title="Open publisher website">/);
+// Icon-only actions keep accessible names, titles, saved state and external link.
 context.S={saved:{a:{id:"a"}}};context.esc=x=>String(x);vm.runInContext(js.slice(js.indexOf('function readerIcon('),js.indexOf('function toggleReaderAppearance(')),context);
 const toolbar=vm.runInContext('readerToolbar({id:"a",link:"https://example.test/article"})',context);
 assert.equal((toolbar.match(/<svg /g)||[]).length,5);
-for(const label of ['Magazine','Saved','Text','Share','Web'])assert.ok(toolbar.includes('<span>'+label+'</span>'));
+for(const label of ['Magazine view','Remove from Saved','Reading appearance','Share article','Open publisher website'])assert.ok(toolbar.includes('aria-label="'+label+'"'));
+assert.doesNotMatch(toolbar,/<span>/);
 assert.match(toolbar,/data-sv aria-pressed="true"/);assert.match(toolbar,/class="tb glass" role="toolbar"/);
 assert.match(html,/class="back glass" data-x aria-label="Back"/);
+assert.match(html,/S.readerBack===false\?" hidden":""/);
+assert.match(html,/readerBack:S.readerBack/);
+assert.match(html,/data-reader-back>Article Back button/);
+assert.match(html,/#rd \.tb\{\s*left:50%;right:auto;transform:translateX\(-50%\)/);
+assert.match(html,/#rd \.back\[hidden\]\{display:none\}/);
 assert.match(html,/#rd \.back\.gone:not\(:focus-visible\)/);
 let handler,attempts=0;
 const sandbox={process:{env:{}},console,URL,URLSearchParams,Buffer,TextDecoder,AbortSignal,__dirname:process.cwd(),require:x=>x==='http'?{createServer:fn=>{handler=fn;return {listen(){}}}}:x==='dns'?{promises:{lookup:async()=>[{address:'93.184.216.34'}]}}:require(x),fetch:async(url)=>{
