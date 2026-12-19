@@ -4,7 +4,7 @@ const classes=new Set(),props={},events={},docEvents={};let now=0;
 const panel={classList:{add(x){classes.add(x)},remove(x){classes.delete(x)},contains(x){return classes.has(x)}},style:{setProperty(k,v){props[k]=v},removeProperty(k){delete props[k]}},setAttribute(k,v){this[k]=v}};
 const frame={style:{transform:''},offsetHeight:650,offsetWidth:320};const host={scrollTop:0,innerHTML:'',addEventListener(){}};
 const grip={addEventListener(n,f){events[n]=f},setPointerCapture(){}};
-const nodes={'#set':panel,'#sheetFrame':frame,'#sheetHost':host,'#sheetGrip':grip};
+const nodes={'#set':panel,'#sheetFrame':frame,'#sheetHost':host,'#sheetGrip':grip,'#main':{addEventListener(){}}};
 const ctx={$:q=>nodes[q],document:{activeElement:null,addEventListener(n,f){docEvents[n]=f}},performance:{now:()=>now},natureRun:0,natureBusy:false,WEL:false,DIRTY:false,Math};
 vm.createContext(ctx);vm.runInContext(js.slice(js.indexOf('let sheetOpener='),js.indexOf('let magazineGesture=')),ctx);
 vm.runInContext('sheet("settings")',ctx);assert.ok(classes.has('on'));assert.equal(panel['aria-hidden'],'false');assert.equal(host.innerHTML,'settings');

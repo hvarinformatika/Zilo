@@ -4,6 +4,14 @@ Formerly Zulse. **v27** changes the app’s display name, install title, package
 
 A mobile-friendly news reader with a publisher-led editorial reading view. Zilo loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Supported third-party media loads near the viewport by default; switch to tap-to-load in Settings. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
 
+### Shared reading state, scoped refresh and healthier feeds (v28)
+
+- Hide / Dim / Show is a single persisted preference, applied to all three layouts and every visible instance of a read story. A normal layout or tab switch never clears reading history. Pulling down or reselecting the active For You / Top Stories / Home tab clears previously read stories globally and reloads feeds. Saved items are retained.
+- In Mosaic, pull right from the first 48 px of an individual shelf while it is at its leftmost position, then release after 64 px. A compact, accessible refresh button on each shelf offers the same action. Only that publisher is fetched and its prior read stories cleared; other shelves retain scroll offsets and read state. A failed refresh retains cached content. Vertical pull-to-refresh still refreshes the entire feed.
+- Organizing topics and sources uses directional gesture locking, long-press cancellation, swipe progress and final-position detection. Swiping left opens a removal confirmation rather than deleting; dragging handles and normal scrolling remain separate. Reader settings use consistent segmented controls.
+- Empty or failed feeds with no cached stories no longer occupy shelves. Subscriptions remain in the manager and can be retried. The optional bulk starter excludes feeds which could not be verified; restricted publishers with uncertain availability are still labeled in Discover. Guardian Sport uses a verified official feed mirror with a direct endpoint fallback. Old CNN, Reuters, ATP Tour and MotoGP RSS addresses migrate to clearly labeled, verified Google News alternatives. No saved stories or personalized source list are erased.
+- Feed checks: [v28 audit (2026-12-19)](docs/feed-audit-v28-2026-12-19.csv). The 236 initial requests included 204 XML feeds containing entries (one was stale), one valid empty feed, 21 HTTP 403 responses, 6 HTTP 404 responses and 4 HTTP 503 responses. Four of the 236 were Guardian candidate probes; the audit adds the working Guardian mirror and HuffPost World section. The 403/503 results do not prove a publisher ended its feed. Live availability from the deployment server can differ.
+
 ### Quiet glass reader toolbar (v26)
 
 - The shared reader toolbar is compact, centered and icon-only. Magazine, Save, Text, Share and Web retain accessible names and tooltips; Magazine no longer has a bright preview outline. Saved articles use a filled bookmark and the theme accent.
@@ -258,5 +266,7 @@ Feedly requires an approved OAuth client and API access. Register the callback `
 Never commit provider credentials or access tokens to GitHub. On an installed iOS web app, OAuth redirects may open Safari; if the consent flow cannot return to the same web session, use Safari for the import or import OPML directly in the installed app.
 
 ## Regression check
+
+Run node tests/refresh.test.cjs for shared read preferences, per-source cutoff, Guardian fallback, topic swipe thresholds, empty shelves and tab reselect refresh.
 
 Run `node tests/editorial.test.cjs`, `node tests/motion.test.cjs`, `node tests/layouts.test.cjs`, `node tests/theme.test.cjs`, `node tests/palette-sync.test.cjs`, `node tests/shortcut-link.test.cjs`, `node tests/sheets.test.cjs`, `node tests/feeds.test.cjs`, and `node tests/library.test.cjs` from the repository root to verify the article markup safeguards, image matching and proxy fallback behavior.

@@ -31,7 +31,7 @@ assert.match(toolbar,/data-sv aria-pressed="true"/);assert.match(toolbar,/class=
 assert.match(html,/class="back glass" data-x aria-label="Back"/);
 assert.match(html,/S.readerBack===false\?" hidden":""/);
 assert.match(html,/readerBack:S.readerBack/);
-assert.match(html,/data-reader-back>Article Back button/);
+assert.match(html,/data-reader-back="show" aria-pressed=/);
 assert.match(html,/#rd \.tb\{\s*left:50%;right:auto;transform:translateX\(-50%\)/);
 assert.match(html,/#rd \.back\[hidden\]\{display:none\}/);
 assert.match(html,/#rd \.back\.gone:not\(:focus-visible\)/);

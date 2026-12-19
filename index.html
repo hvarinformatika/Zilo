@@ -293,6 +293,16 @@ html[data-layout="mosaic"] .tile .tile-publisher{position:relative;align-self:fl
 #nav button[hidden],.cr[hidden],.ch[hidden]{display:none!important}
 html:not([data-layout="modern"]) #nav{width:min(190px,calc(100% - 128px))}
 html:not([data-layout="modern"]) #nav .ind{width:calc((100% - 8px)/2)}
+.setting-label{display:block;color:var(--mute);font-size:13px;font-weight:650;margin:10px 0 7px}
+.source-row-head{display:flex;align-items:center;gap:6px;min-height:33px;padding:0 12px}
+html[data-layout="mosaic"] .source-row-head b.source-heading{flex:1;min-width:0;padding:0}
+.source-row-status{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.source-refresh{display:grid;place-items:center;flex:none;width:36px;height:34px;color:var(--mute);touch-action:manipulation}
+.source-refresh svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.src[data-pulling] .source-row-status,.src[aria-busy="true"] .source-row-status{color:var(--ac)}
+.src[data-pulling="ready"] .source-refresh,.src[aria-busy="true"] .source-refresh{color:var(--ac)}
+.src[aria-busy="true"] .source-refresh svg{animation:rot .8s linear infinite}
+@media (prefers-reduced-motion:reduce){.src[aria-busy="true"] .source-refresh svg{animation:none}}
 .organizer-title{font:800 21px/1.2 "Bricolage Grotesque",system-ui,sans-serif;margin:0 0 8px;overflow-wrap:anywhere}
 .organizer-help{font-size:13px;color:var(--mute);margin:0 0 13px}
 .organizer-back{font-weight:750;color:var(--ac);padding:4px 0 14px;min-height:44px}
@@ -311,6 +321,8 @@ html:not([data-layout="modern"]) #nav .ind{width:calc((100% - 8px)/2)}
 .organizer-row{padding:0;display:block;overflow:hidden;background:var(--acc)}
 .organizer-face{display:flex;align-items:center;gap:4px;padding:3px 6px 3px 12px;min-height:53px;background:var(--s);border-radius:12px;position:relative;touch-action:pan-y;transition:transform .19s ease-out}
 .organizer-row.swiping .organizer-face{transition:none}
+.organizer-face .organizer-label{touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.organizer-row[data-swipe-ready]::before{font-weight:900}
 .organizer-row[data-swipe="remove"]{background:#b53d4e;color:white}
 .organizer-row[data-swipe]::before{content:"Edit";position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-start;padding:0 12px;font-size:13px;font-weight:800;color:var(--onacc)}
 .organizer-row[data-swipe="remove"]::before{content:"Remove";justify-content:flex-end;color:#fff}
@@ -619,18 +631,19 @@ async function wallPalette(file){
 }
 const DK={midnight:{bg:"#0B0F1E",s:"#151B30",line:"#262E4A",ink:"#EEF1FA",mute:"#9AA3C2"},black:{bg:"#000000",s:"#121214",line:"#26262A",ink:"#F4F4F5",mute:"#9B9BA3"},graphite:{bg:"#1C1C1E",s:"#2C2C2E",line:"#3A3A3C",ink:"#F2F2F7",mute:"#A1A1A6"}};
 const LT={cool:{bg:"#F2F4F8",s:"#FFFFFF",line:"#DDE1EC",ink:"#0F1630",mute:"#5B6482"},paper:{bg:"#F4EFE6",s:"#FFFBF4",line:"#E3DACA",ink:"#2A2118",mute:"#7A6C58"},white:{bg:"#FFFFFF",s:"#F5F5F7",line:"#E5E5EA",ink:"#111111",mute:"#6E6E73"}};
-let S={paletteSyncCode:"",paletteSyncEnabled:false,paletteSyncRevision:"",paletteSyncLast:0,paletteSource:null,colorStyle:"tonal",seed:null,wallColors:[],colorOrigin:"preset",layout:"modern",sourceTopic:"All",feedOrder:[],taste:{sources:{},topics:{},votes:{},sourcePrefs:{},topicPrefs:{}},v:"home",f:"All",fs:20,serif:true,inlineMedia:true,readerBack:true,saved:{},pref:{},hide:{},mode:"auto",lt:"dyn",dk:"dyn",hue:265,w:0,rd:"hide",read:{},order:[],setup:0,subs:[],off:{},useBundled:false,topics:[],libraryVersion:0,readCutoff:0,feedMigration:0};
+let S={paletteSyncCode:"",paletteSyncEnabled:false,paletteSyncRevision:"",paletteSyncLast:0,paletteSource:null,colorStyle:"tonal",seed:null,wallColors:[],colorOrigin:"preset",layout:"modern",sourceTopic:"All",feedOrder:[],taste:{sources:{},topics:{},votes:{},sourcePrefs:{},topicPrefs:{}},v:"home",f:"All",fs:20,serif:true,inlineMedia:true,readerBack:true,saved:{},pref:{},hide:{},mode:"auto",lt:"dyn",dk:"dyn",hue:265,w:0,rd:"hide",read:{},order:[],setup:0,subs:[],off:{},useBundled:false,topics:[],libraryVersion:0,readCutoff:0,sourceReadCutoff:{},feedMigration:0};
 let existingProfile=false;try{const old=JSON.parse(localStorage.getItem("zulse")||"{}");existingProfile=!!old&&Object.keys(old).length>0;Object.assign(S,old);if(existingProfile&&old.useBundled===undefined)S.useBundled=true}catch(e){}
 if(!["modern","magazine","mosaic"].includes(S.layout))S.layout="modern";if(S.layout!=="modern"&&S.v==="src")S.v="home";
 if(!S.taste||typeof S.taste!=="object")S.taste={};for(const k of ["sources","topics","votes","sourcePrefs","topicPrefs"])if(!S.taste[k]||typeof S.taste[k]!=="object"||Array.isArray(S.taste[k]))S.taste[k]={};
 if(typeof S.sourceTopic!=="string")S.sourceTopic="All";
 S.readCutoff=Number(S.readCutoff)||0;
+if(!S.sourceReadCutoff||typeof S.sourceReadCutoff!=="object"||Array.isArray(S.sourceReadCutoff))S.sourceReadCutoff={};
 S.topics=Array.isArray(S.topics)?S.topics.filter(x=>typeof x==="string"):[];
 S.feedOrder=Array.isArray(S.feedOrder)?[...new Set(S.feedOrder.filter(x=>typeof x==="string"))]:[];
 if(typeof S.paletteSyncCode!=="string"||!(/^[a-f0-9]{64}$/).test(S.paletteSyncCode)){S.paletteSyncCode="";S.paletteSyncEnabled=false}if(typeof S.paletteSyncRevision!=="string")S.paletteSyncRevision="";S.paletteSyncLast=Number(S.paletteSyncLast)||0;
 if(S.lt==="cool"&&S.dk==="midnight"){S.lt="dyn";S.dk="dyn"}
 if(S.lt!=="dyn"&&!LT[S.lt])S.lt="dyn";if(S.dk!=="dyn"&&!DK[S.dk])S.dk="dyn";if(!Number.isFinite(S.hue))S.hue=265;S.hue=wrapHue(S.hue);if(!Object.hasOwn(COLOR_STYLES,S.colorStyle))S.colorStyle="tonal";S.seed=validSeed(S.seed);S.wallColors=Array.isArray(S.wallColors)?S.wallColors.map(validSeed).filter(Boolean).slice(0,5):[];if(S.w)S.colorOrigin="wallpaper";if(!["preset","wallpaper","custom"].includes(S.colorOrigin))S.colorOrigin="preset";if(!["hide","dim","show"].includes(S.rd))S.rd="hide";if(!S.read||typeof S.read!=="object")S.read={};if(!Array.isArray(S.order))S.order=[];if(!Array.isArray(S.subs))S.subs=[];if(!S.off||typeof S.off!=="object")S.off={};
-const persist=()=>{try{localStorage.setItem("zulse",JSON.stringify({layout:S.layout,sourceTopic:S.sourceTopic,taste:S.taste,feedOrder:S.feedOrder,colorStyle:S.colorStyle,seed:S.seed,wallColors:S.wallColors,colorOrigin:S.colorOrigin,paletteSyncCode:S.paletteSyncCode,paletteSyncEnabled:S.paletteSyncEnabled,paletteSyncRevision:S.paletteSyncRevision,paletteSyncLast:S.paletteSyncLast,paletteSource:S.paletteSource,fs:S.fs,serif:S.serif,inlineMedia:S.inlineMedia,readerBack:S.readerBack,saved:S.saved,pref:S.pref,hide:S.hide,mode:S.mode,lt:S.lt,dk:S.dk,hue:S.hue,w:S.w,rd:S.rd,read:S.read,readCutoff:S.readCutoff,feedMigration:S.feedMigration,order:S.order,setup:S.setup,subs:S.subs,off:S.off,useBundled:S.useBundled,topics:S.topics,libraryVersion:S.libraryVersion}))}catch(e){}};
+const persist=()=>{try{localStorage.setItem("zulse",JSON.stringify({layout:S.layout,sourceTopic:S.sourceTopic,taste:S.taste,feedOrder:S.feedOrder,colorStyle:S.colorStyle,seed:S.seed,wallColors:S.wallColors,colorOrigin:S.colorOrigin,paletteSyncCode:S.paletteSyncCode,paletteSyncEnabled:S.paletteSyncEnabled,paletteSyncRevision:S.paletteSyncRevision,paletteSyncLast:S.paletteSyncLast,paletteSource:S.paletteSource,fs:S.fs,serif:S.serif,inlineMedia:S.inlineMedia,readerBack:S.readerBack,saved:S.saved,pref:S.pref,hide:S.hide,mode:S.mode,lt:S.lt,dk:S.dk,hue:S.hue,w:S.w,rd:S.rd,read:S.read,readCutoff:S.readCutoff,sourceReadCutoff:S.sourceReadCutoff,feedMigration:S.feedMigration,order:S.order,setup:S.setup,subs:S.subs,off:S.off,useBundled:S.useBundled,topics:S.topics,libraryVersion:S.libraryVersion}))}catch(e){}};
 let CM={};
 function theme(){
   const dk=S.mode==="dark"||(S.mode==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches),p=themePalette(S,dk);
@@ -651,10 +664,20 @@ try{ITEMS=JSON.parse(localStorage.getItem("zulse-items")||"{}");KEY=localStorage
 const col=FC;
 const FO=()=>{const o=S.order||[];return [...FOLD].sort((a,b)=>{const x=o.indexOf(a.n),y=o.indexOf(b.n);return (x<0?999:x)-(y<0?999:y)||FOLD.indexOf(a)-FOLD.indexOf(b)})};
 const readAt=id=>Number(S.read[id])||0;
-const clearedRead=id=>readAt(id)>0&&readAt(id)<=S.readCutoff;
-const vis=a=>!S.hide[a.id]&&!clearedRead(a.id)&&!(S.rd==="hide"&&readAt(a.id));const rdc=a=>S.rd==="dim"&&readAt(a.id)&&!clearedRead(a.id)?" rd":"";
-function clearReadOnRefresh(now=Date.now()){S.readCutoff=Math.max(S.readCutoff||0,now);persist();VER++}
-function manualRefresh(){clearReadOnRefresh();refreshFeedView();return load(true)}
+const clearedRead=(id,url)=>readAt(id)>0&&readAt(id)<=Math.max(S.readCutoff||0,Number(S.sourceReadCutoff?.[url])||0);
+const vis=a=>!S.hide[a.id]&&!clearedRead(a.id,a.feedURL)&&!(S.rd==="hide"&&readAt(a.id));
+const rdc=a=>S.rd==="dim"&&readAt(a.id)&&!clearedRead(a.id,a.feedURL)?" rd":"";
+function setReadMode(mode){if(!["hide","dim","show"].includes(mode))return;S.rd=mode;persist();VER++}
+function clearSourceReads(url,now=Date.now()){if(!S.sourceReadCutoff)S.sourceReadCutoff={};S.sourceReadCutoff[url]=Math.max(Number(S.sourceReadCutoff[url])||0,now);persist();VER++}
+function clearReadOnRefresh(now=Date.now()){S.readCutoff=Math.max(S.readCutoff||0,now);S.sourceReadCutoff={};persist();VER++}
+let manualRefreshPromise=null;
+function manualRefresh(){
+  if(manualRefreshPromise)return manualRefreshPromise;
+  clearReadOnRefresh();refreshFeedView();
+  const result=load(true);
+  if(!result?.then)return result;
+  return manualRefreshPromise=result.finally(()=>{manualRefreshPromise=null});
+}
 const ago=t=>{if(!t)return"";const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" d ago"};
 function hq(raw,target=1200){
   const valid=safeURL(raw);if(!valid)return "";
@@ -705,7 +728,14 @@ function canonicalFeedURL(raw){
   const valid=safeURL(raw);if(!valid)return "";const u=new URL(valid),h=u.hostname.toLowerCase(),path=u.pathname.replace(/\/$/,"");
   if((h==="bleacherreport.com"||h==="www.bleacherreport.com")&&path==="/articles/feed"||h==="feeds.bleacherreport.com"&&path==="/articles")return "https://feeds.bleacherreport.com/articles";
   if(["sports.espn.go.com","espn.go.com","www.espn.com","espn.com"].includes(h)&&/^\/espn\/rss\/(?:[a-z0-9]+\/)?news$/i.test(path))return "https://www.espn.com"+path;
+  if(/^(?:feeds\.(?:theguardian|guardian)\.(?:com|co\.uk)|www\.theguardian\.com)$/.test(h)&&/^\/(?:theguardian\/)?(?:uk\/)?sport\/rss$/i.test(path))return "https://feeds.theguardian.com/theguardian/uk/sport/rss";
   const aliases={
+  "http://rss.cnn.com/rss/cnn_topstories.rss": "https://news.google.com/rss/search?q=when:7d+site:cnn.com&hl=en-US&gl=US&ceid=US:en",
+  "https://rss.cnn.com/rss/cnn_topstories.rss": "https://news.google.com/rss/search?q=when:7d+site:cnn.com&hl=en-US&gl=US&ceid=US:en",
+  "http://feeds.reuters.com/reuters/topNews?irpc=69": "https://news.google.com/rss/search?q=when:7d+site:reuters.com&hl=en-US&gl=US&ceid=US:en",
+  "https://www.motogp.com/en/news/rss": "https://news.google.com/rss/search?q=when:7d+site:motogp.com&hl=en-US&gl=US&ceid=US:en",
+  "https://www.atpworldtour.com/en/media/rss-feed/xml-feed": "https://news.google.com/rss/search?q=when:7d+site:atptour.com&hl=en-US&gl=US&ceid=US:en",
+
   "http://feeds.guardian.co.uk/theguardian/sport/rss": "https://www.theguardian.com/uk/sport/rss",
   "https://feeds.guardian.co.uk/theguardian/world/rss": "https://feeds.theguardian.com/theguardian/world/rss",
   "https://www.skysports.com/rss/0,20514,11095,00.xml": "https://www.skysports.com/rss/11095",
@@ -770,20 +800,21 @@ function canonicalFeedURL(raw){
 }
 function canonicalFeedRecord(f){
   const url=canonicalFeedURL(f.url);
-  return {...f,url,name:url==="https://feeds.bleacherreport.com/articles"&&f.url!==url?"Bleacher Report":url==="https://feeds.macrumors.com/MacRumors-Front"&&/iOS Blog|iPhone Blog/i.test(f.name)?"MacRumors":f.name};
+  return {...f,url,name:url&&url!==f.url&&url.startsWith("https://news.google.com/rss/search?")&&!/via Google News/i.test(f.name)?f.name+" (via Google News)":url==="https://feeds.bleacherreport.com/articles"&&f.url!==url?"Bleacher Report":url==="https://feeds.macrumors.com/MacRumors-Front"&&/iOS Blog|iPhone Blog/i.test(f.name)?"MacRumors":f.name};
 }
 function migrateFeedSources(){
   const raw=[...BASE.flatMap(fo=>fo.feeds),...S.subs],groups=new Map();
   const prior=Number(S.feedMigration)===1?previousFeedURL:u=>u;
   for(const f of raw){const url=canonicalFeedURL(f.url);if(!url)continue;if(!groups.has(url))groups.set(url,[]);groups.get(url).push(prior(f.url)||f.url)}
-  if(Number(S.feedMigration)<2){
+  if(Number(S.feedMigration)<3){
     for(const [url,old] of groups){
       if(S.off[url]||old.every(x=>S.off[x]))S.off[url]=1;
-      for(const x of old)if(x!==url){if(!ITEMS[url]?.length&&ITEMS[x]?.length)ITEMS[url]=ITEMS[x].map(a=>({...a,src:url==="https://feeds.bleacherreport.com/articles"?"Bleacher Report":a.src}));delete S.off[x];delete ITEMS[x]}
+      for(const x of old)if(x!==url){if(!ITEMS[url]?.length&&ITEMS[x]?.length)ITEMS[url]=ITEMS[x].filter(a=>!url.startsWith("https://news.google.com/rss/search?")||!a.ts||Date.now()-a.ts<60*864e5).map(a=>({...a,src:url==="https://feeds.bleacherreport.com/articles"?"Bleacher Report":a.src,feedURL:url}));delete S.off[x];delete ITEMS[x]}
     }
     // A cached v22 redirect may differ from the literal old OPML address.
     for(const x of Object.keys(ITEMS)){const url=canonicalFeedURL(x);if(url&&url!==x){if(!ITEMS[url]?.length)ITEMS[url]=ITEMS[x];delete ITEMS[x]}}
-    S.feedOrder=[...new Set((S.feedOrder||[]).map(canonicalFeedURL).filter(Boolean))];S.feedMigration=2;
+    S.feedOrder=[...new Set((S.feedOrder||[]).map(canonicalFeedURL).filter(Boolean))];S.feedMigration=3;
+    if(S.sourceReadCutoff){const cutoffs={};for(const [raw,t] of Object.entries(S.sourceReadCutoff)){const url=canonicalFeedURL(raw);if(url)cutoffs[url]=Math.max(cutoffs[url]||0,Number(t)||0)}S.sourceReadCutoff=cutoffs}
   }
   const seen=new Set();
   BASE=BASE.map(fo=>({...fo,feeds:fo.feeds.map(canonicalFeedRecord).filter(f=>f.url&&!seen.has(f.url)&&seen.add(f.url))})).filter(fo=>fo.feeds.length);
@@ -846,6 +877,15 @@ function feedImage(n,hd,base,lead=false){
   }
   return pickImage(candidates,lead?1200:600);
 }
+const GUARDIAN_SPORT_FEED="https://feeds.theguardian.com/theguardian/uk/sport/rss";
+async function fetchFeed(fd,fo,fresh=false,defer=false){
+  const fetchParse=async url=>{const data=await api(url,0,null,false,fresh);if(defer&&LOADED)await new Promise(r=>window.requestIdleCallback?requestIdleCallback(r,{timeout:250}):setTimeout(r,0));return parse(data,fd,fo)};
+  try{
+    const rows=await fetchParse(fd.url);
+    if(rows.length||fd.url!==GUARDIAN_SPORT_FEED)return rows;
+  }catch(e){if(fd.url!==GUARDIAN_SPORT_FEED||window.BADKEY)throw e}
+  return fetchParse("https://www.theguardian.com/uk/sport/rss");
+}
 function parse(t,fd,fo){
   const d=new DOMParser().parseFromString(t,"text/xml");if(d.querySelector("parsererror")||!["rss","feed","rdf"].includes(d.documentElement?.localName.toLowerCase()))throw Error("Not an RSS or Atom feed");
   const previous=new Map((ITEMS[fd.url]||[]).map(a=>[a.id,a]));
@@ -860,10 +900,12 @@ function parse(t,fd,fo){
     const rejected=stripPromotions(hd,link);
     const en=n.getElementsByTagName("enclosure")[0],img=articlePhoto(feedImage(n,hd,link),link,rejected)||articlePhoto(previous.get(link)?.img,link,rejected)||articlePhoto(thumbnailMemo.get(link),link,rejected),leadImg=articlePhoto(feedImage(n,hd,link,true),link,rejected)||articlePhoto(previous.get(link)?.leadImg,link,rejected)||img;
     const author=q(n,"dc:creator")||q(n,"author"),type=en&&en.getAttribute("type")||"",media=en&&/^(video|audio)\//.test(type)?{url:safeURL(en.getAttribute("url"),link),type}:null;
-    return{id:link||q(n,"title"),t:dec(dec(q(n,"title"))).replace(/\s+/g," ").trim(),link,ts,dateUnknown:!published,img,leadImg,author,media,fh:hd.body.innerHTML.slice(0,60000),sum:dec((hd.body.textContent||"").replace(/\s+/g," ").trim().slice(0,300)),src:fd.name,f:fo};
+    return{id:link||q(n,"title"),t:dec(dec(q(n,"title"))).replace(/\s+/g," ").trim(),link,ts,dateUnknown:!published,img,leadImg,author,media,fh:hd.body.innerHTML.slice(0,60000),sum:dec((hd.body.textContent||"").replace(/\s+/g," ").trim().slice(0,300)),src:fd.name,f:fo,feedURL:fd.url};
   }).filter(a=>a.t&&a.link);
 }
 let pendingFresh=null;
+const feedRequests=new Map(),sourceRefreshes=new Map();
+function beginFeedRequest(url){const ticket=(feedRequests.get(url)||0)+1;feedRequests.set(url,ticket);return ticket}
 function load(fresh=false){
   if(fresh&&LP){if(!pendingFresh)pendingFresh=LP.catch(()=>{}).then(()=>{pendingFresh=null;return load(true)});return pendingFresh}
   return LP||(LP=loadRun(fresh).finally(()=>{LP=null}))
@@ -874,14 +916,15 @@ async function loadRun(fresh=false){
   const jobs=[],generation=loadGeneration;FO().forEach(fo=>orderedFeeds(fo).forEach(fd=>jobs.push([fo.n,fd])));
   let i=0,done=0,statAt=0;lastRun=Date.now();window.BADKEY=false;
   if(!jobs.length){LOADED=true;VER++;refreshFeedView();setStat("");return}
-  const w=async()=>{while(i<jobs.length&&generation===loadGeneration){const[fo,fd]=jobs[i++];
-    try{const xml=await api(fd.url,0,null,false,fresh);if(generation!==loadGeneration)return;if(LOADED)await new Promise(r=>window.requestIdleCallback?requestIdleCallback(r,{timeout:250}):setTimeout(r,0));if(generation!==loadGeneration)return;const parsed=parse(xml,fd,fo);ITEMS[fd.url]=parsed;setHealth(fd.url,feedState(parsed),{count:parsed.length})}catch(e){if(generation!==loadGeneration)return;ITEMS[fd.url]=ITEMS[fd.url]||[];setHealth(fd.url,"error")}
+  const w=async()=>{while(i<jobs.length&&generation===loadGeneration){const[fo,fd]=jobs[i++],ticket=beginFeedRequest(fd.url);
+    try{const parsed=await fetchFeed(fd,fo,fresh,true);if(generation!==loadGeneration)return;if(feedRequests.get(fd.url)===ticket){ITEMS[fd.url]=parsed;setHealth(fd.url,feedState(parsed),{count:parsed.length})}}catch(e){if(generation!==loadGeneration)return;if(feedRequests.get(fd.url)===ticket){ITEMS[fd.url]=ITEMS[fd.url]||[];setHealth(fd.url,"error")}}
     done++;if(Date.now()-statAt>250||done===jobs.length){setStat("Updating "+done+"/"+jobs.length);statAt=Date.now()}
     if(done===jobs.length||(!LOADED&&done>=Math.min(12,jobs.length))){const first=!LOADED;LOADED=true;VER++;refreshFeedView(first)}}};
   await Promise.all(Array.from({length:6},w));if(generation!==loadGeneration)return;
-  const storeItems=()=>{try{localStorage.setItem("zulse-items",JSON.stringify(ITEMS,(k,v)=>k==="fh"?undefined:v))}catch(e){}};if(window.requestIdleCallback)requestIdleCallback(storeItems,{timeout:1500});else setTimeout(storeItems,100);
+  scheduleItemSave();
   setStat(window.BADKEY?"Wrong access key. Pull down to retry":"Updated "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}));
 }
+function scheduleItemSave(){const storeItems=()=>{try{localStorage.setItem("zulse-items",JSON.stringify(ITEMS,(k,v)=>k==="fh"?undefined:v))}catch(e){}};if(window.requestIdleCallback)requestIdleCallback(storeItems,{timeout:1500});else setTimeout(storeItems,100)}
 function all(){const o=[];FOLD.forEach(fo=>fo.feeds.forEach(fd=>{if(ITEMS[fd.url])o.push(...ITEMS[fd.url])}));o.forEach(a=>REG[a.id]=a);return o}
 const bgi=(a,hi)=>{
   const thumb=photoCandidate(a.img,a.link),lead=photoCandidate(a.leadImg,a.link),original=hi?(lead||thumb):(thumb||lead);if(!original)return "";const url=hq(original,hi?1200:650),fallback=url!==original?original:hi&&thumb!==original?thumb:"";
@@ -1031,7 +1074,7 @@ async function auditSubscriptions(topic=null){
   try{await Promise.all(Array.from({length:Math.min(4,feeds.length)},async()=>{while(i<feeds.length){const f=feeds[i++];setHealth(f.url,"checking");try{const result=await checkAddress(f.url);setHealth(f.url,result.state,result);if(result.state==="ok")passed++;else other++}catch(e){setHealth(f.url,"error");failed++}}}));toast(passed+" current · "+other+" empty/stale · "+failed+" unavailable")}
   finally{healthAudit=false}
 }
-const STARTER_STALE=new Set(["https://www.huffpost.com/section/front-page/feed", "http://rss.cnn.com/rss/cnn_topstories.rss", "https://www.motogp.com/en/news/rss"]);
+const STARTER_STALE=new Set(["http://feeds.huffingtonpost.com/huffingtonpost/LatestNews", "http://feeds.ign.com/ign/news", "http://feeds.iphonehacks.com/iphonehacks", "https://adria.ign.com/feed.xml", "https://gizmodo.com/rss", "https://gizmodo.com/tag/nintendo/index.xml", "https://lifehacker.com/feed", "https://mashable.com/feeds/rss/entertainment", "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml", "https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml", "https://www.cnet.com/rss/news/", "https://www.huffpost.com/section/front-page/feed", "https://www.ign.com/rss/articles/feed", "https://www.nintendolife.com/feed", "https://www.nytimes.com/athletic/rss/football/", "https://www.nytimes.com/athletic/rss/mlb/", "https://www.nytimes.com/athletic/rss/nba/", "https://www.nytimes.com/athletic/rss/news/", "https://www.nytimes.com/athletic/rss/nfl/", "https://www.nytimes.com/athletic/rss/nhl/", "https://www.nytimes.com/athletic/rss/premier-league/", "https://www.purexbox.com/feed", "https://www.pushsquare.com/feed", "https://www.spin.com/feed"]);
 function starterFeeds(){return BASE.flatMap(fo=>fo.feeds.filter(f=>!STARTER_STALE.has(f.url)).map(f=>({...f,folder:fo.n})))}
 function starterHTML(){
   const all=starterFeeds();
@@ -1047,7 +1090,7 @@ function jumpToMosaicFeed(topic,url){
   if(S.sourceTopic!=="All"&&S.sourceTopic!==topic){S.sourceTopic=topic;persist()}
   draw(false);
   const row=[...document.querySelectorAll("#main [data-source-row]")].find(el=>el.dataset.sourceRow===url&&el.dataset.sourceFolder===topic);
-  if(row){row.scrollIntoView({block:"start",behavior:"instant"});lastY=scrollY}
+  if(row){row.scrollIntoView({block:"start",behavior:"instant"});lastY=scrollY}else{toast("No stories available · retrying source");refreshOneSource(url)}
 }
 function sourceTopicChips(){
   const topics=["All",...FO().map(x=>x.n)];
@@ -1068,7 +1111,7 @@ function mosaicTile(a,opts={}){
   return `<button class="tile${isTray?"":rdc(a)}" ${isTray?`data-tray-story="${id}"`:`data-o="${id}"`} ${current?'aria-current="true" disabled':""} aria-label="${full}" title="${full}" style="background:linear-gradient(150deg,${col(fo)},#0F1630 140%)">${a.img?bgi(a):`<span class="mosaic-initial" aria-hidden="true">${esc((a.src||"?")[0])}</span>`}${opts.publisher?`<span class="tile-publisher">${esc(a.src)}</span>`:""}<span class="tile-title">${esc(mosaicHeadline(a.t,isTray?44:48))}</span></button>`;
 }
 function sourceShelfTitle(fd,n){
-  return `<b class="source-heading">${esc(fd.name)}</b>`;
+  return `<div class="source-row-head"><b class="source-heading">${esc(fd.name)}</b><span class="source-row-status" aria-live="polite"></span><button class="source-refresh" data-refresh-source="${esc(fd.url)}" aria-label="Refresh ${esc(fd.name)}" title="Refresh this source"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg></button></div>`;
 }
 // Optional highlights are Zilo's addition: a compact set of fresh, varied
 // stories, grouped into browsable topic shelves instead of the Modern feed.
@@ -1125,26 +1168,71 @@ function home(){
   }
   return h+"</div>";
 }
+function sourceRowElement(url){return [...document.querySelectorAll("#main [data-source-row]")].find(row=>row.dataset.sourceRow===url)}
+function sourceRowFeedback(row,state,text){
+  if(!row)return;
+  if(state==="loading")row.setAttribute("aria-busy","true");else row.removeAttribute("aria-busy");
+  if(state==="pulling"||state==="ready")row.dataset.pulling=state;else delete row.dataset.pulling;
+  const status=row.querySelector(".source-row-status"),button=row.querySelector(".source-refresh");if(status)status.textContent=text||"";if(button)button.disabled=state==="loading";
+}
+function updateSourceRow(url,fo,fd){
+  if(RD.classList.contains("open")||SEL){refreshFeedView();return}
+  const row=sourceRowElement(url);
+  if(S.layout!=="mosaic"||S.v!=="home"||!row){refreshFeedView();return}
+  const markup=sourceRowHTML(fd,fo),group=row.closest(".source-group");
+  if(!markup){row.remove();if(group&&!group.querySelector(".src"))group.remove();if(!document.querySelector("#main .src"))refreshFeedView()}
+  else{const node=document.createElement("template");node.innerHTML=markup;const replacement=node.content.firstElementChild;row.replaceWith(replacement);sourceScroll.set("mosaic|"+fo+"|"+url,0);hydrateSourceRow(replacement);sourceRowFeedback(replacement,"done","Updated");setTimeout(()=>{if(replacement.isConnected&&!sourceRefreshes.has(url))sourceRowFeedback(replacement,"","")},1600)}
+  // Leave other source shelves mounted and preserve their independent scroll offsets.
+  const entry=viewCache.get("home");if(entry)entry.key=viewKey("home");
+}
+function refreshOneSource(url){
+  if(sourceRefreshes.has(url))return sourceRefreshes.get(url);
+  const group=FO().find(fo=>fo.feeds.some(f=>f.url===url)),fd=group?.feeds.find(f=>f.url===url);if(!fd)return;
+  if(manualRefreshPromise)return manualRefreshPromise;
+  const row=sourceRowElement(url),started=Date.now(),ticket=beginFeedRequest(url);
+  sourceRowFeedback(row,"loading","Refreshing…");
+  const task=(async()=>{
+    try{
+      const parsed=await fetchFeed(fd,group.n,true);
+      if(feedRequests.get(url)!==ticket||!FO().some(fo=>fo.feeds.some(f=>f.url===url)))return;
+      const current=FO().find(fo=>fo.feeds.some(f=>f.url===url)),feed=current.feeds.find(f=>f.url===url);parsed.forEach(a=>{a.src=feed.name;a.f=current.n;a.feedURL=url});
+      ITEMS[url]=parsed;setHealth(url,feedState(parsed),{count:parsed.length});clearSourceReads(url,started);scheduleItemSave();updateSourceRow(url,current.n,feed);
+      if(!parsed.length)toast(feed.name+" · no stories available");
+    }catch(e){if(feedRequests.get(url)===ticket){setHealth(url,"error");sourceRowFeedback(sourceRowElement(url),"","Retry");toast(fd.name+" · could not refresh. Kept cached stories.")}}
+    finally{sourceRefreshes.delete(url);const visible=sourceRowElement(url);if(visible?.getAttribute("aria-busy")==="true")sourceRowFeedback(visible,"","")}
+  })();
+  sourceRefreshes.set(url,task);return task;
+}
 function emptySourceLabel(url){
   if(feedHealth.get(url)?.state==="error")return "Feed unavailable · pull to retry";
   return ITEMS[url]?(ITEMS[url].length?"All caught up":"No stories right now"):"Loading…";
 }
+// Hide failed/empty rows after a fetch; do not unsubscribe from the source.
+function showSourceRow(url){return !!ITEMS[url]?.length||(!Object.hasOwn(ITEMS,url)&&!feedHealth.has(url))}
+function sourceRowHTML(fd,fo){
+  if(!showSourceRow(fd.url))return "";
+  const n=(ITEMS[fd.url]||[]).filter(vis).length,anchor=S.layout==="mosaic"?` data-source-row="${esc(fd.url)}" data-source-folder="${esc(fo)}"`:"";
+  return `<div class="src"${anchor}${n?` data-u="${esc(fd.url)}" data-fo="${esc(fo)}"`:""}>${S.layout==="mosaic"?sourceShelfTitle(fd,n):`<b>${esc(fd.name)}</b>`}${n?'<div class="strip"></div>':`<div class="note">${emptySourceLabel(fd.url)}</div>`}</div>`;
+}
 function srcs(){
   if(!FO().some(fo=>fo.feeds.length))return emptyLibrary();
-  let h=`<div class="sources">`;all();
-  FO().filter(fo=>S.layout!=="mosaic"||!S.sourceTopic||S.sourceTopic==="All"||S.sourceTopic===fo.n).forEach(fo=>{h+=`<div class="fold"><i style="background:${col(fo.n)}"></i>${esc(fo.n)}</div>`;
-    orderedFeeds(fo).forEach(fd=>{const n=(ITEMS[fd.url]||[]).filter(vis).length,anchor=S.layout==="mosaic"?` data-source-row="${esc(fd.url)}" data-source-folder="${esc(fo.n)}"`:"";
-      h+=n?`<div class="src"${anchor} data-u="${esc(fd.url)}" data-fo="${esc(fo.n)}">${S.layout==="mosaic"?sourceShelfTitle(fd,n):`<b>${esc(fd.name)}</b>`}<div class="strip"></div></div>` :`<div class="src"${anchor}>${S.layout==="mosaic"?sourceShelfTitle(fd,n):`<b>${esc(fd.name)}</b>`}<div class="note">${emptySourceLabel(fd.url)}</div></div>`})});
-  return h+"</div>";
+  let h="";all();
+  FO().filter(fo=>S.layout!=="mosaic"||!S.sourceTopic||S.sourceTopic==="All"||S.sourceTopic===fo.n).forEach(fo=>{
+    const rows=orderedFeeds(fo).map(fd=>sourceRowHTML(fd,fo.n)).join("");
+    if(rows)h+=`<div class="source-group"><div class="fold"><i style="background:${col(fo.n)}"></i>${esc(fo.n)}</div>${rows}</div>`;
+  });
+  return h?`<div class="sources">${h}</div>`:`<p class="empty">No stories available. Pull down to retry or manage subscriptions.</p><div class="chips"><button class="chip" data-ord>Manage subscriptions</button></div>`;
+}
+function hydrateSourceRow(row){
+  const fo=row.dataset.fo,strip=row.querySelector(".strip");if(!strip)return;
+  const key=(S.layout==="mosaic"?"mosaic|":S.layout==="magazine"?"magazine|":"")+fo+"|"+row.dataset.u;
+  strip.innerHTML=(ITEMS[row.dataset.u]||[]).filter(vis).slice(0,10).map(a=>S.layout==="mosaic"?mosaicTile(a,{topic:fo}):`<button class="tile${rdc(a)}" data-o="${esc(a.id)}" aria-label="${esc(a.t)}" style="background:linear-gradient(150deg,${col(fo)},#0F1630 140%)">${bgi(a)}<span>${esc(short(a.t))}</span></button>`).join("");
+  strip.scrollLeft=sourceScroll.get(key)||0;watchThumbnails(strip);
+  strip.addEventListener("scroll",()=>sourceScroll.set(key,Math.max(0,strip.scrollLeft)),{passive:true});
 }
 function hydrate(){
   if(IO)IO.disconnect();
-  IO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting||!e.target.isConnected)return;IO.unobserve(e.target);
-    const fo=e.target.dataset.fo;
-    const strip=e.target.querySelector(".strip"),key=(S.layout==="mosaic"?"mosaic|":S.layout==="magazine"?"magazine|":"")+e.target.dataset.fo+"|"+e.target.dataset.u;
-    strip.innerHTML=(ITEMS[e.target.dataset.u]||[]).filter(vis).slice(0,10).map(a=>S.layout==="mosaic"?mosaicTile(a,{topic:fo}):`<button class="tile${rdc(a)}" data-o="${esc(a.id)}" aria-label="${esc(a.t)}" style="background:linear-gradient(150deg,${col(fo)},#0F1630 140%)">${bgi(a)}<span>${esc(short(a.t))}</span></button>`).join("");
-    strip.scrollLeft=sourceScroll.get(key)||0;watchThumbnails(strip);
-    strip.addEventListener("scroll",()=>sourceScroll.set(key,Math.max(0,strip.scrollLeft)),{passive:true})}),{rootMargin:"320px 0px"});
+  IO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting||!e.target.isConnected)return;IO.unobserve(e.target);hydrateSourceRow(e.target)}),{rootMargin:"320px 0px"});
   document.querySelectorAll(".src[data-u]").forEach(n=>{if(!n.querySelector(".strip").childElementCount)IO.observe(n)});
 }
 function saved(){
@@ -1166,6 +1254,13 @@ function makeView(v){
 }
 function warmViews(){
   clearTimeout(warmTimer);warmTimer=setTimeout(()=>{const work=()=>{if(RD.classList.contains("open")||S.layout!=="modern")return;const v=S.v==="src"?"home":"src";if(viewCache.get(v)?.key!==viewKey(v))makeView(v)};if(window.requestIdleCallback)requestIdleCallback(work,{timeout:1000});else work()},150);
+}
+function tapTab(v){
+  if(v==="home"&&v===(tabWanted||S.v)&&S.v===v){
+    scrollTo(0,0);viewY.set("home",0);lastY=0;NV.classList.remove("hid");FB.classList.remove("gone");
+    manualRefresh();return;
+  }
+  activateTab(v);
 }
 function activateTab(v){
   if(!tabOrder().includes(v)||v===(tabWanted||S.v))return;
@@ -1212,7 +1307,8 @@ function switchLayout(layout){
   selOff();S.layout=layout;S.v="home";magazinePublisher="";if(layout==="mosaic"&&!FO().some(x=>x.n===S.sourceTopic))S.sourceTopic="All";
   persist();theme();viewCache.clear();viewY.clear();mountedView=null;scrollTo(0,0);lastY=0;VER++;draw(false);replaceSheet(setHTML(),true);
 }
-const VERSION="v27";
+const VERSION="v28";
+window.addEventListener("pagehide",persist);
 function colorSettings(){
   const current=validSeed(S.seed)||seedForHue(S.hue),dk=!!S.isDark,style=S.colorStyle;
   const styles=Object.entries(COLOR_STYLES).map(([key,v])=>{
@@ -1331,13 +1427,14 @@ function chooseColorSeed(seed,origin){
   S.setup=1;applyColorTheme();
 }
 function setHTML(){
-  const seg=(k,a)=>a.map(([v,l])=>`<button class="sg ${S[k]===v?"on":""}" data-${k}="${v}">${l}</button>`).join("");
-  return `<div class="sheet glass"><b>Sources</b><button class="act" data-add>Add sources…</button><button class="act" data-ord>Manage topics &amp; subscriptions</button><button class="act" data-export-opml>Export OPML</button><button class="act" data-refresh-feeds>Refresh feeds</button><b>App layout</b>${layoutChoices()}${S.layout==="magazine"?'<button class="act" data-recommendations>Personalization</button>':""}<b>Appearance</b><div class="seg">${seg("mode",[["auto","Auto"],["light","Light"],["dark","Dark"]])}</div>${colorSettings()}<p class="palette-note">Dynamic surfaces follow your theme color. Fixed light and dark surfaces keep their chosen tone.</p><b>Light style</b><div class="seg">${seg("lt",[["dyn","Dynamic"],["cool","Cool"],["paper","Paper"],["white","White"]])}</div><b>Dark style</b><div class="seg">${seg("dk",[["dyn","Dynamic"],["midnight","Midnight"],["black","Black"],["graphite","Graphite"]])}</div><b>Article reader</b><button class="act" data-inline-media>Inline media: ${S.inlineMedia!==false?"On":"Tap to load"}</button><button class="act" data-reader-back>Article Back button: ${S.readerBack!==false?"Show":"Gesture only"}</button><p class="note">Magazine view loads public text and supported videos or posts. Web opens the publisher; Safari Reader can be enabled in iPhone Settings → Apps → Safari → Reader.</p><b>Read stories before refresh</b><div class="seg">${seg("rd",[["hide","Hide"],["dim","Dim"],["show","Show"]])}</div><p class="note">Refreshing removes read stories in every layout. Saved articles stay.</p><button class="act" data-clr>Clear read history</button><p class="ver">Zilo ${VERSION}</p><button class="done" data-cl>Done</button></div>`;
+  const seg=(k,a)=>a.map(([v,l])=>`<button class="sg ${S[k]===v?"on":""}" data-${k}="${v}" aria-pressed="${S[k]===v}">${l}</button>`).join("");
+  return `<div class="sheet glass"><b>Sources</b><button class="act" data-add>Add sources…</button><button class="act" data-ord>Manage topics &amp; subscriptions</button><button class="act" data-export-opml>Export OPML</button><button class="act" data-refresh-feeds>Refresh feeds</button><b>App layout</b>${layoutChoices()}${S.layout==="magazine"?'<button class="act" data-recommendations>Personalization</button>':""}<b>Appearance</b><div class="seg">${seg("mode",[["auto","Auto"],["light","Light"],["dark","Dark"]])}</div>${colorSettings()}<p class="palette-note">Dynamic surfaces follow your theme color. Fixed light and dark surfaces keep their chosen tone.</p><b>Light style</b><div class="seg">${seg("lt",[["dyn","Dynamic"],["cool","Cool"],["paper","Paper"],["white","White"]])}</div><b>Dark style</b><div class="seg">${seg("dk",[["dyn","Dynamic"],["midnight","Midnight"],["black","Black"],["graphite","Graphite"]])}</div><b>Article reader</b><label class="setting-label" id="embeddedMediaLabel">Embedded media</label><div class="seg" role="group" aria-labelledby="embeddedMediaLabel"><button class="sg ${S.inlineMedia!==false?"on":""}" data-inline-media="auto" aria-pressed="${S.inlineMedia!==false}">Auto</button><button class="sg ${S.inlineMedia===false?"on":""}" data-inline-media="tap" aria-pressed="${S.inlineMedia===false}">Tap to load</button></div><label class="setting-label" id="readerBackLabel">Back button</label><div class="seg" role="group" aria-labelledby="readerBackLabel"><button class="sg ${S.readerBack!==false?"on":""}" data-reader-back="show" aria-pressed="${S.readerBack!==false}">Show</button><button class="sg ${S.readerBack===false?"on":""}" data-reader-back="gesture" aria-pressed="${S.readerBack===false}">Gesture only</button></div><p class="note">Magazine view loads public text and supported videos or posts. Web opens the publisher; Safari Reader can be enabled in iPhone Settings → Apps → Safari → Reader.</p><b>Read stories before refresh</b><div class="seg">${seg("rd",[["hide","Hide"],["dim","Dim"],["show","Show"]])}</div><p class="note">Shared across all layouts. Refreshing removes read stories; saved articles stay.</p><button class="act" data-clr>Clear read history</button><p class="ver">Zilo ${VERSION}</p><button class="done" data-cl>Done</button></div>`;
 }
 const RD=$("#rd"),MN=$("#main"),SC=$("#sc"),P=$("#ptr"),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
 let closing=false,readerHistoryPending=false,OPENED=[],ORG=null,openedAt=0,g=null,WEL=false,pt=null,toastT=0,undoFn=null;
 const under=(p,an)=>{SC.style.transition=an?"opacity .45s":"none";SC.style.opacity=p*.35};
 const slide=(p,an)=>{RD.style.transition=an?"transform .42s cubic-bezier(.22,.8,.2,1)":"none";RD.style.transform=`translate3d(${(1-p)*100}%,0,0)`;under(p,an)};
+const readBoxes=id=>[...MN.querySelectorAll("[data-o]")].filter(e=>e.dataset.o===id).map(e=>e.closest(".card,.hero,.tile")||e);
 const boxOf=id=>{const el=[...MN.querySelectorAll("[data-o]")].find(e=>e.dataset.o===id);return el&&(el.closest(".card,.hero,.tile")||el)};
 const imgOf=b=>b&&b.querySelector("img.bg,.im img,.sq img");
 let HID=null,returnCard=null,motionId=0,closeAnimations=[],closeTimer=0;
@@ -1433,8 +1530,7 @@ function collapse(b){
 }
 function sweep(ids=OPENED.splice(0)){
   if(!ids.length||S.v==="saved"||S.rd==="show")return;let redraw=false;
-  ids.forEach(id=>{const b=boxOf(id);if(!b)return;
-    if(S.rd==="dim")b.classList.add("rd");else if(b.classList.contains("hero"))redraw=true;else collapse(b)});
+  ids.forEach(id=>readBoxes(id).forEach(b=>{if(S.rd==="dim")b.classList.add("rd");else if(b.classList.contains("hero"))redraw=true;else collapse(b)}));
   if(redraw)setTimeout(()=>{if(RD.classList.contains("open"))OPENED.unshift(...ids);else draw()},370);
 }
 function toast(msg,undo){const t=$("#toast");undoFn=undo||null;t.innerHTML=`<span>${esc(msg)}</span>${undo?`<button data-undo>Undo</button>`:""}`;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),4500)}
@@ -1442,7 +1538,7 @@ function markIds(ids){
   ids=ids.filter(i=>!S.read[i]);if(!ids.length){toast("Nothing to mark");return}
   const t=Date.now();ids.forEach(i=>S.read[i]=t);persist();VER++;
   if(S.rd==="hide"){ids.forEach((id,k)=>{const b=boxOf(id);if(b&&!b.classList.contains("hero"))setTimeout(()=>collapse(b),Math.min(k,12)*45)});setTimeout(()=>draw(),Math.min(ids.length,12)*45+520)}
-  else if(S.rd==="dim")ids.forEach(id=>{const b=boxOf(id);if(b)b.classList.add("rd")});
+  else if(S.rd==="dim")ids.forEach(id=>readBoxes(id).forEach(b=>b.classList.add("rd")));
   toast(ids.length+" marked as read",()=>{ids.forEach(i=>delete S.read[i]);persist();VER++;draw()});
 }
 function selOn(){SEL=new Set();document.body.classList.add("sel");$("#selbar").classList.add("on");selUp()}
@@ -1881,7 +1977,7 @@ function installReaderScroll(rs,pg,backButton,active,hasTray){
 async function openR(a,srcEl,dir,ctx){
   if(closing)return;resetReaderEmbeds();RD.querySelectorAll("video,audio").forEach(m=>m.pause());const run=++readerRun;clearTimeout(prefetchTimer);const active=()=>run===readerRun&&S.cur===a;
   S.cur=a;const was=RD.classList.contains("open");learnRead(a);S.read[a.id]=readAt(a.id)||Date.now();OPENED.push(a.id);ORG=a.id;VER++;
-  const ks=Object.keys(S.read);if(ks.length>12000){const live=new Set(Object.values(ITEMS).flatMap(rows=>rows.map(x=>x.id)));ks.filter(k=>!live.has(k)&&!S.saved[k]).sort((x,y)=>S.read[x]-S.read[y]).slice(0,1500).forEach(k=>delete S.read[k])}clearTimeout(readerPersistTimer);readerPersistTimer=setTimeout(persist,800);
+  const ks=Object.keys(S.read);if(ks.length>12000){const live=new Set(Object.values(ITEMS).flatMap(rows=>rows.map(x=>x.id)));ks.filter(k=>!live.has(k)&&!S.saved[k]).sort((x,y)=>S.read[x]-S.read[y]).slice(0,1500).forEach(k=>delete S.read[k])}clearTimeout(readerPersistTimer);readerPersistTimer=setTimeout(persist,250);
   if(!was){CTX=ctx&&ctx.length?ctx:[a.id];CI=Math.max(0,CTX.indexOf(a.id))}else if(!dir){CTX=[...CTX.slice(0,CI+1),a.id];CI=CTX.length-1}
   let origin="";try{origin=new URL(a.link).origin}catch(e){}
   const directEmbed=embedInfo(a.link),directVideo=!!directEmbed,card=srcEl&&srcEl.closest(".card,.hero,.tile"),cardImg=imgOf(card),firstImage=photoCandidate(a.leadImg,a.link)||photoCandidate(a.img,a.link)||photoCandidate(cardImg?.currentSrc||cardImg?.src,a.link),firstHQ=hq(firstImage,1440)||firstImage;
@@ -1921,6 +2017,7 @@ async function openR(a,srcEl,dir,ctx){
 }
 const CAT=[
 ["News","BBC News","https://feeds.bbci.co.uk/news/rss.xml"],
+["News","HuffPost – World News","https://www.huffpost.com/section/world-news/feed"],
 ["News","The Guardian","https://www.theguardian.com/world/rss"],
 ["News","The New York Times","https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml"],
 ["News","NPR","https://feeds.npr.org/1001/rss.xml"],
@@ -2000,7 +2097,7 @@ const CAT=[
 ["Sport","ESPN (via Google News)","https://news.google.com/rss/search?q=when:7d+site:espn.com&hl=en-US&gl=US&ceid=US:en"],
 ["Sport","BBC Sport","https://feeds.bbci.co.uk/sport/rss.xml"],
 ["Sport","Sky Sports","https://www.skysports.com/rss/12040"],
-["Sport","Guardian Sport","https://www.theguardian.com/uk/sport/rss"],
+["Sport","Guardian Sport","https://feeds.theguardian.com/theguardian/uk/sport/rss"],
 ["Sport","Motorsport.com F1","https://www.motorsport.com/rss/f1/news/"],
 ["Sport","Bleacher Report","https://feeds.bleacherreport.com/articles"],
 ["Sport","The Athletic – Latest","https://www.nytimes.com/athletic/rss/news/"],
@@ -2123,7 +2220,7 @@ const CAT=[
 ["Culture","Le Monde – Cinema","https://www.lemonde.fr/en/cinema/rss_full.xml"],
 ["History","Archaeology Magazine","https://archaeology.org/feed/"]
 ];
-const CATALOG_UNVERIFIED=new Set(["https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml", "https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml", "https://techcrunch.com/feed/", "https://www.cnet.com/rss/news/", "https://www.ign.com/rss/articles/feed", "https://www.nintendolife.com/feed", "https://www.nytimes.com/athletic/rss/football/", "https://www.nytimes.com/athletic/rss/mlb/", "https://www.nytimes.com/athletic/rss/nba/", "https://www.nytimes.com/athletic/rss/news/", "https://www.nytimes.com/athletic/rss/nfl/", "https://www.nytimes.com/athletic/rss/nhl/", "https://www.nytimes.com/athletic/rss/premier-league/", "https://www.purexbox.com/feed", "https://www.pushsquare.com/feed", "https://www.wired.com/feed/rss"]);
+const CATALOG_UNVERIFIED=new Set(["https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml", "https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml", "https://www.cnet.com/rss/news/", "https://www.ign.com/rss/articles/feed", "https://www.nintendolife.com/feed", "https://www.nytimes.com/athletic/rss/football/", "https://www.nytimes.com/athletic/rss/mlb/", "https://www.nytimes.com/athletic/rss/nba/", "https://www.nytimes.com/athletic/rss/news/", "https://www.nytimes.com/athletic/rss/nfl/", "https://www.nytimes.com/athletic/rss/nhl/", "https://www.nytimes.com/athletic/rss/premier-league/", "https://www.purexbox.com/feed", "https://www.pushsquare.com/feed"]);
 const isSub=raw=>{const u=canonicalFeedURL(raw);return !!u&&S.subs.some(x=>x.url===u&&!S.off[u])};
 const topicName=raw=>String(raw??"").trim().replace(/\s+/g," ").slice(0,100);
 const reservedTopic=n=>!n||["all","__proto__","constructor","prototype"].includes(n.toLowerCase());
@@ -2145,7 +2242,7 @@ function migrateLibrary(){
 function build(){
   const m=new Map();for(const n of S.topics||[])if(!reservedTopic(n))m.set(n,{n,feeds:[]});
   S.subs.forEach(f=>{if(S.off[f.url])return;const folder=ensureTopic(f.folder);f.folder=folder;let fo=m.get(folder);if(!fo){fo={n:folder,feeds:[]};m.set(folder,fo)}if(!fo.feeds.some(x=>x.url===f.url))fo.feeds.push({name:f.name,url:f.url});
-    for(const a of ITEMS[f.url]||[]){a.src=f.name;a.f=folder}
+    for(const a of ITEMS[f.url]||[]){a.src=f.name;a.f=folder;a.feedURL=f.url}
   });
   FOLD=[...m.values()];CM={};
 }
@@ -2361,36 +2458,80 @@ organizerHost.addEventListener("keydown",e=>{
 let rowGesture=null,rowSuppressUntil=0;
 function resetRowGesture(){
   const q=rowGesture;rowGesture=null;if(!q)return;clearTimeout(q.timer);
-  q.row.classList.remove("swiping");q.row.removeAttribute("data-swipe");if(q.face)q.face.style.transform="";
+  q.row.classList.remove("swiping");q.row.removeAttribute("data-swipe");q.row.removeAttribute("data-swipe-ready");if(q.face)q.face.style.transform="";
 }
 function rowAction(key,remove=false){
   if(organizerTopic===null)replaceSheet(remove?deleteEditor(key,true):topicEditor(key));
   else replaceSheet(remove?deleteEditor(key,false):sourceEditor(key));
 }
+function gestureAxis(dx,dy){
+  const ax=Math.abs(dx),ay=Math.abs(dy);
+  if(Math.max(ax,ay)<9)return null;
+  if(ax>=ay*1.25)return "x";
+  if(ay>=ax*1.05||ay>=22)return "y";
+  return null;
+}
+function commitRowSwipe(dx,elapsed){return Math.abs(dx)>=56||Math.abs(dx)>=32&&Math.abs(dx)/Math.max(1,elapsed)>.48}
 function startRowGesture(target,id,x,y){
   if(organizerDrag||!target?.closest||target.closest("[data-sort-handle],.organizer-more"))return;
   const row=target.closest("[data-sort-key]");if(!row)return;
-  resetRowGesture();const q={id,x,y,dx:0,row,face:row.querySelector(".organizer-face"),key:row.dataset.sortKey,axis:null,timer:0};rowGesture=q;
-  q.timer=setTimeout(()=>{if(rowGesture===q&&!q.axis){resetRowGesture();rowSuppressUntil=Date.now()+450;rowAction(q.key)}},520);
+  resetRowGesture();const q={id,x,y,dx:0,row,face:row.querySelector(".organizer-face"),key:row.dataset.sortKey,axis:null,at:Date.now(),timer:0};rowGesture=q;
+  q.timer=setTimeout(()=>{if(rowGesture===q&&!q.axis){resetRowGesture();rowSuppressUntil=Date.now()+450;rowAction(q.key)}},540);
 }
 function moveRowGesture(id,x,y,event){
   const q=rowGesture;if(!q||q.id!==id)return;const dx=x-q.x,dy=y-q.y;
-  if(!q.axis){if(Math.abs(dx)+Math.abs(dy)<10)return;clearTimeout(q.timer);if(Math.abs(dy)>Math.abs(dx)*.8){resetRowGesture();return}q.axis="x"}
-  q.dx=dx;if(event.cancelable)event.preventDefault();q.row.classList.add("swiping");q.row.dataset.swipe=dx>0?"edit":"remove";if(q.face)q.face.style.transform=`translate3d(${Math.min(104,Math.max(-104,dx))}px,0,0)`;
+  if(Math.hypot(dx,dy)>7)clearTimeout(q.timer);
+  if(!q.axis){const axis=gestureAxis(dx,dy);if(!axis)return;if(axis==="y"){resetRowGesture();return}q.axis="x"}
+  q.dx=dx;if(event.cancelable)event.preventDefault();q.row.classList.add("swiping");q.row.dataset.swipe=dx>=0?"edit":"remove";q.row.toggleAttribute("data-swipe-ready",commitRowSwipe(dx,Date.now()-q.at));
+  if(q.face)q.face.style.transform=`translate3d(${Math.min(104,Math.max(-104,dx))}px,0,0)`;
 }
-function finishRowGesture(id,cancel=false){
-  const q=rowGesture;if(!q||q.id!==id)return;resetRowGesture();if(cancel||q.axis!=="x")return;
-  rowSuppressUntil=Date.now()+450;if(Math.abs(q.dx)>=58)rowAction(q.key,q.dx<0);
+function finishRowGesture(id,cancel=false,x,y){
+  const q=rowGesture;if(!q||q.id!==id)return false;
+  const dx=Number.isFinite(x)?x-q.x:q.dx,dy=Number.isFinite(y)?y-q.y:0,axis=q.axis||gestureAxis(dx,dy);resetRowGesture();
+  if(cancel||axis!=="x")return false;
+  rowSuppressUntil=Date.now()+450;if(commitRowSwipe(dx,Date.now()-q.at))rowAction(q.key,dx<0);
+  return true;
 }
 organizerHost.addEventListener("touchstart",e=>{if(e.touches.length!==1){resetRowGesture();return}const t=e.touches[0];startRowGesture(e.target,t.identifier,t.clientX,t.clientY)},{passive:true});
 organizerHost.addEventListener("touchmove",e=>{const t=[...e.changedTouches].find(x=>x.identifier===rowGesture?.id);if(t)moveRowGesture(t.identifier,t.clientX,t.clientY,e)},{passive:false});
-organizerHost.addEventListener("touchend",e=>{const t=[...e.changedTouches].find(x=>x.identifier===rowGesture?.id);if(t)finishRowGesture(t.identifier)},{passive:true});
+organizerHost.addEventListener("touchend",e=>{const t=[...e.changedTouches].find(x=>x.identifier===rowGesture?.id);if(t&&finishRowGesture(t.identifier,false,t.clientX,t.clientY)&&e.cancelable)e.preventDefault()},{passive:false});
 organizerHost.addEventListener("touchcancel",resetRowGesture);
 organizerHost.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch"&&e.button===0)startRowGesture(e.target,e.pointerId,e.clientX,e.clientY)});
 organizerHost.addEventListener("pointermove",e=>{if(e.pointerType!=="touch")moveRowGesture(e.pointerId,e.clientX,e.clientY,e)});
-organizerHost.addEventListener("pointerup",e=>{if(e.pointerType!=="touch")finishRowGesture(e.pointerId)});
+organizerHost.addEventListener("pointerup",e=>{if(e.pointerType!=="touch"&&finishRowGesture(e.pointerId,false,e.clientX,e.clientY))e.preventDefault()});
 organizerHost.addEventListener("pointercancel",e=>{if(e.pointerType!=="touch")finishRowGesture(e.pointerId,true)});
 organizerHost.addEventListener("contextmenu",e=>{if(e.target.closest("[data-sort-key]"))e.preventDefault()});
+// Mosaic: reserve only a rightward pull starting near a shelf's left edge
+// while that shelf is already at its leftmost position.
+let shelfGesture=null,shelfSuppressUntil=0;
+function startShelfGesture(e){
+  shelfGesture=null;
+  if(S.layout!=="mosaic"||S.v!=="home"||SEL||RD.classList.contains("open")||e.touches.length!==1)return;
+  const row=e.target.closest("[data-source-row]");if(!row||e.target.closest(".source-refresh")||sourceRefreshes.has(row.dataset.sourceRow))return;
+  const t=e.touches[0],strip=row.querySelector(".strip"),box=row.getBoundingClientRect();
+  if(t.clientX-box.left>48||t.clientX<box.left||strip&&strip.scrollLeft>2)return;
+  shelfGesture={id:t.identifier,x:t.clientX,y:t.clientY,row,axis:null,at:Date.now(),dx:0};
+}
+function moveShelfGesture(e){
+  const q=shelfGesture,t=[...e.changedTouches].find(x=>x.identifier===q?.id);if(!q||!t)return;
+  const dx=t.clientX-q.x,dy=t.clientY-q.y;
+  if(!q.axis){const axis=gestureAxis(dx,dy);if(!axis)return;if(axis!=="x"||dx<0||!e.cancelable){shelfGesture=null;return}q.axis="x"}
+  if(e.cancelable)e.preventDefault();q.dx=dx;
+  const ready=dx>=64;sourceRowFeedback(q.row,ready?"ready":"pulling",ready?"Release to refresh":"Pull to refresh");
+}
+function endShelfGesture(e,cancel=false){
+  const q=shelfGesture;if(!q)return;
+  const t=[...e.changedTouches].find(x=>x.identifier===q.id);if(!t&&!cancel)return;shelfGesture=null;
+  if(q.axis!=="x")return;
+  if(e.cancelable)e.preventDefault();shelfSuppressUntil=Date.now()+350;
+  sourceRowFeedback(q.row,"","");
+  if(!cancel&&t.clientX-q.x>=64)refreshOneSource(q.row.dataset.sourceRow);
+}
+const shelfMain=$("#main");
+shelfMain.addEventListener("touchstart",startShelfGesture,{passive:true});
+shelfMain.addEventListener("touchmove",moveShelfGesture,{passive:false});
+shelfMain.addEventListener("touchend",endShelfGesture,{passive:false});
+shelfMain.addEventListener("touchcancel",e=>endShelfGesture(e,true),{passive:false});
 let magazineGesture=null,magazineClickUntil=0;
 const magMain=$("#main");
 magMain.addEventListener("pointerdown",e=>{
@@ -2406,6 +2547,7 @@ magMain.addEventListener("pointercancel",()=>{magazineGesture=null});
 document.addEventListener("click",e=>{
   if(e.target.id==="set"){shut();return}
   if(Date.now()<rowSuppressUntil&&e.target.closest("#sheetHost")){e.preventDefault();return}
+  if(Date.now()<shelfSuppressUntil&&e.target.closest("[data-source-row]")){e.preventDefault();return}
   if(Date.now()<magazineClickUntil&&e.target.closest(".mag-grid")){e.preventDefault();return}
   const t=e.target.closest("button");if(!t)return;const d=t.dataset;
   if(d.layoutChoice){switchLayout(d.layoutChoice)}
@@ -2441,7 +2583,8 @@ document.addEventListener("click",e=>{
   else if(d.resetTaste!==undefined){if(confirm("Clear learned interests, ratings and explicit recommendation preferences? Your sources, saved articles and reading history will stay.")){S.taste={sources:{},topics:{},votes:{},sourcePrefs:{},topicPrefs:{}};persist();VER++;draw();replaceSheet(setHTML(),true);toast("Recommendations reset")}}
   else if(d.sourceTray!==undefined)toggleSourceTray()
   else if(d.trayStory){const a=REG[d.trayStory];if(a&&S.cur?.id!==a.id&&!closing){const ids=[...t.closest(".strip").querySelectorAll("[data-tray-story]")].map(b=>b.dataset.trayStory);const old=ids.indexOf(S.cur?.id);CTX=ids;CI=ids.indexOf(a.id);openR(a,null,CI>=old?1:-1)}}
-  else if(d.v){activateTab(d.v)}
+  else if(d.refreshSource!==undefined){refreshOneSource(d.refreshSource)}
+  else if(d.v){tapTab(d.v)}
   else if(d.f){if(S.layout==="modern"){S.f=d.f;draw()}else selectFeedTopic(d.f)}
   else if(d.o){if(SEL)pick(t);else{const a=REG[d.o];if(a)openR(a,t,0,RD.classList.contains("open")?null:ctxOf(t))}}
   else if(d.ord!==undefined){organizerTopic=null;sheet(ordHTML())}
@@ -2458,7 +2601,7 @@ document.addEventListener("click",e=>{
   else if(d.manageAddBack!==undefined){organizerTopic=addTopicTarget||null;sheet(ordHTML())}
   else if(d.subs!==undefined){organizerTopic=null;sheet(ordHTML())}
   else if(t.id==="fab")sheet(fabHTML())
-  else if(d.mk){shut();if(d.mk==="all")markIds(all().filter(a=>(S.v==="home"?(S.layout==="mosaic"?(S.sourceTopic==="All"||a.f===S.sourceTopic):(S.f==="All"||a.f===S.f)):true)&&vis(a)&&a.ts).map(a=>a.id));else if(d.mk==="hide"){S.rd="hide";persist();VER++;draw();toast("Read articles hidden")}else selOn()}
+  else if(d.mk){shut();if(d.mk==="all")markIds(all().filter(a=>(S.v==="home"?(S.layout==="mosaic"?(S.sourceTopic==="All"||a.f===S.sourceTopic):(S.f==="All"||a.f===S.f)):true)&&vis(a)&&a.ts).map(a=>a.id));else if(d.mk==="hide"){setReadMode("hide");draw();toast("Read articles hidden")}else selOn()}
   else if(d.selgo!==undefined){if(SEL){markIds([...SEL]);selOff()}}
   else if(d.selx!==undefined)selOff()
   else if(d.undo!==undefined){if(undoFn)undoFn();undoFn=null;$("#toast").classList.remove("on")}
@@ -2473,14 +2616,14 @@ document.addEventListener("click",e=>{
   else if(t.hasAttribute("data-th")){S.mode=S.isDark?"light":"dark";persist();theme()}
   else if(t.hasAttribute("data-sv")){const a=S.cur;if(S.saved[a.id])delete S.saved[a.id];else S.saved[a.id]=a;syncReaderSave(t,!!S.saved[a.id]);persist()}
   else if(d.loadEmbed){loadEmbed(t)}
-  else if(d.inlineMedia!==undefined){S.inlineMedia=S.inlineMedia===false;persist();replaceSheet(setHTML(),true)}
-  else if(d.readerBack!==undefined){S.readerBack=S.readerBack===false;persist();replaceSheet(setHTML(),true)}
+  else if(d.inlineMedia!==undefined){S.inlineMedia=d.inlineMedia==="auto";persist();replaceSheet(setHTML(),true)}
+  else if(d.readerBack!==undefined){S.readerBack=d.readerBack==="show";persist();replaceSheet(setHTML(),true)}
   else if(d.aa!==undefined){toggleSourceTray(false);toggleReaderAppearance()}
   else if(t.hasAttribute("data-sh")){const a=S.cur;if(navigator.share)navigator.share({title:a.t,url:a.link}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(a.link)}
   else if(d.set!==undefined)sheet(setHTML());
   else if(d.cl!==undefined)shut();
-  else if(d.rd){S.rd=d.rd;persist();replaceSheet(setHTML(),true);draw()}
-  else if(t.hasAttribute("data-clr")){S.read={};S.readCutoff=0;persist();replaceSheet(setHTML(),true);draw()}
+  else if(d.rd){setReadMode(d.rd);replaceSheet(setHTML(),true);draw(false)}
+  else if(t.hasAttribute("data-clr")){S.read={};S.readCutoff=0;S.sourceReadCutoff={};persist();VER++;replaceSheet(setHTML(),true);draw()}
   else if(d.naturePalette!==undefined)loadNaturePalette()
   else if(d.natureTopic)loadNaturePalette(d.natureTopic)
   else if(d.nextNature!==undefined)loadNaturePalette()
@@ -2518,7 +2661,7 @@ document.addEventListener("change",async e=>{
 let lastY=0,fabT=0,sraf=0;const HD=$("#hd"),NV=$("#nav"),FB=$("#fab");
 let navTouch=null;
 NV.addEventListener("touchstart",e=>{const b=e.target.closest("button[data-v]"),t=e.touches[0];navTouch=b&&e.touches.length===1?{id:t.identifier,x:t.clientX,y:t.clientY,v:b.dataset.v}:null},{passive:true});
-NV.addEventListener("touchend",e=>{const q=navTouch;navTouch=null;if(!q)return;const t=[...e.changedTouches].find(x=>x.identifier===q.id);if(t&&Math.hypot(t.clientX-q.x,t.clientY-q.y)<14){if(e.cancelable)e.preventDefault();activateTab(q.v)}},{passive:false});
+NV.addEventListener("touchend",e=>{const q=navTouch;navTouch=null;if(!q)return;const t=[...e.changedTouches].find(x=>x.identifier===q.id);if(t&&Math.hypot(t.clientX-q.x,t.clientY-q.y)<14){if(e.cancelable)e.preventDefault();tapTab(q.v)}},{passive:false});
 NV.addEventListener("touchcancel",()=>{navTouch=null});
 addEventListener("scroll",()=>{lastFeedScroll=Date.now();if(sraf)return;sraf=requestAnimationFrame(()=>{sraf=0;const y=scrollY;HD.classList.toggle("sc",y>60);
   if(Math.abs(y-lastY)>4){const dn=y>lastY;lastY=y;NV.classList.toggle("hid",S.layout!=="modern"&&Date.now()>tabRestoreUntil&&dn&&y>90)}
