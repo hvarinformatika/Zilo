@@ -4,6 +4,13 @@ Formerly Zulse. **v27** changes the app’s display name, install title, package
 
 A mobile-friendly news reader with a publisher-led editorial reading view. Zilo loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Supported third-party media loads near the viewport by default; switch to tap-to-load in Settings. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
 
+### Single-layer Magazine transitions (v38)
+
+- Topic taps and swipe releases move one continuously mounted horizontal page track using the same 255 ms timing curve. A drag follows the finger before settling along that curve; both pages share one transform, and the incoming page is promoted in place without rebuilding.
+- The topic selection indicator, topic-strip scrolling and both headings follow that same progress. Selection backgrounds settle immediately without fading a second time; outgoing and incoming heading text no longer overlap.
+- Neighboring article pages are prepared while idle, including early decoding of their first visible images when data-saving is not enabled. Thumbnail requests wait for active horizontal paging to finish. Rapid taps, interrupted swipes, edge resistance, vertical scrolling, and Reduced Motion remain supported.
+- Regression checks: all 17 Node test suites plus the mobile-browser touch and tap tests in `tests/magazine-motion.browser.cjs`, which verify shared animation timing, continuous page geometry, no chip transition, preserved DOM identity, and gesture interruption.
+
 ### Unified native-style Magazine paging (v37)
 
 - Topic taps and finger-driven left/right paging now land using the same critically damped spring, rather than distinct timed curves. A swipe carries its release momentum into the snap; tapping begins from rest. Both use the same positions, no overshoot, and synchronized menu and titles.

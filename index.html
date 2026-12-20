@@ -236,23 +236,27 @@ html[data-layout="magazine"] .chips{gap:7px;border-bottom:1px solid var(--line);
 html[data-layout="magazine"] .chip{border:1px solid transparent;background:transparent;border-radius:10px;font-size:14px;padding:8px 13px;color:var(--mute)}
 html[data-layout="magazine"] .chip.on{background:var(--secondary-container);color:var(--onsecondary-container);border-color:transparent}
 .mag-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:8px 14px 0;touch-action:pan-y}
-.mag-page-window{position:relative;min-width:0;width:100%;overflow-x:clip}
+.mag-page-window{position:relative;min-width:0;width:100%;overflow:hidden;isolation:isolate;overflow-anchor:none}
+.mag-page-track{display:flow-root;position:relative;width:100%;min-width:0;transform:translate3d(0,0,0);backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform}
 .mag-page{display:flow-root;min-width:0;width:100%;background:var(--bg)}
 .mag-empty{min-height:180px;touch-action:pan-y}
-.mag-page-window.mag-swiping{overflow:hidden;isolation:isolate}
-.mag-swiping>.mag-page{will-change:transform}
-.mag-preview{position:absolute;inset:auto 0 auto 0;width:100%;pointer-events:none;overflow:hidden;contain:paint}
+.mag-page-window.mag-swiping{touch-action:pan-y}
+.mag-page-track>.mag-page{position:relative;min-width:0;flex:none}
+.mag-page-track>.mag-preview{position:absolute;inset:0 auto auto 100%;width:100%;pointer-events:none;overflow:hidden;contain:paint;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .mag-preview .mag-card{pointer-events:none}
-.magazine-topics .chip{transition:background .18s ease,color .18s ease,transform .15s ease}
+/* The resting chip and moving pill use the same paint, without a second
+   transition or press-scale when the pill is handed back to the chip. */
+html[data-layout="magazine"] .magazine-topics .chip{transition:none!important;transform:none!important}
+html[data-layout="magazine"] .mag-grid .row:active{transform:none}
 .magazine-topics.mag-chrome-motion{position:relative;scroll-behavior:auto!important}
 html[data-layout="magazine"] .magazine-topics.mag-chrome-motion .chip{position:relative;z-index:1;transition:none;background:transparent;color:color-mix(in srgb,var(--onsecondary-container) var(--mag-selection,0%),var(--mute))}
 .mag-topic-indicator{position:absolute;top:0;left:0;z-index:0;pointer-events:none;background:var(--secondary-container);border-radius:10px;will-change:transform;width:0;height:0}
-.magazine-topics.mag-chrome-motion .chip:active{transform:none}
+.magazine-topics .chip{touch-action:manipulation}
 .mag-title-motion{position:relative;overflow:hidden}
 .mag-title-motion>.mag-title-old,.mag-title-motion>.mag-title-next{display:block;will-change:transform,opacity}
 .mag-title-motion>.mag-title-next{position:absolute;inset:0 auto auto 0;width:100%;pointer-events:none}
 #ht.mag-title-motion>.mag-title-old,#ht.mag-title-motion>.mag-title-next{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mag-page-window.mag-swiping{overflow-anchor:none;touch-action:pan-y;min-height:var(--mag-stage-height,0px)}
+.mag-page-window.mag-swiping{min-height:var(--mag-stage-height,0px)}
 .reader-outgoing{pointer-events:none;z-index:1;background:var(--s);overflow:hidden;will-change:transform,opacity}.reader-top-outgoing{position:absolute;bottom:13px;max-width:calc(100% - 124px);pointer-events:none}
 
 
@@ -1119,7 +1123,7 @@ function magazineHome(){
   if(!topics.includes(S.f))S.f="All";
   if(!FO().find(fo=>fo.n===S.f)?.feeds.some(f=>f.url===magazinePublisher))magazinePublisher="";
   const strip=`<div class="chips magazine-topics" aria-label="Story topics">${topics.map(f=>`<button class="chip ${S.f===f?"on":""}" data-f="${esc(f)}" aria-pressed="${S.f===f}">${f==="All"?"Top Stories":esc(f)}</button>`).join("")}</div>`;
-  return strip+`<div class="mag-page-window"><div class="mag-page">${magazinePageHTML(S.f,magazinePublisher)}</div></div>`;
+  return strip+`<div class="mag-page-window"><div class="mag-page-track"><div class="mag-page">${magazinePageHTML(S.f,magazinePublisher)}</div></div></div>`;
 }
 // Source ordering is shared across layouts; personalized ranking remains interest-led.
 function orderedFeeds(fo){
@@ -1457,7 +1461,7 @@ function switchLayout(layout){
   syncReadMode();selOff();S.mosaicToday=false;S.layout=layout;S.v="home";magazinePublisher="";if(layout==="mosaic"&&!FO().some(x=>x.n===S.sourceTopic))S.sourceTopic="All";
   persist();theme();viewCache.clear();viewY.clear();mountedView=null;scrollTo(0,0);lastY=0;VER++;draw(false);replaceSheet(setHTML(),true);
 }
-const VERSION="v37";
+const VERSION="v38";
 window.addEventListener("pagehide",persist);
 function settingsIcon(name){
   const paths={backup:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 9h8M8 13h8M8 16h3"/>',add:'<path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="10"/>',manage:'<path d="M5 6h14M5 12h14M5 18h14M8 3v6M16 9v6M10 15v6"/>',export:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',refresh:'<path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/>',photo:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 6-5 4 3 4-5 4 4"/>',color:'<circle cx="12" cy="12" r="8"/><path d="M12 4c4 4 4 12 0 16M4 12h16"/>',nature:'<path d="m3 18 7-11 5 7 3-4 3 8H3Z"/><circle cx="17" cy="6" r="2"/>',shortcut:'<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>',tune:'<path d="M5 6h14M5 12h14M5 18h14M9 4v4M15 10v4M10 16v4"/>',history:'<path d="M3 11a9 9 0 1 1 2.5 7M3 4v7h7M12 7v5l3 2"/>'};
@@ -1808,7 +1812,7 @@ function requestThumbnail(a){
   thumbAttempts.set(a.id,Date.now());if(thumbAttempts.size>1500)thumbAttempts.delete(thumbAttempts.keys().next().value);thumbQueue.push(a);pumpThumbnails();
 }
 function pumpThumbnails(){
-  if(document.hidden||RD.classList.contains("open"))return;
+  if(document.hidden||RD.classList.contains("open")||magazineGesture?.axis==="x"||magazineTransition)return;
   while(thumbActive<2&&thumbQueue.length){
     const a=thumbQueue.shift();if(photoCandidate(a.img,a.link)||!vis(a))continue;
     thumbActive++;articleHTML(a.link).then(page=>{const url=thumbnailFromPage(page);if(url){saveThumbnailMemo(a.id,url);displayThumbnail(a.id,url);for(const v of viewCache.keys())if(v!==mountedView)viewCache.delete(v)}}).catch(()=>{}).finally(()=>{thumbActive--;pumpThumbnails()});
@@ -2923,29 +2927,44 @@ function magazineSwipeCommit(dx,width,velocity,age){
 // There is no separate smooth-scroll or delayed header update after paging.
 const magazineLabel=topic=>topic==="All"?"Top Stories":topic;
 const magLerp=(a,b,p)=>a+(b-a)*p;
-// Critically damped page snap, shared by every entry point. Pixels/second
-// at release preserve the drag's momentum without overshooting the page.
-const MAG_SPRING_RATE=32;
-function magazineSpring(from,target,velocity,elapsed){
-  const gap=target-from,dir=Math.sign(gap),distance=Math.abs(gap),w=MAG_SPRING_RATE;
-  const speed=Math.max(0,Math.min(w*distance,dir*velocity||0,4400));
-  const t=Math.max(0,elapsed)/1000,decay=Math.exp(-w*t),b=w*distance-speed;
-  const remaining=(distance+b*t)*decay,v=(speed+w*b*t)*decay;
-  const done=remaining<=.65&&v<=22||t>=.48;
-  return {offset:done?target:target-dir*remaining,velocity:done||!v?0:dir*v,done};
+// One native/compositor timing curve for tap and swipe release. The finger
+// controls the track directly until release; the remaining distance glides
+// on exactly the same curve as a button press, without a velocity-dependent
+// spring or a second animation at landing.
+const MAG_PAGE_DURATION=255,MAG_PAGE_EASING="cubic-bezier(.32,.24,.28,1)";
+function magazinePageEase(t){
+  t=Math.max(0,Math.min(1,t));if(t===0||t===1)return t;
+  const bez=(s,a,b)=>3*(1-s)*(1-s)*s*a+3*(1-s)*s*s*b+s*s*s;
+  let lo=0,hi=1;for(let i=0;i<18;i++){const m=(lo+hi)/2;if(bez(m,.32,.28)<t)lo=m;else hi=m}
+  return bez((lo+hi)/2,.24,1);
+}
+function magazinePagePosition(from,target,elapsed,duration=MAG_PAGE_DURATION){
+  const done=elapsed>=duration;
+  return {offset:done?target:magLerp(from,target,magazinePageEase(elapsed/duration)),done};
 }
 const magazinePreviewCache=new Map();
 function magazinePreviewHTML(topic){
   const key=viewKey("home"),hit=magazinePreviewCache.get(topic);
   if(hit?.key===key&&Date.now()-hit.at<45000)return hit.html;
-  const html=magazinePageHTML(topic,"");magazinePreviewCache.set(topic,{key,at:Date.now(),html});
+  const html=magazinePageHTML(topic,"");magazinePreviewCache.set(topic,{key,at:Date.now(),html,node:null});
   while(magazinePreviewCache.size>4)magazinePreviewCache.delete(magazinePreviewCache.keys().next().value);
   return html;
+}
+function magazinePreparedPage(topic,warm=false){
+  const html=magazinePreviewHTML(topic),entry=magazinePreviewCache.get(topic);
+  if(entry.node){const page=entry.node;if(!warm)entry.node=null;return page}
+  const page=document.createElement("div");page.className="mag-page mag-preview";page.setAttribute("inert","");page.setAttribute("aria-hidden","true");page.innerHTML=html;
+  if(warm){
+    entry.node=page;
+    // Decode the leading photos beforehand, not the entire feed.
+    if(!navigator.connection?.saveData)Array.from(page.querySelectorAll("img.bg")).slice(0,3).forEach(im=>{im.loading="eager";im.decode?.().catch(()=>{})});
+  }
+  return page;
 }
 function warmMagazineNeighbors(){
   if(S.layout!=="magazine"||S.v!=="home"||magazineGesture||magazineTransition||RD.classList.contains("open")||document.hidden)return;
   const topics=["All",...FO().map(f=>f.n)],i=topics.indexOf(S.f);
-  for(const topic of [topics[i+1],topics[i-1]])if(topic!==undefined)magazinePreviewHTML(topic);
+  for(const topic of [topics[i+1],topics[i-1]])if(topic!==undefined)magazinePreparedPage(topic,true);
 }
 function magazineTitleMotion(el,topic,dir){
   if(!el)return null;
@@ -2984,9 +3003,9 @@ function paintMagazineChrome(g,p){
   if(c.indicator){const b=c.pill;c.indicator.style.transform=`translate3d(${magLerp(b.fromX,b.toX,p)}px,${b.y}px,0)`;c.indicator.style.width=magLerp(b.fromW,b.toW,p)+"px";c.indicator.style.height=b.height+"px"}
   c.from.style.setProperty("--mag-selection",((1-p)*100)+"%");c.to.style.setProperty("--mag-selection",(p*100)+"%");
   for(const t of c.titles){
-    const shift=t.el.tagName==="H1"?28:18;
-    t.old.style.transform=`translate3d(${-t.dir*shift*p}px,0,0)`;t.old.style.opacity=String(1-p);
-    t.next.style.transform=`translate3d(${t.dir*shift*(1-p)}px,0,0)`;t.next.style.opacity=String(p);
+    const shift=t.el.tagName==="H1"?20:12;
+    t.old.style.transform=`translate3d(${-t.dir*shift*p}px,0,0)`;t.old.style.opacity=String(Math.max(0,1-p*2));
+    t.next.style.transform=`translate3d(${t.dir*shift*(1-p)}px,0,0)`;t.next.style.opacity=String(Math.max(0,p*2-1));
     if(t.el.tagName==="H1"&&Math.abs(t.height-t.oldHeight)>1)t.el.style.height=magLerp(t.oldHeight,t.height,p)+"px";
   }
 }
@@ -2994,7 +3013,7 @@ function clearMagazineStage(g,commit=false){
   if(!g)return;
   if(g.frame)cancelAnimationFrame(g.frame);g.frame=0;
   resetMagazineChrome(g,commit);
-  g.page.style.removeProperty("transform");g.window.style.removeProperty("--mag-stage-height");g.window.classList.remove("mag-swiping");
+  g.track.style.transform="translate3d(0,0,0)";g.animation?.cancel();g.animation=null;g.window.style.removeProperty("--mag-stage-height");g.window.classList.remove("mag-swiping");
   g.preview?.remove();g.preview=null;
   try{if(magMain.hasPointerCapture(g.id))magMain.releasePointerCapture(g.id)}catch(e){}
 }
@@ -3004,16 +3023,20 @@ function cancelMagazineMotion(){
 }
 function magazineStage(windowEl,page){
   const rect=windowEl.getBoundingClientRect();
-  return {topic:S.f,topics:["All",...FO().map(f=>f.n)],window:windowEl,page,width:Math.max(1,rect.width),stageHeight:Math.max(windowEl.offsetHeight,Math.ceil(innerHeight-rect.top)),previewTop:Math.max(0,Math.min(windowEl.offsetHeight-1,52-rect.top)),preview:null,next:null,offset:0,dx:0,progress:0,frame:0,chrome:null};
+  return {topic:S.f,topics:["All",...FO().map(f=>f.n)],window:windowEl,track:windowEl.querySelector(".mag-page-track"),page,width:Math.max(1,rect.width),stageHeight:Math.max(windowEl.offsetHeight,Math.ceil(innerHeight-rect.top)),previewTop:Math.max(0,Math.min(windowEl.offsetHeight-1,52-rect.top)),preview:null,next:null,offset:0,dx:0,progress:0,frame:0,chrome:null};
 }
 function finishMagazineTopic(topic,g=null){
   // Promote the incoming panel instead of immediately rendering a second copy.
   // Leave the actual topic strip in place at its exact animated destination.
   if(g?.preview?.isConnected&&g.previewTopic===topic&&S.layout==="magazine"&&S.v==="home"){
     const incoming=g.preview;g.preview=null;
-    clearMagazineStage(g,true);thumbIO?.disconnect();
+    // Keep the new pane inside the SAME track. Its final offset is already
+    // zero; promote it and reset the track in a single paint, without
+    // reparenting, replacing nodes, or dropping the composited layer.
+    resetMagazineChrome(g,true);
     incoming.classList.remove("mag-preview");incoming.removeAttribute("aria-hidden");incoming.removeAttribute("inert");incoming.style.cssText="";
-    g.page.replaceWith(incoming);
+    g.page.remove();
+    clearMagazineStage(g,true);thumbIO?.disconnect();
     S.f=topic;magazinePublisher="";viewRevision++;viewCache.set("home",{key:viewKey("home"),node:magMain.firstElementChild});
     scrollTo(0,0);lastY=0;watchThumbnails(incoming);warmViews();
     if(feedRefreshPending)refreshFeedView();
@@ -3038,22 +3061,18 @@ function commitMagazineTopic(topic,animate=true){
   // A tap uses exactly the same timing and chrome animation as a swipe, even
   // when the chosen topic is several positions away.
   const g=magazineStage(windowEl,page);g.next=topic;g.dir=direction;g.pendingOffset=0;
-  settleMagazineStage(g,true,0);
+  settleMagazineStage(g,true);
 }
 function magazinePreview(g,topic){
   if(topic===g.previewTopic&&g.preview)return;
   g.preview?.remove();g.preview=null;g.previewTopic=topic;
   if(!topic||reduced())return;
-  const preview=document.createElement("div");preview.className="mag-page mag-preview";preview.setAttribute("inert","");preview.setAttribute("aria-hidden","true");preview.style.top=g.previewTop+"px";preview.style.maxHeight=Math.max(1,g.stageHeight-g.previewTop)+"px";
-  // Build once, then promote the same nodes so the article panel cannot flash
-  // or lose images when the shared transition reaches its end.
-  preview.innerHTML=magazinePreviewHTML(topic);
-  g.preview=preview;g.window.append(preview);
+  const preview=magazinePreparedPage(topic);preview.style.top=g.previewTop+"px";preview.style.left=g.dir===1?"100%":"-100%";preview.style.maxHeight=Math.max(1,g.stageHeight-g.previewTop)+"px";
+  g.preview=preview;g.track.append(preview);
 }
-function paintMagazineStage(g,offset){
+function paintMagazineStage(g,offset,writeTrack=true){
   g.offset=offset;g.progress=g.next?Math.min(1,Math.abs(offset)/g.width):0;
-  g.page.style.transform=`translate3d(${offset}px,0,0)`;
-  if(g.preview)g.preview.style.transform=`translate3d(${offset+g.dir*g.width}px,0,0)`;
+  if(writeTrack)g.track.style.transform=`translate3d(${offset}px,0,0)`;
   paintMagazineChrome(g,g.progress);
 }
 function moveMagazineStage(g,dx){
@@ -3069,42 +3088,54 @@ function flushMagazineDrag(g){
   if(reduced())return;
   magazinePreview(g,g.next);prepareMagazineChrome(g,g.next,g.dir);g.window.style.setProperty("--mag-stage-height",g.stageHeight+"px");g.window.classList.add("mag-swiping");paintMagazineStage(g,g.pendingOffset||0);
 }
-function settleMagazineStage(g,commit,velocity=0){
+function freezeMagazineTransition(task){
+  // When the user catches a page, first sample the compositor's actual
+  // position, then hand control back to the finger without a spatial jump.
+  const g=task.g;let offset=g.offset;
+  if(g.animation){try{offset=new DOMMatrixReadOnly(getComputedStyle(g.track).transform).m41}catch(e){}}
+  paintMagazineStage(g,offset);g.animation?.cancel();g.animation=null;
+  cancelAnimationFrame(task.frame);return g;
+}
+function settleMagazineStage(g,commit){
   const next=commit?g.next:null;
   magazineGesture=null;magazineClickUntil=Date.now()+320;
   flushMagazineDrag(g);
   if(reduced()||!g.window.isConnected){if(next)finishMagazineTopic(next,g);else clearMagazineStage(g);return}
-  const from=g.offset,target=next?-g.dir*g.width:0;
-  const task={g,next,frame:0,velocity,queuedTopic:null};magazineTransition=task;
+  const from=g.offset,target=next?-g.dir*g.width:0,duration=commit?MAG_PAGE_DURATION:190;
+  const task={g,next,frame:0,queuedTopic:null,from,target,duration};magazineTransition=task;
   const began=performance.now();
+  // Both entry points call this identical compositor animation. Only the
+  // starting offset differs when the finger has already moved the page.
+  try{g.animation=g.track.animate([{transform:`translate3d(${from}px,0,0)`},{transform:`translate3d(${target}px,0,0)`}],{duration,easing:MAG_PAGE_EASING,fill:"forwards"})}catch(e){g.animation=null}
   function frame(now){
     if(magazineTransition!==task)return;
-    const spring=magazineSpring(from,target,velocity,now-began);task.velocity=spring.velocity;
-    paintMagazineStage(g,spring.offset);
-    if(!spring.done){task.frame=requestAnimationFrame(frame);return}
+    const time=g.animation?Number(g.animation.currentTime)||0:now-began;
+    const position=magazinePagePosition(from,target,time,duration);
+    paintMagazineStage(g,position.offset,!g.animation);
+    if(!position.done){task.frame=requestAnimationFrame(frame);return}
     magazineTransition=null;
     if(next&&S.layout==="magazine"&&S.v==="home"&&S.f===g.topic)finishMagazineTopic(next,g);
-    else{clearMagazineStage(g);if(feedRefreshPending)refreshFeedView()}
+    else{clearMagazineStage(g);if(feedRefreshPending)refreshFeedView();pumpThumbnails()}
     if(task.queuedTopic&&task.queuedTopic!==S.f)commitMagazineTopic(task.queuedTopic);
   }
   task.frame=requestAnimationFrame(frame);
 }
 magMain.addEventListener("pointerdown",e=>{
   if(S.layout!=="magazine"||S.v!=="home"||SEL||RD.classList.contains("open")||$("#set").classList.contains("on")||!e.isPrimary||e.button!==0||e.pointerType==="mouse"||e.clientX<25||e.clientX>innerWidth-24||!e.target.closest(magazineTransition?".mag-page-window":".mag-grid,.mag-empty")||e.target.closest(".mag-feedback,.chips"))return;
-  let stage,baseOffset=0,resumeTarget=null,resumeVelocity=0,caught=false;
+  let stage,baseOffset=0,resumeTarget=null,caught=false;
   if(magazineGesture){clearMagazineStage(magazineGesture);magazineGesture=null}
   if(magazineTransition){
-    const task=magazineTransition;magazineTransition=null;cancelAnimationFrame(task.frame);
+    const task=magazineTransition;magazineTransition=null;freezeMagazineTransition(task);
     if(task.next&&task.g.progress>=.94){finishMagazineTopic(task.next,task.g)}
-    else{stage=task.g;baseOffset=stage.next?stage.offset:stage.offset/.23;resumeTarget=task.next;resumeVelocity=task.velocity;caught=true}
+    else{stage=task.g;baseOffset=stage.next?stage.offset:stage.offset/.23;resumeTarget=task.next;caught=true}
   }
   if(!stage){const windowEl=magMain.querySelector(".mag-page-window"),page=windowEl?.querySelector(".mag-page");if(!page)return;stage=magazineStage(windowEl,page)}
   const now=performance.now();magazineClickUntil=caught?Date.now()+400:0;
-  magazineGesture={...stage,id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastAt:now,velocity:0,axis:null,baseOffset,resumeTarget,resumeVelocity,caught};
+  magazineGesture={...stage,id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastAt:now,velocity:0,axis:null,baseOffset,resumeTarget,caught};
 });
 function resumeMagazineGesture(g){
   magazineGesture=null;
-  if(g.caught){g.pendingOffset=g.offset;settleMagazineStage(g,!!g.resumeTarget,g.resumeVelocity)}
+  if(g.caught){g.pendingOffset=g.offset;settleMagazineStage(g,!!g.resumeTarget)}
 }
 magMain.addEventListener("pointermove",e=>{
   const g=magazineGesture;if(!g||g.id!==e.pointerId)return;
@@ -3123,7 +3154,7 @@ magMain.addEventListener("pointerup",e=>{
   if(e.cancelable)e.preventDefault();
   const age=now-g.lastAt,velocity=age<=100?g.velocity:0;
   g.dx=dx;moveMagazineStage(g,dx);
-  settleMagazineStage(g,!!g.next&&magazineSwipeCommit(dx,g.width,velocity,age),velocity*1000);
+  settleMagazineStage(g,!!g.next&&magazineSwipeCommit(dx,g.width,velocity,age));
 });
 magMain.addEventListener("pointercancel",e=>{
   const g=magazineGesture;if(!g||g.id!==e.pointerId)return;
