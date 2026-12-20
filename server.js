@@ -34,7 +34,12 @@ async function get(u, hops = 0) {
     const m = /charset=([\w-]+)/i.exec(type) || /encoding=["']([\w-]+)/i.exec(b.subarray(0, 200).toString("latin1")) || /<meta[^>]+charset=["']?([\w-]+)/i.exec(b.subarray(0, 2048).toString("latin1"));
     try { text = new TextDecoder(m ? m[1] : "windows-1252").decode(b); } catch { text = b.toString("latin1"); }
   }
-  return {body:text,finalURL:r.url||u};
+  // Do not defeat publisher framing policy. Client may display the sandboxed
+  // original only when these response headers do not prohibit framing.
+  const xfo=(r.headers.get("x-frame-options")||"").trim(),csp=r.headers.get("content-security-policy")||"";
+  const ancestors=[...csp.matchAll(/(?:^|[;,])\s*frame-ancestors\s+([^;,]+)/gi)];
+  const framePolicy=xfo||ancestors.some(m=>m[1].trim()!=="*")?"blocked":"allowed";
+  return {body:text,finalURL:r.url||u,framePolicy};
 }
 
 const crypto = require("crypto");
@@ -271,7 +276,7 @@ http.createServer(async (req, res) => {
       let value;
       if (url.searchParams.get("fresh")!=="1" && hit && Date.now() - hit.t < 5 * 60e3) value = hit;
       else { value=await get(target);cachePut(target,value); }
-      res.writeHead(200, { "content-type": "text/plain; charset=utf-8", "x-zulse-url":encodeURIComponent(value.finalURL),"cache-control":"no-store" }); return res.end(value.body);
+      res.writeHead(200, { "content-type": "text/plain; charset=utf-8", "x-zulse-url":encodeURIComponent(value.finalURL),"x-zilo-frame":value.framePolicy||"unknown","cache-control":"no-store" }); return res.end(value.body);
     } catch (e) { res.writeHead(502); return res.end("fetch failed"); }
   }
   if(url.pathname==="/api/config")return json(res,200,{ino:configured(providers.inoreader),fdl:configured(providers.feedly)});

@@ -626,6 +626,48 @@ html[data-layout="mosaic"] .source-tray .tile > span.tile-title{font-size:11px;-
 #rd .readStatus:not(:empty){border:0;border-top:1px solid var(--line);padding:12px 0 0;margin:24px 0 9px;font-size:13px;font-weight:500;line-height:1.45}
 #rd .readerRetry{margin:0 0 16px}
 #rd .reader-rating{margin:22px 0 10px;padding-top:15px}
+/* Readable, solid reaction state with a quick spring and no outlined pill. */
+.mag-feedback [data-rate],.reader-rating [data-rate]{transition:background-color .19s ease,color .19s ease,transform .15s ease;border-color:transparent;border-radius:12px}
+.mag-feedback [data-rate][aria-pressed="true"],.reader-rating [data-rate][aria-pressed="true"]{background:var(--ac);color:var(--s);border-color:transparent;box-shadow:none}
+.mag-feedback [data-rate]:active,.reader-rating [data-rate]:active{transform:scale(.88)}
+[data-rate].rating-pop{animation:ratingPop .36s cubic-bezier(.2,.8,.25,1)}
+@keyframes ratingPop{0%{transform:scale(.84)}48%{transform:scale(1.13)}76%{transform:scale(.97)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){[data-rate].rating-pop{animation:none}.mag-feedback [data-rate],.reader-rating [data-rate]{transition:none}}
+/* Clear, exclusive article reading modes. The external site is a separate action. */
+#rd .tb :is([data-reader-magazine],[data-reader-page]){background:transparent;color:var(--mute);box-shadow:none;opacity:1;transition:background-color .2s,color .2s}
+#rd .tb :is([data-reader-magazine],[data-reader-page])[aria-pressed="true"]{background:var(--acc);color:var(--onacc)}
+#rd .tb [data-aa]:disabled{opacity:.35}
+#rd #pageBar{position:absolute;top:var(--reader-top);left:0;right:0;height:48px;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--s);z-index:2;font:600 12px/1.2 system-ui,sans-serif}
+#rd #pageBar[hidden],#rd #pageFrame[hidden]{display:none}
+#rd #pageBar .page-info{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}
+#rd #pageBar button,#rd #pageBar a{color:var(--ac);padding:10px 5px;flex-shrink:0;text-decoration:none}
+#rd #pageFrame{position:absolute;inset:calc(var(--reader-top) + 48px) 0 var(--reader-bottom);background:var(--s);overflow:hidden}
+#rd #pageFrame iframe{inset:0;position:absolute;width:100%;height:100%;border:0;background:#fff}
+#rd[data-reader-mode="page"] #rs{top:calc(var(--reader-top) + 48px)}
+#rd[data-reader-mode="page"].page-framed #rs{visibility:hidden;pointer-events:none}
+#rd[data-reader-mode="page"].page-framed #pg{visibility:hidden}
+#rd[data-reader-mode="page"] .readerSources{display:none}
+#rd[data-reader-mode="page"]:not(.page-framed) .art{padding-top:18px}
+#rd[data-reader-mode="page"]:not(.page-framed) .art > h1{font-family:system-ui,-apple-system,sans-serif;font-size:clamp(26px,7vw,39px);line-height:1.16;font-weight:750}
+#rd[data-reader-mode="page"]:not(.page-framed) #body{font-family:system-ui,-apple-system,sans-serif}
+#rd .art > .pb{padding-bottom:10px;margin-bottom:17px;border-bottom:none;align-items:center}
+#rd .art .pn{font-size:15px}
+#rd .art .pf{color:var(--ac);font-weight:750}
+#rd .art > h1{font-size:clamp(32px,8.35vw,49px);line-height:1.105;letter-spacing:-.036em;font-weight:650}
+#rd .art .dek{font-weight:450;line-height:1.5;margin:0 0 17px}
+#rd .art .by{border-top:1px solid var(--line);padding-top:12px;margin-bottom:18px}
+#rd .cover{margin-inline:calc(-1 * clamp(20px,5.6vw,35px));border-radius:0;aspect-ratio:var(--cover-ratio,16/10)}
+#rd .cover img{object-fit:contain}
+@media(min-width:740px){#rd .cover{margin-inline:0;border-radius:6px}}
+#rd button.orig{width:100%}
+#rd .article-gallery{margin:0 0 25px}
+#rd .article-gallery-header{display:flex;justify-content:space-between;align-items:center;gap:6px;font:700 13px/1.25 system-ui,sans-serif;color:var(--mute);margin:0 0 8px}
+#rd .article-gallery-header button:disabled{opacity:.35}
+#rd .article-gallery-header button{min-width:36px;min-height:36px;border-radius:50%;background:var(--acc);color:var(--onacc);font-size:22px}
+#rd .article-gallery-strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:none}
+#rd .article-gallery-strip figure{flex:0 0 100%;min-width:0;max-width:100%;scroll-snap-align:start;margin:0}
+#rd .article-gallery-strip img{display:block;width:100%;height:clamp(220px,70vw,470px);object-fit:contain;background:var(--bg);border-radius:6px}
+#rd .article-gallery-strip figcaption{font-size:12px;color:var(--mute);padding-top:6px}
 </style></head><body>
 <header id="hd"><button class="ib glass" id="magazineSectionsButton" data-mag-sections aria-label="Magazine sections" aria-expanded="false" hidden><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h10M4 19h16"/></svg><span>Sections</span></button><span id="ht">Today</span><div class="hb"><button class="ib glass" id="sourceDirectoryButton" data-source-directory aria-label="Source directory" hidden><svg viewBox="0 0 24 24"><path d="M9 5h11M9 12h11M9 19h11"/><circle cx="4" cy="5" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="19" r="1"/></svg></button><button class="ib glass" data-set aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div></header>
 <main id="main"></main>
@@ -863,7 +905,7 @@ async function api(u,retry,auth,meta=false,fresh=false){
     if(!keyP)keyP=new Promise(res=>setTimeout(()=>{if(restoringBackup){keyP=null;res();return}const k=prompt(KEY?"That key didn’t work. Enter your access key again:":"Enter your access key:");KEY=(k||"").trim();try{localStorage.setItem("zulse-key",KEY)}catch(e){}keyP=null;res()},0));
     await keyP;if(!retry&&KEY)return api(u,1,auth,meta,fresh);window.BADKEY=true;throw new Error("key");
   }
-  if(!r.ok)throw new Error("fetch failed");if(!meta)return r.text();let base=u;try{base=safeURL(decodeURIComponent(r.headers.get("x-zulse-url")||""),u)||u}catch(e){}return {html:await r.text(),base};
+  if(!r.ok)throw new Error("fetch failed");if(!meta)return r.text();let base=u;try{base=safeURL(decodeURIComponent(r.headers.get("x-zulse-url")||""),u)||u}catch(e){}return {html:await r.text(),base,framePolicy:r.headers.get("x-zilo-frame")||"unknown"};
 }
 function previousFeedURL(raw){
   const valid=safeURL(raw);if(!valid)return "";const u=new URL(valid),h=u.hostname.toLowerCase(),path=u.pathname.replace(/\/$/,"");
@@ -1117,7 +1159,7 @@ function rateStory(a,value){
   adjustTaste("sources",a.src,delta*1.6);adjustTaste("topics",a.f,delta*.7);
   persist();VER++;
   // Update the visible controls without rebuilding or jumping the feed.
-  document.querySelectorAll("[data-rate]").forEach(b=>{if(b.dataset.story===a.id)b.setAttribute("aria-pressed",String(Number(b.dataset.rate)===next))});
+  document.querySelectorAll("[data-rate]").forEach(b=>{if(b.dataset.story!==a.id)return;const selected=Number(b.dataset.rate)===next,changed=b.getAttribute("aria-pressed")!==String(selected);b.setAttribute("aria-pressed",String(selected));if(changed&&selected&&!reduced()){b.classList.remove("rating-pop");void b.offsetWidth;b.classList.add("rating-pop");b.addEventListener("animationend",()=>b.classList.remove("rating-pop"),{once:true})}});
   toast(next===1?"More stories like this":next===-1?"Fewer stories like this":"Feedback removed");
   if(!RD.classList.contains("open"))warmViews();
 }
@@ -1617,7 +1659,7 @@ function setStorySort(mode){
   if(!persist()){S.sortModes=previous;toast("Could not save your sorting preference.");return false}
   VER++;return true;
 }
-const VERSION="v41";
+const VERSION="v42";
 window.addEventListener("pagehide",persist);
 function settingsIcon(name){
   const paths={backup:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 9h8M8 13h8M8 16h3"/>',add:'<path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="10"/>',manage:'<path d="M5 6h14M5 12h14M5 18h14M8 3v6M16 9v6M10 15v6"/>',export:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',refresh:'<path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/>',photo:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 6-5 4 3 4-5 4 4"/>',color:'<circle cx="12" cy="12" r="8"/><path d="M12 4c4 4 4 12 0 16M4 12h16"/>',nature:'<path d="m3 18 7-11 5 7 3-4 3 8H3Z"/><circle cx="17" cy="6" r="2"/>',shortcut:'<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>',tune:'<path d="M5 6h14M5 12h14M5 18h14M9 4v4M15 10v4M10 16v4"/>',history:'<path d="M3 11a9 9 0 1 1 2.5 7M3 4v7h7M12 7v5l3 2"/>'};
@@ -1825,7 +1867,7 @@ function closeR(mode){
   closeTimer=setTimeout(done,duration+35);
 }
 function fin(){
-  clearTimeout(closeTimer);RD.classList.remove("open","moving");RD.style.cssText="";SC.style.transition="none";SC.style.opacity=0;
+  clearTimeout(closeTimer);RD.classList.remove("open","moving");RD.style.cssText="";RD.classList.remove("page-framed");delete RD.dataset.readerMode;SC.style.transition="none";SC.style.opacity=0;
   closeAnimations.forEach(a=>a.cancel());closeAnimations=[];RD.replaceChildren();
   if(HID){HID.style.opacity="";HID=null}returnCard=null;closing=false;
   if(readerHistoryPending){readerHistoryPending=false;if(history.state?.r===1)history.back()}
@@ -1885,7 +1927,7 @@ function swipeMode(layout,edge,dx,dy){
   return 2;
 }
 function startReaderGesture(target,id,x,y){
-  if(closing||!RD.classList.contains("open")||Date.now()-openedAt<130||target.closest("button,.tb,.aa,video,audio,iframe,.embed-card,input,table,pre,.source-tray,.strip")||document.getSelection()?.isCollapsed===false)return;
+  if(closing||!RD.classList.contains("open")||Date.now()-openedAt<130||target.closest("button,.tb,.aa,video,audio,iframe,.embed-card,input,table,pre,.source-tray,.strip,.article-gallery-strip,#pageBar")||document.getSelection()?.isCollapsed===false)return;
   g={id,x,y,t:Date.now(),on:0,dx:0,edge:x<44};
 }
 function moveReaderGesture(id,x,y,event){
@@ -2086,18 +2128,47 @@ function articleQuality(n){
   const score=Math.min(len,22000)+Math.min(prose,22000)*.8+Math.min(media,8)*180+Math.min(n.querySelectorAll("figure").length,10)*50-Math.min(links,12000)*.7;
   return {len,prose,media,score,credible:media>0||prose>=100||len>=190&&links<len*.4};
 }
+// Prefer known public article roots, never a broad landing page full of related stories.
+function publisherArticleRoot(d,base){
+  let host="";try{host=new URL(base).hostname.replace(/^www\./,"")}catch(e){}
+  const root=d.createElement("div");
+  if(host==="24sata.hr"){
+    const main=d.querySelector(".article__content.article_content_container,.article__content_wrap .article__content");
+    const deck=d.querySelector(".article__lead_text");
+    const gallery=d.querySelector(".article-type-gallery");
+    if(!main&&!gallery)return null;
+    if(deck)root.append(deck.cloneNode(true));
+    if(main)root.append(main.cloneNode(true));
+    else if(gallery&& !deck){const media=gallery.querySelector(".gallery__block");if(media)root.append(media.cloneNode(true))}
+    root.querySelectorAll(".share_bar,.google_favorites,.gallery__pagination,.flickity-button,.dfp_banner,.js_bannerInArticle,.js_midasReplacement,.article__gallery_count").forEach(x=>x.remove());
+    return root;
+  }
+  if(host==="tportal.hr"){
+    const main=d.querySelector(".js_articleText,.js_articleContent .article-content");
+    if(!main)return null;root.append(main.cloneNode(true));
+    root.querySelectorAll(".related-news,.banner,.js_bannerLazyLoad,.article__sponsor_snippet_wrap").forEach(x=>x.remove());
+    root.querySelectorAll(".snippetComponent").forEach(x=>{if(!x.querySelector("video,audio,[data-z-embed],iframe,table")&&x.querySelector('a[href$="/horoskop"]'))x.remove()});
+    // Gallery thumbnails are alternate resolutions of the same visible image.
+    root.querySelectorAll(".js_teaserGallery").forEach(x=>{const seen=[];[...x.querySelectorAll("img")].forEach(i=>{const src=i.getAttribute("src");if(!src||seen.some(v=>samePhoto(v,src,base))){i.remove();return}seen.push(src)})});
+    return root;
+  }
+  return null;
+}
 function extractEditorial(page,a){
   const html=typeof page==="string"?page:page?.html||"",base=typeof page==="string"?a.link:page?.base||a.link;
   const d=new DOMParser().parseFromString(html,"text/html"),rejectedImages=stripPromotions(d,base);
   const metadata=(...names)=>{for(const n of names){const e=d.querySelector(`meta[property="${n}"],meta[name="${n}"]`);if(e?.content)return e.content}return""};
   let author=metadata("author","article:author")||d.querySelector('[rel="author"],[itemprop="author"] .name,.byline .name')?.textContent?.trim()||"",date=Date.parse(metadata("article:published_time","datePublished")||d.querySelector('time[datetime]')?.getAttribute("datetime"))||(a.dateUnknown?0:a.ts),description=metadata("og:description","description"),image=photoCandidate(metadata("og:image:secure_url","og:image","twitter:image","twitter:image:src"),base),logo="";
-  let restricted=false;
+  let restricted=false,explicitPublic=false;const publicGallery=[];
   // Metadata may be used for the masthead, but not for extracting hidden
   // full bodies or overcoming subscriptions, sign-in or publisher challenges.
   d.querySelectorAll('script[type="application/ld+json"]').forEach(sc=>{try{
     const j=JSON.parse(sc.textContent),items=Array.isArray(j)?j:[j,...(j["@graph"]||[])];
     for(const o of items){
-      if(!o||!String(o["@type"]).match(/Article|BlogPosting/i))continue;
+      if(!o)continue;
+      if(String(o["@type"]).includes("ImageGallery")&&Array.isArray(o.associatedMedia)){for(const item of o.associatedMedia.slice(0,100)){const url=photoCandidate(item?.contentUrl||item?.url,base);if(url&&!publicGallery.some(x=>samePhoto(x.url,url,base)))publicGallery.push({url,caption:typeof item.caption==="string"?item.caption.slice(0,250):""})}}
+      if(!String(o["@type"]).match(/Article|BlogPosting/i))continue;
+      if(o.isAccessibleForFree===true||o.isAccessibleForFree==="true")explicitPublic=true;
       if(o.isAccessibleForFree===false||o.isAccessibleForFree==="false")restricted=true;
       const authors=Array.isArray(o.author)?o.author:[o.author];
       author=authors.map(x=>typeof x==="string"?x:x?.name).filter(Boolean).join(", ")||author;
@@ -2117,7 +2188,10 @@ function extractEditorial(page,a){
   const leadCaption=(leadFigure?.querySelector("figcaption")?.textContent||"").replace(/\s+/g," ").trim().slice(0,300);
   const fq=articleQuality(feed?.body);
   if(restricted)return {ch:feed?.body.innerHTML||"",len:fq.len,author:dec(author||a.author||"").slice(0,120),date,description:dec(description).slice(0,400),image,logo,leadCaption,rejectedImages,preview:true,restricted:true};
+  const galleryArticle=!!d.querySelector(".article-type-gallery")&&explicitPublic;
   cleanSection(d);normalizeMedia(d,base);
+  const publisherRoot=publisherArticleRoot(d,base);
+  if(publisherRoot){const n=normalizeLayout(publisherRoot,a,author),quality=articleQuality(n),gallery=galleryArticle?publicGallery:[];if((quality.credible&&!galleryArticle)||gallery.length){return {ch:n.innerHTML,len:quality.len,author:dec(author||a.author||"").slice(0,120),date,description:dec(description).slice(0,400),image,logo,leadCaption,rejectedImages,preview:false,gallery}}}
   const candidates=[],seen=new Set();
   function add(x,priority){
     if(!x||seen.has(x))return;seen.add(x);
@@ -2193,9 +2267,11 @@ function loadEmbed(t){
   const info=embedInfo(t.dataset.loadEmbed);if(!info)return;const box=t.closest(".embed-card");if(!box||box.querySelector("iframe"))return;
   const frame=document.createElement("iframe");frame.title=info.name;frame.src=info.src;frame.loading="lazy";frame.referrerPolicy="strict-origin-when-cross-origin";frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-presentation allow-popups");frame.setAttribute("allow","fullscreen; encrypted-media; picture-in-picture");frame.allowFullscreen=true;const stage=box.querySelector(".embed-stage");if(!stage)return;stage.append(frame);box.classList.add("loaded");t.hidden=true;
 }
+function adaptReaderCover(im){const cv=im.closest(".cover"),rs=$("#rs");if(!cv||!rs||rs.scrollTop>25||im.naturalWidth<240||im.naturalHeight<160)return;const ratio=Math.max(.85,Math.min(2.4,im.naturalWidth/im.naturalHeight));cv.style.setProperty("--cover-ratio",String(ratio))}
 function setLead(a,url){
   const cv=$("#cv"),im=cv?.querySelector("img");if(!cv||!im)return;
   const valid=photoCandidate(url,a.link);if(!valid){cv.classList.add("no");im.removeAttribute("src");return}const best=hq(valid,1440)||valid;
+  im.onload=()=>adaptReaderCover(im);if(im.complete)adaptReaderCover(im);
   if(im.getAttribute("src")!==best){const previous=photoCandidate(im.getAttribute("src"),a.link);const alternatives=[...new Set([valid,previous&&samePhoto(previous,valid,a.link)?previous:""].filter(x=>x&&x!==best))];im.onerror=()=>{const next=alternatives.shift();if(next){im.src=next;return}cv.classList.add("no");im.removeAttribute("src")};im.src=best;cv.classList.remove("no")}
 }
 function tidyReaderFlow(root){
@@ -2235,6 +2311,17 @@ function tidyReaderFlow(root){
     if(el.tagName!=="P"||el.querySelector(media)){previous="";continue}
     const value=normText(el.textContent);if(value.length>20&&value===previous){el.remove();continue}previous=value;
   }
+}
+function renderArticleGallery(a,photos,lead){
+  const B=$("#body");if(!B||!photos?.length)return;
+  const list=photos.filter(x=>photoCandidate(x.url,a.link)&&(!lead||!samePhoto(x.url,lead,a.link)));if(!list.length)return;
+  const box=document.createElement("section");box.className="article-gallery";box.setAttribute("aria-label","Article photographs");
+  box.innerHTML='<div class="article-gallery-header"><span>Photo gallery · '+list.length+' photos</span><div><button type="button" aria-label="Previous photo">‹</button> <button type="button" aria-label="Next photo">›</button></div></div><div class="article-gallery-strip" tabindex="0" aria-label="Swipe to browse photos"></div>';
+  const strip=box.lastElementChild,indicator=box.querySelector(".article-gallery-header span");
+  for(const [index,photo] of list.entries()){const figure=document.createElement("figure"),img=document.createElement("img");img.src=photo.url;img.alt="Article photograph "+(index+1);img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";figure.append(img);img.addEventListener("error",()=>{const link=document.createElement("a");link.href=photo.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open photo "+(index+1);img.replaceWith(link)},{once:true});if(photo.caption){const caption=document.createElement("figcaption");caption.textContent=photo.caption;figure.append(caption)}strip.append(figure)}
+  const buttons=box.querySelectorAll("button");buttons.forEach((b,index)=>b.addEventListener("click",()=>strip.scrollBy({left:(index?1:-1)*(strip.clientWidth+8),behavior:reduced()?"instant":"smooth"})));
+  const update=()=>{const current=Math.max(0,Math.min(list.length-1,Math.round(strip.scrollLeft/(strip.clientWidth+8))));indicator.textContent="Photo "+(current+1)+" of "+list.length;buttons[0].disabled=current===0;buttons[1].disabled=current===list.length-1};
+  strip.addEventListener("scroll",update,{passive:true});B.append(box);update();
 }
 function updateEditorial(a,data){
   const B=$("#body");if(!B||!window.DOMPurify)throw new Error("sanitizer unavailable");
@@ -2284,6 +2371,7 @@ function updateEditorial(a,data){
   // Keep genuine data tables independently scrollable.
   B.querySelectorAll("table").forEach(t=>{const w=document.createElement("div");w.className="table-scroll";t.replaceWith(w);w.append(t)});
   renderMedia(B,a);
+  renderArticleGallery(a,data.gallery,lead);
   // Wrap direct prose in proper paragraphs, without changing rich block order.
   for(const node of [...B.childNodes])if(node.nodeType===3&&node.textContent.trim()){const p=document.createElement("p");node.replaceWith(p);p.append(node)}
   [...B.querySelectorAll("p,div,span")].reverse().forEach(x=>{if(!x.closest(".embed-card")&&!x.textContent.trim()&&!x.querySelector("img,figure,video,audio,iframe,table,hr,br,[data-z-embed],.embed-card"))x.remove()});
@@ -2293,7 +2381,7 @@ function updateEditorial(a,data){
   const status=$("#readStatus"),retry=$("#retryArticle");
   status.textContent=data.restricted?"Publisher access is restricted · showing the available preview":data.preview?"Publisher preview · continue at the original website":"";
   if(retry)retry.hidden=!data.preview||data.restricted;
-  const mag=$("#readerMagazine");if(mag){mag.dataset.state=data.restricted?"restricted":data.preview?"preview":"full";mag.setAttribute("aria-label","Retry magazine extraction");mag.setAttribute("title","Retry magazine extraction");}
+  const mag=$("#readerMagazine");if(mag){mag.dataset.state=data.restricted?"restricted":data.preview?"preview":"full";}
 }
 function addEnclosure(a){
   const B=$("#body"),m=a.media;if(!B||!m?.url||B.querySelector("video,audio"))return;const u=safeURL(m.url,a.link);if(!u)return;
@@ -2313,8 +2401,8 @@ function readerIcon(name){
   return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${icons[name]||""}</svg>`;
 }
 function readerToolbar(a){
-  const saved=!!S.saved[a.id],link=esc(a.link),saveLabel=saved?"Remove from Saved":"Save article";
-  return `<div class="tb glass" role="toolbar" aria-label="Article actions"><button id="readerMagazine" data-reader-magazine data-state="loading" aria-label="Magazine view" title="Magazine view">${readerIcon("magazine")}</button><button data-sv aria-pressed="${saved}" aria-label="${saveLabel}" title="${saveLabel}">${readerIcon("save")}</button><button data-aa aria-expanded="false" aria-controls="readerAppearance" aria-label="Reading appearance" title="Reading appearance">${readerIcon("text")}</button><button data-sh aria-label="Share article" title="Share article">${readerIcon("share")}</button><a href="${link}" target="_blank" rel="noopener noreferrer" aria-label="Open publisher website" title="Open publisher website">${readerIcon("web")}</a></div>`;
+  const saved=!!S.saved[a.id],saveLabel=saved?"Remove from Saved":"Save article";
+  return `<div class="tb glass" role="toolbar" aria-label="Article actions"><button id="readerMagazine" data-reader-magazine data-state="loading" aria-pressed="true" aria-label="Magazine view" title="Magazine view">${readerIcon("magazine")}</button><button data-sv aria-pressed="${saved}" aria-label="${saveLabel}" title="${saveLabel}">${readerIcon("save")}</button><button data-aa aria-expanded="false" aria-controls="readerAppearance" aria-label="Reading appearance" title="Reading appearance">${readerIcon("text")}</button><button data-sh aria-label="Share article" title="Share article">${readerIcon("share")}</button><button id="readerPage" data-reader-page aria-pressed="false" aria-label="Page view" title="Page view">${readerIcon("web")}</button></div>`;
 }
 function syncReaderSave(button,saved){
   const label=saved?"Remove from Saved":"Save article";button.setAttribute("aria-pressed",String(saved));button.setAttribute("aria-label",label);button.setAttribute("title",label);
@@ -2357,16 +2445,16 @@ function animateMagazineReader(snapshot){
   }catch(e){cleanup()}
 }
 async function openR(a,srcEl,dir,ctx){
-  if(closing)return;resetReaderEmbeds();RD.querySelectorAll("video,audio").forEach(m=>m.pause());const run=++readerRun;clearTimeout(prefetchTimer);const active=()=>run===readerRun&&S.cur===a;
+  if(closing)return;RD.dataset.readerMode="magazine";RD.classList.remove("page-framed");resetReaderEmbeds();RD.querySelectorAll("video,audio").forEach(m=>m.pause());const run=++readerRun;clearTimeout(prefetchTimer);const active=()=>run===readerRun&&S.cur===a;
   S.cur=a;const was=RD.classList.contains("open");learnRead(a);S.read[a.id]=readAt(a.id)||Date.now();OPENED.push(a.id);ORG=a.id;VER++;
   const ks=Object.keys(S.read);if(ks.length>12000){const live=new Set(Object.values(ITEMS).flatMap(rows=>rows.map(x=>x.id)));ks.filter(k=>!live.has(k)&&!S.saved[k]).sort((x,y)=>S.read[x]-S.read[y]).slice(0,1500).forEach(k=>delete S.read[k])}clearTimeout(readerPersistTimer);readerPersistTimer=setTimeout(persist,250);
   if(!was){CTX=ctx&&ctx.length?ctx:[a.id];CI=Math.max(0,CTX.indexOf(a.id))}else if(!dir){CTX=[...CTX.slice(0,CI+1),a.id];CI=CTX.length-1}
   let origin="";try{origin=new URL(a.link).origin}catch(e){}
   const directEmbed=embedInfo(a.link),directVideo=!!directEmbed,card=srcEl&&srcEl.closest(".card,.hero,.tile"),cardImg=imgOf(card),firstImage=photoCandidate(a.leadImg,a.link)||photoCandidate(a.img,a.link)||photoCandidate(cardImg?.currentSrc||cardImg?.src,a.link),firstHQ=hq(firstImage,1440)||firstImage;
   const tray=sourceTray(a),readerSnapshot=was&&dir&&S.layout==="magazine"&&!reduced()?magazineReaderSnapshot(dir):null;
-  RD.innerHTML=`<div class="rs" id="rs"><article class="art ${S.serif?"serif":""}" style="--fs:${S.fs}px"><div class="pb"><span class="lg">${esc(a.src[0])}${origin?`<img src="${esc(origin)}/favicon.ico" alt="" onerror="this.remove()">`:""}</span><div class="publine"><span class="pn">${esc(a.src)}</span><span class="pf">${esc(a.f)}</span></div></div><h1>${esc(a.t)}</h1><p class="dek" id="dek" hidden></p><div class="by"><strong id="author">${esc(a.author||"")}</strong><span id="articleDate">${esc(articleDate(a.dateUnknown?0:a.ts))}</span></div><figure class="cover${firstImage?"":" no"}" id="cv"><img alt="" decoding="async" referrerpolicy="no-referrer"${firstImage?` fetchpriority="high" src="${esc(firstHQ)}"`:""}></figure><p class="leadCaption" id="leadCaption"></p><div id="body">${a.sum?`<p>${esc(a.sum)}</p>`:""}</div><p class="readStatus" id="readStatus" role="status">${directVideo?"":"Loading story…"}</p><button type="button" class="readerRetry" id="retryArticle" data-retry-article hidden>Retry full article</button>${S.layout==="magazine"?ratingButtons(a,true):""}<div id="more"><a class="orig" href="${esc(a.link)}" target="_blank" rel="noopener noreferrer">Read at ${esc(a.src)}</a></div></article></div><div class="readerTop"><span>${esc(a.src)}</span></div><div id="pg"></div><div class="reader-swipe-edge" aria-hidden="true"></div><button class="back glass" data-x aria-label="Back" title="Back"${S.readerBack===false?" hidden":""}>${readerIcon("back")}</button><div class="aa glass" id="readerAppearance"><button data-s="-1">A−</button><button data-s="1">A+</button><button data-ser>${S.serif?"Sans":"Serif"}</button><button data-th>◐</button></div>${readerToolbar(a)}${tray}${tray?`<button class="readerSources glass" data-source-tray aria-expanded="false" aria-controls="sourceTray">${readerIcon("source")}<span>Source</span></button>`:""}`;
+  RD.innerHTML=`<div class="rs" id="rs"><article class="art ${S.serif?"serif":""}" style="--fs:${S.fs}px"><div class="pb"><span class="lg">${esc(a.src[0])}${origin?`<img src="${esc(origin)}/favicon.ico" alt="" onerror="this.remove()">`:""}</span><div class="publine"><span class="pn">${esc(a.src)}</span><span class="pf">${esc(a.f)}</span></div></div><h1>${esc(a.t)}</h1><p class="dek" id="dek" hidden></p><div class="by"><strong id="author">${esc(a.author||"")}</strong><span id="articleDate">${esc(articleDate(a.dateUnknown?0:a.ts))}</span></div><figure class="cover${firstImage?"":" no"}" id="cv"><img alt="" decoding="async" referrerpolicy="no-referrer"${firstImage?` fetchpriority="high" src="${esc(firstHQ)}"`:""}></figure><p class="leadCaption" id="leadCaption"></p><div id="body">${a.sum?`<p>${esc(a.sum)}</p>`:""}</div><p class="readStatus" id="readStatus" role="status">${directVideo?"":"Loading story…"}</p><button type="button" class="readerRetry" id="retryArticle" data-retry-article hidden>Retry full article</button>${S.layout==="magazine"?ratingButtons(a,true):""}<div id="more"><button class="orig" data-reader-open-page>Read at ${esc(a.src)}</button></div></article></div><div class="readerTop"><span>${esc(a.src)}</span></div><div id="pg"></div><div class="reader-swipe-edge" aria-hidden="true"></div><button class="back glass" data-x aria-label="Back" title="Back"${S.readerBack===false?" hidden":""}>${readerIcon("back")}</button><div class="aa glass" id="readerAppearance"><button data-s="-1">A−</button><button data-s="1">A+</button><button data-ser>${S.serif?"Sans":"Serif"}</button><button data-th>◐</button></div>${readerToolbar(a)}${tray}${tray?`<button class="readerSources glass" data-source-tray aria-expanded="false" aria-controls="sourceTray">${readerIcon("source")}<span>Source</span></button>`:""}`;
 
-  const im=$("#cv img");im.onerror=()=>{if(!active())return;if(firstImage&&im.getAttribute("src")===firstHQ&&firstHQ!==firstImage){im.src=firstImage;return}$("#cv")?.classList.add("no")};
+  const im=$("#cv img");im.onload=()=>adaptReaderCover(im);im.onerror=()=>{if(!active())return;if(firstImage&&im.getAttribute("src")===firstHQ&&firstHQ!==firstImage){im.src=firstImage;return}$("#cv")?.classList.add("no")};
   if(!was){readerHistoryPending=false;history.pushState({r:1},"");openedAt=Date.now();const r=card&&card.getBoundingClientRect();if(r&&r.width>0)zoomIn(r,card);else{RD.classList.add("open");slide(0,false);RD.offsetWidth;slide(1,true)}}
   else{openedAt=Date.now();history.replaceState({r:1},"");if(readerSnapshot)animateMagazineReader(readerSnapshot);else if(dir&&!reduced()){const r2=$("#rs");r2.animate([{transform:`translate3d(${dir*38}%,0,0)`,opacity:.45},{transform:"none",opacity:1}],{duration:270,easing:"cubic-bezier(.2,.8,.2,1)"})}}
   const rs=$("#rs"),pg=$("#pg");
@@ -2375,23 +2463,48 @@ async function openR(a,srcEl,dir,ctx){
   $(".reader-swipe-edge").addEventListener("touchstart",e=>{if(e.touches.length===1&&e.cancelable)e.preventDefault()},{passive:false});
   if(tray&&!reduced())setTimeout(()=>{if(active()&&rs.scrollTop<36&&!closing)toggleSourceTray(true)},was?280:380);else if(tray)toggleSourceTray(true);
   installReaderScroll(rs,pg,$(".back"),active,!!tray);
-  const related=()=>{if(!active())return;const L=all().filter(x=>x.f===a.f&&x.id!==a.id&&x.ts&&vis(x)).sort((x,y)=>y.ts-x.ts).slice(0,3);$("#more").innerHTML=`<a class="orig" href="${esc(a.link)}" target="_blank" rel="noopener noreferrer">${directVideo?"Watch":"Read"} on ${esc(a.src)}</a>`+(L.length?`<h3 class="up">More in ${esc(a.f)}</h3>`+L.map(b=>`<button class="nx" data-o="${esc(b.id)}"><b>${esc(b.t)}</b><span>${esc(b.src)} · ${(b.dateUnknown?"Recently found":ago(b.ts))}</span></button>`).join(""):"")};
-  let loading=false;
+  const related=()=>{if(!active())return;const L=all().filter(x=>x.f===a.f&&x.id!==a.id&&x.ts&&vis(x)).sort((x,y)=>y.ts-x.ts).slice(0,3);$("#more").innerHTML=`<button class="orig" data-reader-open-page>${directVideo?"Watch":"Read"} on ${esc(a.src)}</button>`+(L.length?`<h3 class="up">More in ${esc(a.f)}</h3>`+L.map(b=>`<button class="nx" data-o="${esc(b.id)}"><b>${esc(b.t)}</b><span>${esc(b.src)} · ${(b.dateUnknown?"Recently found":ago(b.ts))}</span></button>`).join(""):"")};
+  let loading=false,pageInfo=null,articleMode="magazine",pageReady=false,previewOnly=false;
+  const bar=document.createElement("div");bar.id="pageBar";bar.hidden=true;
+  const external=safeURL(a.link);
+  bar.innerHTML='<span class="page-info"></span><button type="button" data-page-preview hidden>Text preview</button><a target="_blank" rel="noopener noreferrer" href="'+esc(external)+'">Open original ↗</a>';
+  const frameBox=document.createElement("div");frameBox.id="pageFrame";frameBox.hidden=true;RD.append(bar,frameBox);
+  function mountPage(){
+    if(!active()||articleMode!=="page")return;
+    const label=bar.querySelector(".page-info"),fallback=bar.querySelector("[data-page-preview]");
+    const allowed=pageReady&&!previewOnly&&pageInfo?.framePolicy!=="blocked"&&external&&new URL(external).protocol==="https:"&&new URL(external).origin!==location.origin;
+    if(!allowed){frameBox.replaceChildren();frameBox.hidden=true;RD.classList.remove("page-framed");fallback.hidden=true;label.textContent=!pageReady?"Opening page…":"Page preview · "+a.src;label.title=pageInfo?.framePolicy==="blocked"?"Publisher does not permit embedding. Open original to see the website.":"Read-only page preview";return}
+    label.textContent=new URL(external).hostname.replace(/^www\./,"");label.title="Original publisher page";fallback.hidden=false;
+    if(!frameBox.firstElementChild){const frame=document.createElement("iframe");frame.title="Publisher page";frame.setAttribute("sandbox","allow-scripts allow-forms allow-popups allow-presentation");frame.referrerPolicy="no-referrer";frame.src=external;frameBox.append(frame)}
+    frameBox.hidden=false;RD.classList.add("page-framed");$("#rs").querySelectorAll("video,audio").forEach(x=>x.pause());
+    $("#rs").querySelectorAll(".embed-card iframe").forEach(x=>{const card=x.closest(".embed-card");x.remove();card.classList.remove("loaded");const b=card.querySelector("[data-load-embed]");if(b)b.hidden=false});
+  }
+  function switchReaderMode(mode){
+    if(!active()||articleMode===mode)return;articleMode=mode;RD.dataset.readerMode=mode;
+    $("#readerMagazine").setAttribute("aria-pressed",String(mode==="magazine"));$("#readerPage").setAttribute("aria-pressed",String(mode==="page"));
+    toggleReaderAppearance(false);toggleSourceTray(false);$("[data-aa]").disabled=mode==="page";
+    bar.hidden=mode!=="page";
+    if(mode==="page"){previewOnly=false;mountPage()}else{frameBox.replaceChildren();frameBox.hidden=true;RD.classList.remove("page-framed")}
+    if(!reduced()){const pane=mode==="magazine"||!RD.classList.contains("page-framed")?$("#rs"):frameBox;pane.animate([{opacity:.55},{opacity:1}],{duration:180,easing:"ease-out"})}
+  }
+  bar.querySelector("[data-page-preview]").addEventListener("click",()=>{previewOnly=true;mountPage()});
+  $("#readerMagazine").addEventListener("click",()=>switchReaderMode(articleMode==="magazine"?"page":"magazine"));
+  $("#readerPage").addEventListener("click",()=>switchReaderMode(articleMode==="page"?"magazine":"page"));
+  rs.addEventListener("click",e=>{if(active()&&e.target.closest("[data-reader-open-page]"))switchReaderMode("page")});
   const loadContent=async(fresh=false)=>{
     if(!active()||loading)return;loading=true;const mag=$("#readerMagazine");mag.dataset.state="loading";
     if(fresh){$("#retryArticle").hidden=true;$("#readStatus").textContent="Retrying magazine…"}
     try{
       if(directVideo){const B=$("#body"),el=mediaLink(document,a.link,a.link);B.prepend(el);renderMedia(B,a);addEnclosure(a);mag.dataset.state="full"}
-      else{const page=await articleHTML(a.link,fresh);if(!active())return;
+      else{const page=await articleHTML(a.link,fresh);if(!active())return;pageInfo=page;
         if(!fresh)await new Promise(r=>setTimeout(r,was?80:Math.max(0,240-(Date.now()-openedAt))));
         if(!active())return;const data=extractEditorial(page,a);if(!data)throw Error("empty");updateEditorial(a,data);addEnclosure(a)}
     }catch(e){if(!active())return;let shown=false;
       if(a.fh&&window.DOMPurify){try{const d=new DOMParser().parseFromString(a.fh,"text/html"),rejectedImages=stripPromotions(d,a.link);normalizeMedia(d,a.link);normalizeLayout(d.body,a,a.author);updateEditorial(a,{ch:d.body.innerHTML,len:textLen(d.body),author:a.author,date:a.dateUnknown?0:a.ts,preview:true,rejectedImages});shown=true}catch(_){}}
       if(!shown){$("#readStatus").textContent="Publisher preview · continue at the original website";$("#retryArticle").hidden=false;mag.dataset.state="preview";addEnclosure(a)}
-    }finally{loading=false}
+    }finally{loading=false;pageReady=true;if(active()&&articleMode==="page")mountPage()}
   };
   $("#retryArticle").addEventListener("click",()=>loadContent(true));
-  $("#readerMagazine").addEventListener("click",()=>{const state=$("#readerMagazine").dataset.state;if(state==="preview"||state==="full"&&!directVideo)loadContent(true);else if(state==="full")toast("Magazine view · media loaded");else if(state==="restricted")toast("Full text limited. Try Web.");else toast("Magazine view is loading…")});
   await loadContent();
   if(!active())return;related();if($("#readStatus").textContent==="Loading story…")$("#readStatus").textContent="";
   // One neighboring story, after the visible story is ready. Skip on data saver.

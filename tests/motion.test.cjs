@@ -2,7 +2,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const html=fs.readFileSync('index.html','utf8'),js=html.match(/<script>([\s\S]*?)<\/script>/)[1];new vm.Script(js);
 const state={open:true},calls=[],timers=[],card={isConnected:true,style:{opacity:'0'},closest:()=>({getBoundingClientRect:()=>({left:0,right:390,top:120,bottom:275})}),getBoundingClientRect:()=>({left:330,right:478,top:125,bottom:273})};
 const makeNode=()=>({style:{},animate(frames,options){const anim={frames,options,cancelled:false,cancel(){this.cancelled=true},finished:new Promise(()=>{})};calls.push(anim);return anim}});
-const RD=Object.assign(makeNode(),{classList:{contains:n=>n==='open'&&state.open,add(){},remove(){state.open=false}},replaceChildren(){},querySelectorAll:()=>[]});
+const RD=Object.assign(makeNode(),{dataset:{},classList:{contains:n=>n==='open'&&state.open,add(){},remove(){state.open=false}},replaceChildren(){},querySelectorAll:()=>[]});
 const SC=makeNode();
 const ctx={RD,SC,innerWidth:390,innerHeight:844,S:{cur:{id:'a'}},HID:card,returnCard:card,motionId:0,readerRun:0,closing:false,readerHistoryPending:false,prefetchTimer:0,closeAnimations:[],closeTimer:0,OPENED:['a'],reduced:()=>false,boxOf:()=>card,clearTimeout(){},setTimeout(fn,ms){timers.push({fn,ms});return timers.length},getComputedStyle:x=>x===RD?{transform:'matrix(0.94, 0, 0, 0.94, 78, 4)',opacity:'1'}:{opacity:'.25'},sweep:ids=>calls.push({sweep:[...ids]}),warmViews(){},pumpThumbnails(){},feedRefreshPending:false};
 vm.createContext(ctx);vm.runInContext(js.slice(js.indexOf('function closeRect('),js.indexOf('function collapse(')),ctx);

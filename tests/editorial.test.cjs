@@ -15,17 +15,17 @@ vm.runInContext(js.slice(js.indexOf('function embedInfo('),js.indexOf('function 
 assert.match(vm.runInContext('embedInfo("https://www.youtube.com/watch?v=uc0qjGA3PpY").src',context),/youtube-nocookie\.com/);
 assert.equal(vm.runInContext('embedInfo("https://youtube.com.evil.example/embed/uc0qjGA3PpY")',context),null);
 assert.match(vm.runInContext('embedInfo("https://twitter.com/test/status/123456").src',context),/platform\.twitter\.com/);
-assert.match(html,/data-reader-magazine data-state="loading"/);
-assert.match(html,/state==="preview"\|\|state==="full"&&!directVideo\)loadContent\(true\)/);
+assert.match(html,/data-reader-magazine data-state="loading" aria-pressed="true"/);
+assert.match(html,/switchReaderMode\(articleMode==="magazine"\?"page":"magazine"\)/);
 assert.match(html,/readerEmbedObserver=new IntersectionObserver/);
 assert.match(html,/!x.closest\("\.embed-card"\)/);
 assert.match(html,/\.rs\{inset:var\(--reader-top\) 0 var\(--reader-bottom\)/);
-assert.match(html,/<a href="\$\{link\}" target="_blank" rel="noopener noreferrer" aria-label="Open publisher website" title="Open publisher website">/);
+assert.match(html,/data-reader-page aria-pressed="false" aria-label="Page view"/);
 // Icon-only actions keep accessible names, titles, saved state and external link.
 context.S={saved:{a:{id:"a"}}};context.esc=x=>String(x);vm.runInContext(js.slice(js.indexOf('function readerIcon('),js.indexOf('function toggleReaderAppearance(')),context);
 const toolbar=vm.runInContext('readerToolbar({id:"a",link:"https://example.test/article"})',context);
 assert.equal((toolbar.match(/<svg /g)||[]).length,5);
-for(const label of ['Magazine view','Remove from Saved','Reading appearance','Share article','Open publisher website'])assert.ok(toolbar.includes('aria-label="'+label+'"'));
+for(const label of ['Magazine view','Remove from Saved','Reading appearance','Share article','Page view'])assert.ok(toolbar.includes('aria-label="'+label+'"'));
 assert.doesNotMatch(toolbar,/<span>/);
 assert.match(toolbar,/data-sv aria-pressed="true"/);assert.match(toolbar,/class="tb glass" role="toolbar"/);
 assert.match(html,/class="back glass" data-x aria-label="Back"/);
@@ -40,6 +40,8 @@ const sandbox={process:{env:{}},console,URL,URLSearchParams,Buffer,TextDecoder,A
   attempts++;
   if(url.endsWith('/redirect'))return new Response('',{status:302,headers:{location:'/article'}});
   if(url.endsWith('/too-large'))return new Response(Buffer.alloc(6*1024*1024+1));
+  if(url.endsWith('/deny-frame'))return new Response('<article>Public story</article>',{headers:{'X-Frame-Options':'DENY'}});
+  if(url.endsWith('/csp-frame'))return new Response('<article>Public story</article>',{headers:{'Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'"}});
   if(url.endsWith('/blocked'))return new Response('blocked',{status:403});
   return new Response('<article><img src="relative.jpg"><p>Public story</p></article>',{headers:{'content-type':'text/html'}});
 },Response};
@@ -48,6 +50,9 @@ const invoke=url=>new Promise((resolve,reject)=>{const response={writeHead(statu
 (async()=>{let target='/api/fetch?url='+encodeURIComponent('https://news.example/redirect'),r=await invoke(target);
 assert.equal(r.status,200);assert.equal(decodeURIComponent(r.headers['x-zulse-url']),'https://news.example/article');assert.match(r.body,/relative.jpg/);
 assert.equal(attempts,2);await invoke(target);assert.equal(attempts,2);await invoke(target+'&fresh=1');assert.equal(attempts,4);
+assert.equal((await invoke('/api/fetch?url=https%3A%2F%2Fnews.example%2Fdeny-frame')).headers['x-zilo-frame'],'blocked');
+assert.equal((await invoke('/api/fetch?url=https%3A%2F%2Fnews.example%2Fcsp-frame')).headers['x-zilo-frame'],'blocked');
+assert.equal(r.headers['x-zilo-frame'],'allowed');
 assert.equal((await invoke('/api/fetch?url=https%3A%2F%2Fnews.example%2Ftoo-large')).status,502);
 assert.equal((await invoke('/api/fetch?url=https%3A%2F%2Fnews.example%2Fblocked')).status,502);
 console.log('PASS: photo-equivalence and different images; scoped app header; semantic markup controls; preview retry; redirect base URL, proxy cache/fresh retry, streamed size cap and blocked status');
