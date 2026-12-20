@@ -5,7 +5,7 @@ assert.match(html,/<title>Zilo<\/title>/);
 assert.match(html,/name="application-name" content="Zilo"/);
 assert.match(html,/name="apple-mobile-web-app-title" content="Zilo"/);
 assert.match(html,/class="ver">Zilo \$\{VERSION\}/);
-assert.match(html,/const VERSION="v34"/);
+assert.match(html,/const VERSION="v35"/);
 assert.match(html,/zilo-subscriptions\.opml/);
 assert.match(html,/<title>Zilo subscriptions<\/title>/);
 assert.equal(JSON.parse(fs.readFileSync('package.json','utf8')).name,'zilo');

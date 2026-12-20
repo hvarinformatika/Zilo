@@ -12,6 +12,11 @@ vm.runInContext(js.slice(js.indexOf('const tasteKey='),js.indexOf('function save
 vm.runInContext(js.slice(js.indexOf('const LAYOUTS='),js.indexOf('const VERSION=')),ctx);
 vm.runInContext(js.slice(js.indexOf('const TT='),js.indexOf('const viewCache=')),ctx);
 const run=x=>vm.runInContext(x,ctx);
+assert.equal(run('magazineRank(all(),Date.now(),"Tech","").map(a=>a.id).join(",")'),'b');
+assert.match(run('magazinePageHTML("Tech","",true)'),/data-o="b"/);
+assert.doesNotMatch(run('magazinePageHTML("Tech","",true)'),/data-o="a"/);
+assert.equal(ctx.S.f,'All');
+assert.match(run('magazinePageHTML("Empty","",true)'),/class="mag-empty"/);
 assert.equal(run('magazineRank(all())[0].id'),'b');assert.equal(run('magazineRank(all()).filter(x=>x.src==="Alpha").length'),3);
 run('rateStory(all()[0],1)');assert.equal(run('ratingOf(all()[0])'),1);assert.equal(run('magazineRank(all())[0].id'),'a');assert.match(run('ratingButtons(all()[0])'),/aria-pressed="true"/);
 run('rateStory(all()[0],-1)');assert.equal(run('ratingOf(all()[0])'),-1);assert.equal(run('magazineRank(all())[0].id'),'b');run('rateStory(all()[0],-1)');assert.equal(run('ratingOf(all()[0])'),0);

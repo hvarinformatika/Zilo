@@ -4,6 +4,13 @@ Formerly Zulse. **v27** changes the app’s display name, install title, package
 
 A mobile-friendly news reader with a publisher-led editorial reading view. Zilo loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Supported third-party media loads near the viewport by default; switch to tap-to-load in Settings. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
 
+### Animated Magazine topic navigation (v35)
+
+- Magazine topic swipes follow the finger, revealing a preview of the next or previous topic. A committed swipe slides into that topic; a short drag or an attempted swipe beyond the first/last topic springs back. A quick deliberate flick also changes topics.
+- The horizontal topic strip selects and smoothly centers the active topic after a swipe or a tap. Tapping a topic uses a short directional transition. Normal background redraws preserve the strip’s scroll position.
+- Horizontal intent locks separately from vertical reading and pull-to-refresh; empty topics remain swipeable. Reduced Motion keeps topic navigation without animated panels. Modern and Mosaic behavior, read-mode preference and local settings remain unchanged.
+- Regression tests: `node tests/magazine-motion.test.cjs`, `node tests/layouts.test.cjs`; mobile browser touch-event tests cover both directions, canceled gestures, bounds, menu selection, empty topics, reduced motion and vertical scroll.
+
 ### Global read-story preference (v34)
 
 - Hide / Dim / Show is a single explicit global setting, stored independently of the rest of the profile at `zulse-read-mode`. The update migrates the existing valid preference, synchronizes it between same-origin open tabs, and rechecks it when switching layouts or returning to the app. Older/stale whole-profile writes cannot override the dedicated preference. The normal profile still contains the selected mode for backwards compatibility and encrypted backups.

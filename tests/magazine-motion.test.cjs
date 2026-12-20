@@ -1,0 +1,10 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync('index.html','utf8'),js=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const context=vm.createContext({});
+vm.runInContext(js.slice(js.indexOf('function magazineSwipeAxis('),js.indexOf('function clearMagazineStage(')),context);
+const {magazineSwipeAxis:axis,magazineNeighbor:neighbor,magazineSwipeCommit:commit}=context;
+assert.equal(axis(5,2),null);assert.equal(axis(-12,3),'x');assert.equal(axis(5,15),'y');assert.equal(axis(24,22),'y');
+const topics=['All','News','Tech'];assert.equal(neighbor('All',topics,-60),'News');assert.equal(neighbor('News',topics,60),'All');assert.equal(neighbor('News',topics,-60),'Tech');assert.equal(neighbor('All',topics,60),null);assert.equal(neighbor('Tech',topics,-60),null);assert.equal(neighbor('All',topics,0),null);
+assert.equal(commit(-90,402,-.2,80),true);assert.equal(commit(90,402,.2,80),true);assert.equal(commit(-35,402,-.8,20),true);assert.equal(commit(-35,402,-.8,135),false);assert.equal(commit(-35,402,.8,20),false);assert.equal(commit(25,402,2,20),false);
+assert.match(html,/magazinePageHTML\(topic,"",true\)/);assert.match(html,/aria-hidden","true"\);preview.style.top/);assert.match(html,/magStrip.scrollLeft=oldMagOffset\|\|0/);assert.match(html,/centerActiveTopic\(topicMotion\)/);assert.match(html,/if\(reduced\(\)\|\|!g.window.isConnected\)/);
+console.log('PASS: horizontal axis lock, ordered topic neighbors and boundaries, swipe distance/flick/reversal, reduced motion and synchronized scroll strip');
