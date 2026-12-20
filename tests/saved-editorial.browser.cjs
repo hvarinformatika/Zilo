@@ -21,7 +21,7 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:ass
  if(u.pathname==='/feeds.opml')return r.fulfill({body:'<opml><body/></opml>',contentType:'text/xml'});
  if(u.pathname==='/')return r.fulfill({body:fs.readFileSync('index.html','utf8'),contentType:'text/html'});return r.fulfill({body:'{}',contentType:'application/json'})});
  await ctx.addInitScript(stories=>{if(window.top!==window)return;if(localStorage.getItem('saved-test'))return;localStorage.setItem('saved-test','1');localStorage.setItem('zulse',JSON.stringify({layout:'magazine',v:'saved',setup:1,libraryVersion:1,feedMigration:3,topics:['News','Sport'],order:['News','Sport'],subs:[{name:'Daily',url:'https://news.test/rss',folder:'News'}],rd:'dim',inlineMedia:false,saved:Object.fromEntries(stories.map(s=>[s.id,s]))}))},stories);
- const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('https://zilo.test/?version=41');await page.waitForFunction(()=>LOADED&&!LP&&window.DOMPurify&&window.Readability);
+ const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('https://zilo.test/?version=44');await page.waitForFunction(()=>LOADED&&!LP&&window.DOMPurify&&window.Readability);
  if(await page.evaluate(()=>S.v)!=='saved')await page.locator('#nav [data-v="saved"]').tap();
  const rows=()=>page.locator('.saved-card').evaluateAll(nodes=>nodes.map(n=>n.dataset.savedRow.split('/').pop()));
  assert.deepEqual(await rows(),['Alpha','Delta','Beta','Gamma']);
@@ -32,18 +32,39 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:ass
  await page.locator('#savedSort').selectOption('saved-new');
  const cdp=await ctx.newCDPSession(page);
  const touch=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'||type==='touchCancel'?[]:[{x,y}]});
- async function gesture(row,dx,hold=0){const box=await row.boundingBox(),x=box.x+box.width*.83,y=box.y+Math.min(45,box.height/2);await touch('touchStart',x,y);if(hold)await page.waitForTimeout(hold);for(const factor of dx?[.25,.5,.75,1]:[]){await touch('touchMove',x+dx*factor,y);await page.waitForTimeout(35)}await touch('touchEnd',x+dx,y);await page.waitForTimeout(230)}
+ async function gesture(row,dx,hold=0,dy=0,cancel=false,settle=420){const box=await row.boundingBox(),x=box.x+box.width*.5,y=box.y+Math.min(45,box.height/2);await touch('touchStart',x,y);if(hold)await page.waitForTimeout(hold);for(const factor of dx||dy?[.25,.5,.75,1]:[]){await touch('touchMove',x+dx*factor,y+dy*factor);await page.waitForTimeout(35)}await touch(cancel?'touchCancel':'touchEnd',x+dx,y+dy);if(settle)await page.waitForTimeout(settle)}
  const card=n=>page.locator('.saved-card[data-saved-row$="/'+n+'"]');
- await gesture(card('Alpha'),-100);assert.equal(await card('Alpha').getAttribute('class'),'saved-card saved-revealed');
- await card('Alpha').locator('[data-remove-saved]').tap();assert.equal(await card('Alpha').count(),0);
- await page.locator('#toast [data-undo]').tap();assert.deepEqual(await rows(),['Alpha','Delta','Beta','Gamma']);
- await gesture(card('Alpha'),-240);assert.equal(await card('Alpha').count(),0);
- await page.locator('#toast [data-undo]').tap();assert.equal(await card('Alpha').count(),1);
+ assert.equal(await page.locator('.saved-delete').count(),0);
+ await gesture(card('Alpha'),-30);assert.equal(await card('Alpha').count(),1);assert.equal(await card('Alpha').evaluate(r=>Math.abs(new DOMMatrix(getComputedStyle(r.querySelector('.saved-face')).transform).m41)<1),true);
+ await gesture(card('Alpha'),28,0,70);assert.equal(await card('Alpha').count(),1);
+ await gesture(card('Alpha'),-125,0,0,true);assert.equal(await card('Alpha').count(),1);
+ for(const direction of [-1,1]){
+  const y=(await card('Delta').boundingBox()).y;
+  await gesture(card('Alpha'),direction*125,0,0,false,0);
+  assert.equal(await page.evaluate(()=>!!S.saved['https://news.test/story/Alpha']),false,'persist on release');
+  assert.equal(await card('Alpha').evaluate(r=>r.classList.contains('saved-exiting')),true);
+  assert.ok(await card('Alpha').locator('.saved-face').evaluate((face,direction)=>new DOMMatrix(getComputedStyle(face).transform).m41*direction>0,direction),'exits in swipe direction');
+  await page.waitForTimeout(430);assert.equal(await card('Alpha').count(),0);
+  assert.ok((await card('Delta').boundingBox()).y<y-50,'list closes the gap');
+  await page.locator('#toast [data-undo]').tap();assert.deepEqual(await rows(),['Alpha','Delta','Beta','Gamma']);
+ }
+ // Reduced Motion keeps both directions functional without exit motion.
+ await page.emulateMedia({reducedMotion:'reduce'});await gesture(card('Alpha'),120,0,0,false,0);assert.equal(await card('Alpha').count(),0);await page.locator('#toast [data-undo]').tap();await page.emulateMedia({reducedMotion:'no-preference'});
  await gesture(card('Alpha'),0,650);assert.equal(await page.locator('#sheetHost [data-remove-saved]').count(),1);
  await page.locator('#set .sheet-close').tap();await page.waitForTimeout(380);
  await page.locator('#savedSort').selectOption('published-old');assert.deepEqual(await rows(),['Gamma','Alpha','Delta','Beta']);
  await page.reload();await page.waitForFunction(()=>LOADED&&!LP&&window.DOMPurify);
  if(await page.evaluate(()=>S.v)!=='saved')await page.locator('#nav [data-v="saved"]').tap();assert.equal(await page.locator('#savedSort').inputValue(),'published-old');
+ const reactionStyle=el=>{const svg=el.querySelector('svg'),test=document.createElement('span');test.style.color='var(--ac)';document.body.append(test);const accent=getComputedStyle(test).color,style=getComputedStyle(el),icon=getComputedStyle(svg);test.remove();return {transparent:style.backgroundColor==='rgba(0, 0, 0, 0)',filled:icon.fill===accent,outline:icon.fill==='none',animated:svg.getAnimations().some(a=>a.id==='zilo-rating')}};
+ // Also exercise icon-only feedback directly on the Magazine home cards.
+ await page.locator('#nav [data-v="home"]').tap();await page.waitForFunction(()=>S.v==='home'&&!!document.querySelector('.mag-feedback'));await page.waitForTimeout(380);
+ const feedLike=page.locator('.mag-feedback [data-rate="1"]').first(),feedDislike=page.locator('.mag-feedback [data-rate="-1"]').first();
+ await feedLike.tap();assert.equal(await feedLike.getAttribute('aria-pressed'),'true');assert.equal((await feedLike.evaluate(reactionStyle)).animated,true);
+ await page.waitForTimeout(350);assert.deepEqual(await feedLike.evaluate(reactionStyle),{transparent:true,filled:true,outline:false,animated:false});
+ await feedDislike.tap();assert.equal(await feedLike.getAttribute('aria-pressed'),'false');assert.equal(await feedDislike.getAttribute('aria-pressed'),'true');assert.equal((await feedLike.evaluate(reactionStyle)).animated,true);
+ await page.waitForTimeout(350);assert.deepEqual(await feedDislike.evaluate(reactionStyle),{transparent:true,filled:true,outline:false,animated:false});
+ await feedDislike.tap();assert.equal(await feedDislike.getAttribute('aria-pressed'),'false');await page.waitForTimeout(300);assert.deepEqual(await feedDislike.evaluate(reactionStyle),{transparent:true,filled:false,outline:true,animated:false});
+ await page.locator('#nav [data-v="saved"]').tap();await page.waitForFunction(()=>S.v==='saved');await page.waitForTimeout(320);
  await card('Alpha').locator('[data-o]').tap();await page.waitForFunction(()=>document.querySelector('#readerMagazine')?.dataset.state==='full');
  const body=page.locator('#body');assert.equal(await body.locator('h1').count(),0);assert.equal(await body.locator('strong').innerText(),'Important emphasis');
  assert.equal(await body.locator('a[href="https://news.test/reference"]').count(),1);
@@ -56,11 +77,17 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:ass
  assert.ok(await body.locator(':scope > p').count()>=3);
  assert.equal(await body.evaluate(b=>b.scrollWidth<=b.clientWidth+1),true);
  assert.equal(await page.locator('#cv').evaluate(el=>getComputedStyle(el).aspectRatio),'16 / 10');
- // The reaction changes to a solid accent without rerendering this article.
- const like=page.locator('#rd [data-rate="1"]');await like.tap();assert.equal(await like.getAttribute('aria-pressed'),'true');
- await page.waitForTimeout(420);
- assert.equal(await like.evaluate(el=>{const test=document.createElement('span');test.style.color='var(--ac)';document.body.append(test);const same=getComputedStyle(el).backgroundColor===getComputedStyle(test).color;test.remove();return same}),true);
- await like.tap();assert.equal(await like.getAttribute('aria-pressed'),'false');
+ // The reaction fills only the thumb. Both selection and deselection
+ // animate the icon in place, not its button or the article.
+ const like=page.locator('#rd [data-rate="1"]'),dislike=page.locator('#rd [data-rate="-1"]');
+
+ for(const button of [like,dislike]){
+  await button.tap();assert.equal(await button.getAttribute('aria-pressed'),'true');assert.equal((await button.evaluate(reactionStyle)).animated,true);
+  await page.waitForTimeout(350);assert.deepEqual(await button.evaluate(reactionStyle),{transparent:true,filled:true,outline:false,animated:false});
+  await button.tap();assert.equal(await button.getAttribute('aria-pressed'),'false');assert.equal((await button.evaluate(reactionStyle)).animated,true);
+  await page.waitForTimeout(300);assert.deepEqual(await button.evaluate(reactionStyle),{transparent:true,filled:false,outline:true,animated:false});
+ }
+ await page.emulateMedia({reducedMotion:'reduce'});await like.tap();assert.deepEqual(await like.evaluate(reactionStyle),{transparent:true,filled:true,outline:false,animated:false});await like.tap();await page.emulateMedia({reducedMotion:'no-preference'});
  await page.locator('#readerMagazine').tap();assert.equal(await page.locator('#readerPage').getAttribute('aria-pressed'),'true');
  assert.equal(await page.locator('#readerMagazine').getAttribute('aria-pressed'),'false');
  await page.waitForFunction(()=>document.querySelector('#pageFrame iframe')?.getAttribute('src')?.endsWith('/Alpha'));
@@ -115,6 +142,6 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:ass
  assert.equal(broad.feedOnly,true);assert.ok(broad.feedLen>1000);
  assert.match(broad.hcl,/data-z-embed/);assert.equal(broad.hclPreview,false);
  assert.match(broad.atom,/<strong>rich<\/strong>/);assert.match(broad.atom,/Final paragraph/);assert.doesNotMatch(broad.atom,/Short summary/);
- console.log('PASS: saved timestamps and legacy fallback, sorting/search/topic/source, swipe reveal/full delete, Undo, hold menu, reload, real DOMPurify editorial block normalization, preserved links/captions/video/table, duplicate hero removal, restricted preview, solid reactions, exclusive Page/Magazine and sandboxed frame, Croatian publisher roots and gallery, fragmented public articles, access-gate controls, RSS/Atom edition and rich media');
+ console.log('PASS: saved timestamps and legacy fallback, sorting/search/topic/source, bidirectional animated direct swipe delete, short/vertical/canceled swipes, reduced motion, Undo, hold menu, reload, real DOMPurify editorial block normalization, preserved links/captions/video/table, duplicate hero removal, restricted preview, icon-only animated reactions, exclusive Page/Magazine and sandboxed frame, Croatian publisher roots and gallery, fragmented public articles, access-gate controls, RSS/Atom edition and rich media');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

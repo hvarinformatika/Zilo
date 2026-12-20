@@ -4,6 +4,12 @@ Formerly Zulse. **v27** changes the app’s display name, install title, package
 
 A mobile-friendly news reader with a publisher-led editorial reading view. Zilo loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Supported third-party media loads near the viewport by default; switch to tap-to-load in Settings. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
 
+### Icon-only reactions and direct Saved gestures (v44)
+
+- Magazine likes/dislikes now fill only the thumb icon with the current theme accent, leaving the full tap target unadorned. Both selection and removal of a reaction have short, interruptible icon animations; recommendation state still updates in place. Reduced Motion disables the bounce.
+- In Saved (all layouts), swipe left or right to remove immediately on release. The card tracks the finger, slides out in the swipe direction, and collapses its space so the remaining articles move up. Small, vertical and canceled swipes do not remove an article. Undo restores the original saved article and timestamp; the existing long-press and ellipsis menu remain available for accessible removal. Reduced Motion removes the exit animation.
+- Existing storage keys, saved articles, preferences, sources, reader extraction and wallpaper shortcuts remain unchanged.
+
 ### Cross-publisher reader quality audit (v43)
 
 - Audited one current entry from 179 publisher/feed families across the catalog and bundled OPML; 158 parseable feeds and 144 linked HTML responses. Replayed the same public HTML through the old and new parser. See [the audit report](docs/reader-audit-v43.md) for the scope, outcomes and limitations.
