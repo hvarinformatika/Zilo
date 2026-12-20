@@ -7,7 +7,7 @@ const eq=(a,b)=>vm.runInContext(`samePhoto(${JSON.stringify(a)},${JSON.stringify
 assert.equal(eq('https://cdn.example/resize/960x640/feature-portrait-1200x800.jpg','https://news.example/images/feature-portrait.webp?width=600'),true);
 assert.equal(eq('/one/feature-portrait.jpg','/two/different-portrait.jpg'),false);
 assert.match(html,/#hd\{position:sticky/);assert.doesNotMatch(html,/(?:^|\n)header\{/);
-assert.match(html,/#body\{display:flow-root/);assert.match(html,/FORBID_ATTR:\["style","class","id","width","height","align"/);
+assert.match(html,/:is\(#body,\.reader-old-body\)\{display:flow-root/);assert.match(html,/FORBID_ATTR:\["style","class","id","width","height","align"/);
 assert.match(html,/ALLOW_DATA_ATTR:false/);assert.match(html,/role"\)==="presentation"/);assert.match(html,/isAccessibleForFree===false/);
 assert.match(html,/articleHTML\(a.link,fresh\)/);
 vm.runInContext(js.match(/const safeURL=.*?;\n/)[0],context);

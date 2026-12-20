@@ -4,6 +4,13 @@ Formerly Zulse. **v27** changes the app’s display name, install title, package
 
 A mobile-friendly news reader with a publisher-led editorial reading view. Zilo loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Supported third-party media loads near the viewport by default; switch to tap-to-load in Settings. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
 
+### Synchronized Magazine transitions (v36)
+
+- Article panels, the horizontal topic strip (scroll position and selection colors), the large topic heading, and the compact sticky title animate on one shared progress timeline. Swipes are finger-driven and tap navigation uses the same trajectory, including nonadjacent topics.
+- The incoming topic panel is built once, then promoted in place after the transition. The topic strip remains mounted, with no second smooth-scroll animation, header swap delay, or article-panel reconstruction. Reduced Motion selects immediately.
+- Swiping to the next article inside Magazine now uses overlapping outgoing/incoming reader panels and a coordinated publisher-title transition rather than waiting for the old story to disappear. The outgoing panel is inert and temporary; videos/audio pause, IDs remain unique, and the existing shared Back gesture/button animation stays unchanged.
+- Verified with all regression tests and mobile-browser touch tests: matching animation progress for both topic titles, chip selection, strip scrolling and article movement; DOM identity retained at commit; cancellation and boundary gestures; vertical scrolling; simultaneous reader paging and Back; Reduced Motion.
+
 ### Animated Magazine topic navigation (v35)
 
 - Magazine topic swipes follow the finger, revealing a preview of the next or previous topic. A committed swipe slides into that topic; a short drag or an attempted swipe beyond the first/last topic springs back. A quick deliberate flick also changes topics.
