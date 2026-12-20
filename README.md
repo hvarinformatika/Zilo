@@ -4,6 +4,13 @@ Formerly Zulse. **v27** changes the app’s display name, install title, package
 
 A mobile-friendly news reader with a publisher-led editorial reading view. Zilo loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Supported third-party media loads near the viewport by default; switch to tap-to-load in Settings. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
 
+### Balanced cross-topic Top Stories (v39)
+
+- Magazine Top Stories ranks available stories by freshness and existing reading interests, ratings, and publisher/topic preferences. It then selects them in cross-topic rounds, giving each eligible topic a chance before adding another story from the same topic. The most relevant story still leads.
+- The 36-story page and three-per-publisher cap remain; the publisher cap now applies to stories actually selected on the combined page. One busy or highly preferred topic no longer fills the entire page. Empty topics are skipped, read/hide and duplicate filtering remain intact, and individual topic and publisher views retain their original ranking.
+- Modern and Mosaic Today remain unchanged, as do the v38 gestures and animations, local data, and wallpaper/backup settings.
+- Regression checks: `node tests/top-stories.test.cjs` plus the mobile-browser paging test with a strongly preferred first topic, validating multiple topics before and after navigation.
+
 ### Single-layer Magazine transitions (v38)
 
 - Topic taps and swipe releases move one continuously mounted horizontal page track using the same 255 ms timing curve. A drag follows the finger before settling along that curve; both pages share one transform, and the incoming page is promoted in place without rebuilding.

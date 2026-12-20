@@ -1095,12 +1095,42 @@ function ratingButtons(a,reader=false,tune=true){
 let magazinePublisher="";
 function magazineRank(rows,now=Date.now(),topic=S.f,publisher=magazinePublisher){
   const seen=new Set(),counts=new Map();
-  return rows.filter(a=>{
+  const ranked=rows.filter(a=>{
     if(seen.has(a.id)||!a.ts||!vis(a)||(topic!=="All"&&topic!==a.f))return false;
     seen.add(a.id);return true;
   }).map(a=>({a,score:-Math.max(0,now-a.ts)/36e5+(Number(S.pref[a.f])||0)*6+tasteScore("sources",a.src)*6+tasteScore("topics",a.f)*4+ratingOf(a)*12+preferenceOf("sourcePrefs",a.src)*36+preferenceOf("topicPrefs",a.f)*24}))
-    .sort((x,y)=>y.score-x.score||y.a.ts-x.a.ts)
-    .filter(({a})=>{const key=a.src,ct=(counts.get(key)||0)+1;counts.set(key,ct);return ct<=(publisher?15:3)}).slice(0,36).map(x=>x.a);
+    .sort((x,y)=>y.score-x.score||y.a.ts-x.a.ts);
+  if(topic!=="All"||publisher){
+    return ranked.filter(({a})=>{const key=a.src,ct=(counts.get(key)||0)+1;counts.set(key,ct);return ct<=(publisher?15:3)}).slice(0,36).map(x=>x.a);
+  }
+  // All topics compete for the lead by relevance. Then give each nonempty
+  // topic a turn before returning to topics that already have a story.
+  // Source caps apply to the selected stories, not to the candidate pool.
+  // Thus prolific or highly rated topics cannot fill every slot on Top Stories.
+  const groups=new Map();
+  for(let rank=0;rank<ranked.length;rank++){
+    const a=ranked[rank].a;
+    if(!groups.has(a.f))groups.set(a.f,{items:[],index:0});
+    groups.get(a.f).items.push({a,rank});
+  }
+  const result=[];
+  while(result.length<36&&groups.size){
+    const round=[];
+    for(const [key,g] of groups){
+      while(g.index<g.items.length&&(counts.get(g.items[g.index].a.src)||0)>=3)g.index++;
+      if(g.index===g.items.length){groups.delete(key);continue}
+      round.push({key,g,...g.items[g.index]});
+    }
+    round.sort((x,y)=>x.rank-y.rank);
+    for(const {g,a} of round){
+      if(result.length>=36)break;
+      g.index++;
+      const count=counts.get(a.src)||0;
+      if(count>=3)continue;
+      counts.set(a.src,count+1);result.push(a);
+    }
+  }
+  return result;
 }
 function magazinePageHTML(topic,publisher="",preview=false){
   const folder=FO().find(fo=>fo.n===topic),publishers=folder?orderedFeeds(folder):[];
@@ -1461,7 +1491,7 @@ function switchLayout(layout){
   syncReadMode();selOff();S.mosaicToday=false;S.layout=layout;S.v="home";magazinePublisher="";if(layout==="mosaic"&&!FO().some(x=>x.n===S.sourceTopic))S.sourceTopic="All";
   persist();theme();viewCache.clear();viewY.clear();mountedView=null;scrollTo(0,0);lastY=0;VER++;draw(false);replaceSheet(setHTML(),true);
 }
-const VERSION="v38";
+const VERSION="v39";
 window.addEventListener("pagehide",persist);
 function settingsIcon(name){
   const paths={backup:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 9h8M8 13h8M8 16h3"/>',add:'<path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="10"/>',manage:'<path d="M5 6h14M5 12h14M5 18h14M8 3v6M16 9v6M10 15v6"/>',export:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',refresh:'<path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/>',photo:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 6-5 4 3 4-5 4 4"/>',color:'<circle cx="12" cy="12" r="8"/><path d="M12 4c4 4 4 12 0 16M4 12h16"/>',nature:'<path d="m3 18 7-11 5 7 3-4 3 8H3Z"/><circle cx="17" cy="6" r="2"/>',shortcut:'<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>',tune:'<path d="M5 6h14M5 12h14M5 18h14M9 4v4M15 10v4M10 16v4"/>',history:'<path d="M3 11a9 9 0 1 1 2.5 7M3 4v7h7M12 7v5l3 2"/>'};
