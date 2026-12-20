@@ -4,6 +4,14 @@ Formerly Zulse. **v27** changes the app’s display name, install title, package
 
 A mobile-friendly news reader with a publisher-led editorial reading view. Zilo loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Supported third-party media loads near the viewport by default; switch to tap-to-load in Settings. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
 
+### Unified native-style Magazine paging (v37)
+
+- Topic taps and finger-driven left/right paging now land using the same critically damped spring, rather than distinct timed curves. A swipe carries its release momentum into the snap; tapping begins from rest. Both use the same positions, no overshoot, and synchronized menu and titles.
+- A single continuous selection pill moves and resizes between topic chips while the horizontal strip, big heading, sticky title and article panels move together. The original styles and color palette remain unchanged.
+- Neighboring ranked article markup is prepared during idle time, invalidated on data/thumbnail changes, and promoted without rebuilding. Short and empty sections have room to preview the next page without clipping it.
+- Repeated taps retain the latest requested destination without forcibly jumping the current page; a new touch can catch a settling page, resume it or change its direction. Edge resistance, vertical scrolling, pull-to-refresh, and Reduced Motion remain supported.
+- Regression checks: `node tests/magazine-motion.test.cjs` covers the common spring, momentum, non-overshoot, reversal, and synchronized indicator geometry; optional `node tests/magazine-motion.browser.cjs` (with Playwright and its Chromium browser installed, or set `CHROMIUM_EXECUTABLE`) covers the real topic buttons, interrupted animations, reader opening/closing and preferences.
+
 ### Synchronized Magazine transitions (v36)
 
 - Article panels, the horizontal topic strip (scroll position and selection colors), the large topic heading, and the compact sticky title animate on one shared progress timeline. Swipes are finger-driven and tap navigation uses the same trajectory, including nonadjacent topics.
