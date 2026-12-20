@@ -4,6 +4,14 @@ Formerly Zulse. **v27** changes the app’s display name, install title, package
 
 A mobile-friendly news reader with a publisher-led editorial reading view. Zilo loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Supported third-party media loads near the viewport by default; switch to tap-to-load in Settings. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
 
+### More reliable public article retrieval (v45)
+
+- Net.hr now has a dedicated body selector for its classic articles and gallery stories. Related-story cards, advertisement shells and video-player boilerplate are removed while actual article text, photos, links, video and social embeds remain.
+- Telegram's public articles continue to use their declared body. If the publisher explicitly marks a partial paywall with the `.piano-content` selector, the reader may retain the visible introductory paragraphs before that boundary, never the paid section or text after it. Restricted previews remain labelled. A fully public RSS edition is also a valid fallback.
+- The proxy identifies upstream denials, rate limiting, timeouts, missing articles and oversized pages without confusing them with the app access key. An active reader automatically retries a transient network/timeout/upstream error once. It does not automatically retry access denials or rate limits. The reader indicates why only the feed preview was available.
+- Readability 0.5.0 and DOMPurify 3.5.2 are served locally with their upstream notices/licenses; the reader no longer relies on third-party CDN availability. Existing publisher permissions and sandbox rules are unchanged.
+- Replay audit: six public Net.hr pages and three public Telegram pages retained all sampled substantial article paragraphs; three explicitly restricted Telegram stories now retain their three visible introductory paragraphs only. The existing parser already retained all sampled public paragraphs on the successfully fetched HTML, so the changes target reliable selection, transport failures and better previews. The Athletic's public RSS endpoint returned HTTP 403 in the audit environment, so full retrieval could not be verified and no alternate access path was attempted. See [the audit notes](docs/reader-followup-v45.md).
+
 ### Icon-only reactions and direct Saved gestures (v44)
 
 - Magazine likes/dislikes now fill only the thumb icon with the current theme accent, leaving the full tap target unadorned. Both selection and removal of a reaction have short, interruptible icon animations; recommendation state still updates in place. Reduced Motion disables the bounce.

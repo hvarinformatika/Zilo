@@ -4,8 +4,8 @@
 <meta name="application-name" content="Zilo"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Zilo">
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#F2F4F8"><link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
-<script defer src="https://cdn.jsdelivr.net/npm/@mozilla/readability@0.5.0/Readability.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script defer src="/vendor/readability-0.5.0.js"></script>
+<script defer src="/vendor/dompurify-3.5.2.js"></script>
 <style>
 :root{--bg:#F2F4F8;--s:#fff;--ink:#0F1630;--mute:#5B6482;--line:#DDE1EC;--ac:#2F5DFF;--acc:#DCE4FF;--onacc:#0B1E66;--gb:rgba(255,255,255,.7)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -898,12 +898,12 @@ function hq(raw,target=1200){
 const short=t=>{const w=t.split(" ");return w.length>6?w.slice(0,6).join(" ")+"…":t};
 const setStat=t=>{ST=t;const e=$("#stat");if(e)e.textContent=t?" · "+t:""};
 async function api(u,retry,auth,meta=false,fresh=false){
-  const r=await fetch("/api/fetch?url="+encodeURIComponent(u)+(fresh?"&fresh=1":""),{headers:{...(KEY?{"x-key":KEY}:{}),...(auth?{"x-auth":auth}:{})}});
+  let r;try{r=await fetch("/api/fetch?url="+encodeURIComponent(u)+(fresh?"&fresh=1":""),{headers:{...(KEY?{"x-key":KEY}:{}),...(auth?{"x-auth":auth}:{})}})}catch(e){if(meta)throw Object.assign(Error("fetch failed"),{fetchReason:"network"});throw e}
   if(r.status===401){
     if(!keyP)keyP=new Promise(res=>setTimeout(()=>{if(restoringBackup){keyP=null;res();return}const k=prompt(KEY?"That key didn’t work. Enter your access key again:":"Enter your access key:");KEY=(k||"").trim();try{localStorage.setItem("zulse-key",KEY)}catch(e){}keyP=null;res()},0));
     await keyP;if(!retry&&KEY)return api(u,1,auth,meta,fresh);window.BADKEY=true;throw new Error("key");
   }
-  if(!r.ok)throw new Error("fetch failed");if(!meta)return r.text();let base=u;try{base=safeURL(decodeURIComponent(r.headers.get("x-zulse-url")||""),u)||u}catch(e){}return {html:await r.text(),base,framePolicy:r.headers.get("x-zilo-frame")||"unknown"};
+  if(!r.ok)throw Object.assign(Error("fetch failed"),{fetchReason:r.headers.get("x-zilo-fetch-error")||(r.status>=500?"upstream":"unknown")});if(!meta)return r.text();let base=u;try{base=safeURL(decodeURIComponent(r.headers.get("x-zulse-url")||""),u)||u}catch(e){}return {html:await r.text(),base,framePolicy:r.headers.get("x-zilo-frame")||"unknown"};
 }
 function previousFeedURL(raw){
   const valid=safeURL(raw);if(!valid)return "";const u=new URL(valid),h=u.hostname.toLowerCase(),path=u.pathname.replace(/\/$/,"");
@@ -1667,7 +1667,7 @@ function setStorySort(mode){
   if(!persist()){S.sortModes=previous;toast("Could not save your sorting preference.");return false}
   VER++;return true;
 }
-const VERSION="v44";
+const VERSION="v45";
 window.addEventListener("pagehide",persist);
 function settingsIcon(name){
   const paths={backup:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 9h8M8 13h8M8 16h3"/>',add:'<path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="10"/>',manage:'<path d="M5 6h14M5 12h14M5 18h14M8 3v6M16 9v6M10 15v6"/>',export:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',refresh:'<path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/>',photo:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 6-5 4 3 4-5 4 4"/>',color:'<circle cx="12" cy="12" r="8"/><path d="M12 4c4 4 4 12 0 16M4 12h16"/>',nature:'<path d="m3 18 7-11 5 7 3-4 3 8H3Z"/><circle cx="17" cy="6" r="2"/>',shortcut:'<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>',tune:'<path d="M5 6h14M5 12h14M5 18h14M9 4v4M15 10v4M10 16v4"/>',history:'<path d="M3 11a9 9 0 1 1 2.5 7M3 4v7h7M12 7v5l3 2"/>'};
@@ -2074,10 +2074,11 @@ function mediaLink(d,raw,base){
   if(/(?:^|\.)(?:doubleclick\.net|googletagmanager\.com|googleadservices\.com|googlesyndication\.com|taboola\.com|outbrain\.com)$/.test(host))return null;const a=d.createElement("a");a.href=href;a.textContent=embedInfo(href)?.name||"View embedded media at its source";a.setAttribute("data-z-embed","1");return a;
 }
 function normalizeMedia(d,base){
-  d.querySelectorAll("iframe,embed,object").forEach(i=>{const a=mediaLink(d,i.getAttribute("data-src")||i.getAttribute("data-lazy-src")||i.getAttribute("src")||i.getAttribute("data"),base);if(a){const p=d.createElement("p");p.append(a);i.replaceWith(p)}else i.remove()});
+  const doc=d.ownerDocument||d;
+  d.querySelectorAll("iframe,embed,object").forEach(i=>{const a=mediaLink(doc,i.getAttribute("data-src")||i.getAttribute("data-lazy-src")||i.getAttribute("src")||i.getAttribute("data"),base);if(a){const p=doc.createElement("p");p.append(a);i.replaceWith(p)}else i.remove()});
   d.querySelectorAll("blockquote.twitter-tweet,blockquote.instagram-media,blockquote.tiktok-embed").forEach(q=>{
     const url=q.getAttribute("data-instgrm-permalink")||q.getAttribute("cite")||[...q.querySelectorAll("a[href]")].reverse().map(x=>x.getAttribute("href")).find(x=>embedInfo(x,base));
-    const a=mediaLink(d,url,base);if(a){const el=d.createElement("p");el.append(a);q.after(el)}
+    const a=mediaLink(doc,url,base);if(a){const el=doc.createElement("p");el.append(a);q.after(el)}
   });
   d.querySelectorAll("a[href]").forEach(a=>{if(a.hasAttribute("data-z-embed"))return;const info=embedInfo(a.getAttribute("href"),base),p=a.closest("p");if(info&&p&&p.textContent.trim()===a.textContent.trim()&&!p.closest("blockquote")&&/^(?:https?:\/\/|watch|view|video|pogledaj|objava)/i.test(a.textContent.trim()))a.setAttribute("data-z-embed","1")});
   d.querySelectorAll("img").forEach(i=>{
@@ -2151,8 +2152,23 @@ function telegramPublicArticle(d,base){
   }
   return false;
 }
+function telegramPublicPreview(d,base){
+  // Only the visible introductory blocks before a publisher-declared locked
+  // section. Never use the locked element, its descendants or script state.
+  let host="";try{host=new URL(base).hostname.replace(/^www\./,"")}catch(e){}
+  if(host!=="telegram.hr")return null;
+  const body=d.querySelector('#article-content[itemprop="articleBody"]'),gate=body?.querySelector(":scope > .piano-content");
+  if(!gate||body.closest('[hidden],[aria-hidden="true"],[style*="display:none"],[style*="display: none"],[data-paywall="true"],[data-access="restricted"]'))return null;
+  const root=d.createElement("div");
+  for(const child of body.children){
+    if(child===gate)break;
+    if(child.matches("p,h2,h3,figure,blockquote,ul,ol")&&!child.matches('[hidden],[aria-hidden="true"],[data-paywall="true"],[data-access="restricted"]')&&!child.querySelector('.piano-content,[data-paywall="true"],[data-access="restricted"]'))root.append(child.cloneNode(true));
+  }
+  return root.children.length?root:null;
+}
 function hasPublisherGate(d,base){
   const telegramFree=telegramPublicArticle(d,base);
+  if(d.querySelector('#article-content[itemprop="articleBody"] .piano-content')&&(()=>{try{return new URL(base).hostname.replace(/^www\./,"")==="telegram.hr"}catch(e){return false}})())return true;
   if(d.querySelector('[data-paywall="true" i],[data-access="restricted" i],[itemprop="isAccessibleForFree"][content="false" i],.club-notice-restricted,.itemFullText--paidcontent,.itemFullText--premium'))return true;
   for(const x of d.querySelectorAll(".paywall,.premium-paywall,.subscription-wall")){
     if(telegramFree&&x.matches(".paywall[style]")&&/display\s*:\s*none/i.test(x.getAttribute("style"))&&!x.querySelector('[itemprop="articleBody"]')&&!x.closest('[itemprop="articleBody"]'))continue;
@@ -2182,6 +2198,14 @@ function publisherArticleRoot(d,base){
     root.querySelectorAll(".snippetComponent").forEach(x=>{if(!x.querySelector("video,audio,[data-z-embed],iframe,table")&&x.querySelector('a[href$="/horoskop"]'))x.remove()});
     // Gallery thumbnails are alternate resolutions of the same visible image.
     root.querySelectorAll(".js_teaserGallery").forEach(x=>{const seen=[];[...x.querySelectorAll("img")].forEach(i=>{const src=i.getAttribute("src");if(!src||seen.some(v=>samePhoto(v,src,base))){i.remove();return}seen.push(src)})});
+    return root;
+  }
+  if(host==="net.hr"){
+    // Both classic articles and gallery stories use this exact public body.
+    // Related-story cards are not the article, even when they have an image.
+    const main=d.querySelector(".se-page--article .se-article_bottom--left .se-article--text");
+    if(!main)return null;root.append(main.cloneNode(true));
+    root.querySelectorAll(".se-embed--article,.se-mobilead,.banner,.qpq_widget,.vjs-no-js,.se-article--gallery-promo").forEach(x=>x.remove());
     return root;
   }
   // HRT publishes a sequence of articleText blocks, including live coverage.
@@ -2223,7 +2247,7 @@ function extractEditorial(page,a){
   const d=new DOMParser().parseFromString(html,"text/html"),rejectedImages=stripPromotions(d,base);
   const metadata=(...names)=>{for(const n of names){const e=d.querySelector(`meta[property="${n}"],meta[name="${n}"]`);if(e?.content)return e.content}return""};
   let author=metadata("author","article:author")||d.querySelector('[rel="author"],[itemprop="author"] .name,.byline .name')?.textContent?.trim()||"",date=Date.parse(metadata("article:published_time","datePublished")||d.querySelector('time[datetime]')?.getAttribute("datetime"))||(a.dateUnknown?0:a.ts),description=metadata("og:description","description"),image=photoCandidate(metadata("og:image:secure_url","og:image","twitter:image","twitter:image:src"),base),logo="";
-  let restricted=false,explicitPublic=false;const publicGallery=[];
+  let restricted=false,explicitPublic=false,telegramPartial=false;const publicGallery=[];
   // Metadata may be used for the masthead, but not for extracting hidden
   // full bodies or overcoming subscriptions, sign-in or publisher challenges.
   d.querySelectorAll('script[type="application/ld+json"]').forEach(sc=>{try{
@@ -2233,7 +2257,9 @@ function extractEditorial(page,a){
       if(String(o["@type"]).includes("ImageGallery")&&Array.isArray(o.associatedMedia)){for(const item of o.associatedMedia.slice(0,100)){const url=photoCandidate(item?.contentUrl||item?.url,base);if(url&&!publicGallery.some(x=>samePhoto(x.url,url,base)))publicGallery.push({url,caption:typeof item.caption==="string"?item.caption.slice(0,250):""})}}
       if(!String(o["@type"]).match(/Article|BlogPosting/i))continue;
       if(publicFlag(o.isAccessibleForFree))explicitPublic=true;
-      if(privateFlag(o.isAccessibleForFree)||(Array.isArray(o.hasPart)?o.hasPart:[o.hasPart]).some(p=>p&&privateFlag(p.isAccessibleForFree)))restricted=true;
+      const parts=Array.isArray(o.hasPart)?o.hasPart:[o.hasPart];
+      if(privateFlag(o.isAccessibleForFree)||parts.some(p=>p&&privateFlag(p.isAccessibleForFree)))restricted=true;
+      if(parts.some(p=>p&&privateFlag(p.isAccessibleForFree)&&p.cssSelector===".piano-content"))telegramPartial=true;
       const authors=Array.isArray(o.author)?o.author:[o.author];
       author=authors.map(x=>typeof x==="string"?x:x?.name).filter(Boolean).join(", ")||author;
       date=Date.parse(o.datePublished)||date;description=description||o.description||"";
@@ -2250,7 +2276,15 @@ function extractEditorial(page,a){
   const leadFigure=image?[...d.querySelectorAll("figure")].find(f=>[...f.querySelectorAll("img")].some(i=>samePhoto(safeURL(i.getAttribute("src")||i.getAttribute("data-src"),base),image,base))):null;
   const leadCaption=(leadFigure?.querySelector("figcaption")?.textContent||"").replace(/\s+/g," ").trim().slice(0,300);
   const fq=articleQuality(feed?.body),feedEdition=fq.prose>=600||fq.len>=1000&&fq.linkRatio<.35;
-  if(restricted)return {ch:feed?.body.innerHTML||"",len:fq.len,author:dec(author||a.author||"").slice(0,120),date,description:dec(description).slice(0,400),image,logo,leadCaption,rejectedImages,preview:true,restricted:true,feedEdition};
+  if(restricted){
+    // Public RSS is always a valid fallback. For a Telegram page with an
+    // expressly delineated paid section, the visible introduction may be
+    // longer than its RSS headline. Do not copy any of the locked section.
+    let teaser=null,tq=articleQuality(null);
+    if(telegramPartial){teaser=telegramPublicPreview(d,base);if(teaser){normalizeMedia(teaser,base);normalizeLayout(teaser,a,author);tq=articleQuality(teaser)}}
+    const useTeaser=!!teaser&&tq.credible&&tq.len>fq.len;
+    return {ch:useTeaser?teaser.innerHTML:feed?.body.innerHTML||"",len:useTeaser?tq.len:fq.len,author:dec(author||a.author||"").slice(0,120),date,description:dec(description).slice(0,400),image,logo,leadCaption,rejectedImages,preview:true,restricted:true,feedEdition:!useTeaser&&feedEdition,publicTeaser:useTeaser};
+  }
   const galleryArticle=!!d.querySelector(".article-type-gallery")&&explicitPublic;
   cleanSection(d);normalizeMedia(d,base);
   const publisherRoot=publisherArticleRoot(d,base);
@@ -2408,6 +2442,17 @@ function renderArticleGallery(a,photos,lead){
   const update=()=>{const current=Math.max(0,Math.min(list.length-1,Math.round(strip.scrollLeft/(strip.clientWidth+8))));indicator.textContent="Photo "+(current+1)+" of "+list.length;buttons[0].disabled=current===0;buttons[1].disabled=current===list.length-1};
   strip.addEventListener("scroll",update,{passive:true});B.append(box);update();
 }
+function readerStatus(data){
+  if(data.restricted)return data.feedEdition?"Publisher access is restricted · showing the publisher’s RSS edition":data.publicTeaser?"Subscription required · public introduction":"Publisher access is restricted · showing the available preview";
+  const reason=data.fetchReason;
+  if(reason==="publisher-denied"||reason==="publisher-auth")return "Publisher did not allow server access · open the original website";
+  if(reason==="rate-limited")return "Publisher is limiting requests · try again later";
+  if(reason==="not-found")return "Original article is unavailable · showing the feed";
+  if(reason==="timeout"||reason==="network"||reason==="upstream")return "Could not connect to the publisher · showing the feed";
+  if(reason==="large")return "Publisher page is too large to load · showing the feed";
+  return data.feedEdition?"Publisher’s RSS edition · web version may differ":data.preview?"Publisher preview · continue at the original website":"";
+}
+function isTransientArticleFailure(e){return ["timeout","network","upstream"].includes(e?.fetchReason)}
 function updateEditorial(a,data){
   const B=$("#body");if(!B||!window.DOMPurify)throw new Error("sanitizer unavailable");
   // Allow semantic article markup only. Even unusual source layouts cannot
@@ -2464,7 +2509,7 @@ function updateEditorial(a,data){
   if(p0&&data.len>350&&!p0.querySelector("img,video,audio"))p0.classList.add("lede");
   if(!textLen(B)&&!B.querySelector(ARTICLE_MEDIA+",.embed-card")&&a.sum){const p=document.createElement("p");p.textContent=a.sum;B.append(p)}
   const status=$("#readStatus"),retry=$("#retryArticle");
-  status.textContent=data.restricted?(data.feedEdition?"Publisher access is restricted · showing the publisher’s RSS edition":"Publisher access is restricted · showing the available preview"):data.feedEdition?"Publisher’s RSS edition · web version may differ":data.preview?"Publisher preview · continue at the original website":"";
+  status.textContent=readerStatus(data);
   if(retry)retry.hidden=!data.preview||data.restricted;
   const mag=$("#readerMagazine");if(mag){mag.dataset.state=data.restricted?"restricted":data.preview?"preview":"full";}
 }
@@ -2581,12 +2626,19 @@ async function openR(a,srcEl,dir,ctx){
     if(fresh){$("#retryArticle").hidden=true;$("#readStatus").textContent="Retrying magazine…"}
     try{
       if(directVideo){const B=$("#body"),el=mediaLink(document,a.link,a.link);B.prepend(el);renderMedia(B,a);addEnclosure(a);mag.dataset.state="full"}
-      else{const page=await articleHTML(a.link,fresh);if(!active())return;pageInfo=page;
+      else{let page;try{page=await articleHTML(a.link,fresh)}catch(e){
+          // A slow or temporarily unavailable public server is different from
+          // a denial, rate limit or paywall. Retry the former once, only while
+          // the user is still reading this story.
+          if(fresh||!active()||!isTransientArticleFailure(e))throw e;
+          $("#readStatus").textContent="Connection slow · retrying article…";
+          page=await articleHTML(a.link,true);
+        }if(!active())return;pageInfo=page;
         if(!fresh)await new Promise(r=>setTimeout(r,was?80:Math.max(0,240-(Date.now()-openedAt))));
         if(!active())return;const data=extractEditorial(page,a);if(!data)throw Error("empty");updateEditorial(a,data);addEnclosure(a)}
     }catch(e){if(!active())return;let shown=false;
-      if(a.fh&&window.DOMPurify){try{const d=new DOMParser().parseFromString(a.fh,"text/html"),rejectedImages=stripPromotions(d,a.link);normalizeMedia(d,a.link);normalizeLayout(d.body,a,a.author);const q=articleQuality(d.body);updateEditorial(a,{ch:d.body.innerHTML,len:q.len,author:a.author,date:a.dateUnknown?0:a.ts,preview:true,feedEdition:q.prose>=600||q.len>=1000&&q.linkRatio<.35,rejectedImages});shown=true}catch(_){}}
-      if(!shown){$("#readStatus").textContent="Publisher preview · continue at the original website";$("#retryArticle").hidden=false;mag.dataset.state="preview";addEnclosure(a)}
+      if(a.fh&&window.DOMPurify){try{const d=new DOMParser().parseFromString(a.fh,"text/html"),rejectedImages=stripPromotions(d,a.link);normalizeMedia(d,a.link);normalizeLayout(d.body,a,a.author);const q=articleQuality(d.body);updateEditorial(a,{ch:d.body.innerHTML,len:q.len,author:a.author,date:a.dateUnknown?0:a.ts,preview:true,feedEdition:q.prose>=600||q.len>=1000&&q.linkRatio<.35,fetchReason:e.fetchReason,rejectedImages});shown=true}catch(_){}}
+      if(!shown){$("#readStatus").textContent=readerStatus({preview:true,fetchReason:e.fetchReason});$("#retryArticle").hidden=false;mag.dataset.state="preview";addEnclosure(a)}
     }finally{loading=false;pageReady=true;if(active()&&articleMode==="page")mountPage()}
   };
   $("#retryArticle").addEventListener("click",()=>loadContent(true));

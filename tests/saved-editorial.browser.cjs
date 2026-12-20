@@ -9,19 +9,22 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:ass
  const para='This is an original detailed paragraph with a carefully described subject, enough substantive prose for the editorial parser to recognize its content. ';
  const publisherHtml=`<!doctype html><html><head><title>${headline}</title><meta name="author" content="News Author"><meta property="og:image" content="${lead}"><meta property="og:description" content="An editorial description that introduces the subject."></head><body><main><article><div class="article-body" style="display:grid;columns:2"><h1>${headline}</h1><div class="article-meta">Header details that must not appear</div><figure><img src="${lead}"><figcaption>Original lead caption</figcaption></figure><figure><img src="${lead}"></figure><div style="position:absolute;left:8px;width:30px"><span>${para}<strong>Important emphasis</strong> <a href="/reference">Reference link</a><br><br>${para}Second paragraph.</span></div><h2>Section heading</h2><p>${para}Third paragraph.</p><div><img src="${extra}"><p>${para}Fourth paragraph.</p></div><blockquote><p>A quotation in its original form.</p></blockquote><p><iframe src="https://www.youtube.com/embed/uc0qjGA3PpY"></iframe></p><table><thead><tr><th>Label</th><th>Value</th></tr></thead><tbody><tr><td>Example</td><td>42</td></tr></tbody></table><aside>Related advertising block</aside><script>window.injected=true</script></div></article></main></body></html>`;
  const restricted='<!doctype html><html><head><title>Login required</title><script type="application/ld+json">{"@type":"NewsArticle","isAccessibleForFree":false}</script></head><body><article><p>Restricted text fixture must not appear.</p></article></body></html>';
+ let failureMode='',articleRequests=0;
  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0uUAAAAASUVORK5CYII=','base64');
- await ctx.route('**/*',async r=>{const u=new URL(r.request().url());if(u.hostname==='cdn.jsdelivr.net'){
+ await ctx.route('**/*',async r=>{const u=new URL(r.request().url());if(u.origin==='https://zilo.test'&&u.pathname.startsWith('/vendor/')){
    const path=u.pathname.includes('purify')?process.env.DOMPURIFY_JS:process.env.READABILITY_JS;
-   return path?r.fulfill({body:fs.readFileSync(path),contentType:'application/javascript'}):r.continue();
+   return r.fulfill({body:fs.readFileSync(path||'.'+u.pathname),contentType:'application/javascript'});
  }if(u.hostname==='news.test'&&u.pathname.includes('/photos/'))return r.fulfill({body:png,contentType:'image/png'});
  if(u.hostname==='news.test'&&u.pathname.startsWith('/story/'))return r.fulfill({body:'<html><body><h1>Publisher page fixture</h1></body></html>',contentType:'text/html'});
  if(u.origin!=='https://zilo.test')return r.abort();
  if(u.pathname==='/api/fetch'){const target=u.searchParams.get('url');if(target.endsWith('/rss'))return r.fulfill({body:'<rss><channel>'+stories.map(a=>'<item><title>'+a.t+'</title><link>'+a.link+'</link><description>'+a.sum+'</description><pubDate>'+new Date(a.ts).toUTCString()+'</pubDate></item>').join('')+'</channel></rss>',contentType:'text/xml'});
+ if(failureMode==='transient'&&target.endsWith('/Delta')&&++articleRequests===1)return r.fulfill({status:502,headers:{'x-zilo-fetch-error':'timeout'},body:'fetch failed'});
+ if(failureMode==='denied'&&target.endsWith('/Gamma')){articleRequests++;return r.fulfill({status:502,headers:{'x-zilo-fetch-error':'publisher-denied'},body:'fetch failed'})}
  return r.fulfill({body:target.endsWith('/Beta')?restricted:publisherHtml,contentType:'text/html',headers:{'x-zilo-frame':target.endsWith('/Beta')?'blocked':'allowed'}});}
  if(u.pathname==='/feeds.opml')return r.fulfill({body:'<opml><body/></opml>',contentType:'text/xml'});
  if(u.pathname==='/')return r.fulfill({body:fs.readFileSync('index.html','utf8'),contentType:'text/html'});return r.fulfill({body:'{}',contentType:'application/json'})});
  await ctx.addInitScript(stories=>{if(window.top!==window)return;if(localStorage.getItem('saved-test'))return;localStorage.setItem('saved-test','1');localStorage.setItem('zulse',JSON.stringify({layout:'magazine',v:'saved',setup:1,libraryVersion:1,feedMigration:3,topics:['News','Sport'],order:['News','Sport'],subs:[{name:'Daily',url:'https://news.test/rss',folder:'News'}],rd:'dim',inlineMedia:false,saved:Object.fromEntries(stories.map(s=>[s.id,s]))}))},stories);
- const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('https://zilo.test/?version=44');await page.waitForFunction(()=>LOADED&&!LP&&window.DOMPurify&&window.Readability);
+ const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('https://zilo.test/?version=45');await page.waitForFunction(()=>LOADED&&!LP&&window.DOMPurify&&window.Readability);
  if(await page.evaluate(()=>S.v)!=='saved')await page.locator('#nav [data-v="saved"]').tap();
  const rows=()=>page.locator('.saved-card').evaluateAll(nodes=>nodes.map(n=>n.dataset.savedRow.split('/').pop()));
  assert.deepEqual(await rows(),['Alpha','Delta','Beta','Gamma']);
@@ -128,20 +131,39 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:ass
   const visible=make(telBody+'<div class="paywall">Subscribe</div>'+publicState,"https://www.telegram.hr/news/story");
   const uppercase=make('<script type="application/ld+json">{"@type":"NewsArticle","isAccessibleForFree":"False"}</script>'+telBody,"https://publisher.test/story","<p>RSS summary.</p>");
   const partial=make('<script type="application/ld+json">{"@type":"NewsArticle","hasPart":{"isAccessibleForFree":false}}</script>'+telBody,"https://publisher.test/story");
+  const partialMeta='<script type="application/ld+json">{"@type":"NewsArticle","isAccessibleForFree":false,"hasPart":{"isAccessibleForFree":false,"cssSelector":".piano-content"}}</script>';
+  const lockedBody='<article><div id="article-content" itemprop="articleBody"><p>'+para+' VISIBLE INTRO.</p><p style="display:none">HIDDEN INTRO.</p><p><a href="/reference">Original link</a> '+para+'</p><div class="piano-content"><p>PAID PARAGRAPH '+para+'</p></div><p>AFTER LOCKED BODY '+para+'</p></div></article>';
+  const telPreview=make(partialMeta+lockedBody,"https://www.telegram.hr/news/story","<p>Short RSS.</p>");
+  const telForeign=make(partialMeta+lockedBody,"https://not-telegram.test/news/story","<p>Short RSS.</p>");
+  const telNoMetadata=make(lockedBody+publicState,"https://www.telegram.hr/news/story","<p>Short RSS.</p>");
+  const netRoot='<div class="se-page--article"><div class="se-article_bottom--left"><div class="se-article--text"><p>'+para+' FIRST ARTICLE PARAGRAPH.</p><div class="se-embed--article"><p>UNRELATED ARTICLE CARD '+para+'</p><img src="https://cdn.test/other.jpg"></div><div class="se-embed--image"><figure><img src="https://cdn.test/real.jpg"><figcaption>Real caption.</figcaption></figure></div><p>'+para+' FINAL ARTICLE PARAGRAPH.</p><video><source src="https://cdn.test/clip.mp4" type="video/mp4"><p class="vjs-no-js">No JS promotional player copy.</p></video></div></div></div>';
+  const net=make('<script type="application/ld+json">{"@type":"NewsArticle","isAccessibleForFree":true}</script>'+netRoot+'<main>'+Array.from({length:20},()=>'<p>NO HOME PAGE '+para+'</p>').join('')+'</main>',"https://net.hr/danas/story");
   const generic=make('<article><div class="articleText"><p>'+para+' SECTION ONE.</p><p>'+para+'</p></div><div class="related-news"><p>UNRELATED CARDS '+para+'</p></div><div class="articleText"><p>'+para+' SECTION TWO.</p><p>'+para+'</p></div></article><main>'+Array.from({length:20},()=>'<p>DO NOT CHOOSE HOMEPAGE '+para+'</p>').join('')+'</main>',"https://publisher.test/story");
   const feedOnly=make('<article><p>Brief website stub.</p></article>',"https://publisher.test/story",Array.from({length:10},()=>para).join(" "));
   const hcl=make('<div class="main"><div class="article"><p>Video introduction.</p><iframe src="https://www.youtube.com/embed/uc0qjGA3PpY"></iframe></div></div>',"https://www.hcl.hr/story");
   const atom='<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Rich article</title><link href="https://publisher.test/article"/><summary>Short summary</summary><content type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml"><p>Full <strong>rich</strong> content</p><p>Final paragraph</p></div></content></entry></feed>';
   const parsed=parse(atom,{name:"Atom",url:"https://publisher.test/feed"},"News")[0];
-  return {hrt:hrt.ch,tel:tel.ch,telRestricted:!!tel.restricted,telLocked:!!telLocked.restricted,visible:!!visible.restricted,locked:!!uppercase.restricted,lockedText:uppercase.ch,partial:!!partial.restricted,generic:generic.ch,feedOnly:feedOnly.feedEdition,feedLen:feedOnly.len,hcl:hcl.ch,hclPreview:hcl.preview,atom:parsed.fh};
+  return {net:net.ch,netFull:!net.preview,telPreview:telPreview.ch,telPreviewRestricted:!!telPreview.restricted,telPublicTeaser:!!telPreview.publicTeaser,telForeign:telForeign.ch,telNoMetadata:telNoMetadata.ch,tel:tel.ch,hrt:hrt.ch,telRestricted:!!tel.restricted,telLocked:!!telLocked.restricted,visible:!!visible.restricted,locked:!!uppercase.restricted,lockedText:uppercase.ch,partial:!!partial.restricted,generic:generic.ch,feedOnly:feedOnly.feedEdition,feedLen:feedOnly.len,hcl:hcl.ch,hclPreview:hcl.preview,atom:parsed.fh};
  },{para});
  assert.match(broad.hrt,/FIRST/);assert.match(broad.hrt,/SECOND/);assert.match(broad.hrt,/THIRD/);assert.doesNotMatch(broad.hrt,/Noise/);
  assert.equal(broad.telRestricted,false);assert.match(broad.tel,/TELEGRAM PUBLIC/);assert.equal(broad.telLocked,true);assert.equal(broad.visible,true);
  assert.equal(broad.locked,true);assert.match(broad.lockedText,/RSS summary/);assert.doesNotMatch(broad.lockedText,/TELEGRAM PUBLIC/);assert.equal(broad.partial,true);
+ assert.equal(broad.netFull,true);assert.match(broad.net,/FIRST ARTICLE PARAGRAPH/);assert.match(broad.net,/FINAL ARTICLE PARAGRAPH/);assert.match(broad.net,/real.jpg/);assert.match(broad.net,/clip.mp4/);assert.doesNotMatch(broad.net,/UNRELATED ARTICLE CARD|NO HOME PAGE|No JS promotional/);
+ assert.equal(broad.telPreviewRestricted,true);assert.equal(broad.telPublicTeaser,true);assert.match(broad.telPreview,/VISIBLE INTRO/);assert.match(broad.telPreview,/https:\/\/www.telegram.hr\/reference/);assert.doesNotMatch(broad.telPreview,/PAID PARAGRAPH|HIDDEN INTRO|AFTER LOCKED BODY/);assert.doesNotMatch(broad.telForeign,/VISIBLE INTRO|PAID PARAGRAPH/);assert.doesNotMatch(broad.telNoMetadata,/VISIBLE INTRO|PAID PARAGRAPH/);
  assert.match(broad.generic,/SECTION ONE/);assert.match(broad.generic,/SECTION TWO/);assert.doesNotMatch(broad.generic,/UNRELATED CARDS|DO NOT CHOOSE HOMEPAGE/);
  assert.equal(broad.feedOnly,true);assert.ok(broad.feedLen>1000);
  assert.match(broad.hcl,/data-z-embed/);assert.equal(broad.hclPreview,false);
  assert.match(broad.atom,/<strong>rich<\/strong>/);assert.match(broad.atom,/Final paragraph/);assert.doesNotMatch(broad.atom,/Short summary/);
- console.log('PASS: saved timestamps and legacy fallback, sorting/search/topic/source, bidirectional animated direct swipe delete, short/vertical/canceled swipes, reduced motion, Undo, hold menu, reload, real DOMPurify editorial block normalization, preserved links/captions/video/table, duplicate hero removal, restricted preview, icon-only animated reactions, exclusive Page/Magazine and sandboxed frame, Croatian publisher roots and gallery, fragmented public articles, access-gate controls, RSS/Atom edition and rich media');
+ // The foreground reader retries a transient timeout exactly once; a
+ // publisher denial stays a clearly labelled preview without an auto retry.
+ await page.locator('#rd [data-x]').tap();await page.waitForFunction(()=>!RD.classList.contains('open')&&!closing);await page.waitForTimeout(250);
+ failureMode='transient';articleRequests=0;await page.evaluate(()=>articleCache.clear());
+ await card('Delta').locator('[data-o]').tap();await page.waitForFunction(()=>document.querySelector('#readerMagazine')?.dataset.state==='full');
+ assert.equal(articleRequests,2);assert.equal(await page.locator('#body strong').innerText(),'Important emphasis');
+ await page.locator('#rd [data-x]').tap();await page.waitForFunction(()=>!RD.classList.contains('open')&&!closing);await page.waitForTimeout(250);
+ failureMode='denied';articleRequests=0;await page.evaluate(()=>articleCache.clear());
+ await card('Gamma').locator('[data-o]').tap();await page.waitForFunction(()=>document.querySelector('#readerMagazine')?.dataset.state==='preview');
+ assert.equal(articleRequests,1);assert.match(await page.locator('#readStatus').innerText(),/did not allow server access/);assert.deepEqual(errors,[]);
+ console.log('PASS: saved timestamps and legacy fallback, sorting/search/topic/source, bidirectional animated direct swipe delete, short/vertical/canceled swipes, reduced motion, Undo, hold menu, reload, real DOMPurify editorial block normalization, preserved links/captions/video/table, duplicate hero removal, restricted preview, icon-only animated reactions, exclusive Page/Magazine and sandboxed frame, Croatian publisher roots and gallery, fragmented public articles, public Telegram teaser boundaries, Net.hr exact article root, transient auto retry versus denial, RSS/Atom edition and rich media');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

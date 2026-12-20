@@ -2,7 +2,7 @@
 // No dependencies. Needs Node 18+. Optional: set ACCESS_KEY to require a key.
 const http = require("http"), fs = require("fs"), path = require("path"), dns = require("dns").promises;
 const PORT = process.env.PORT || 3000, KEY = process.env.ACCESS_KEY || "";
-const PUB = __dirname, FILES = ["index.html", "feeds.opml", "icon.png"];
+const PUB = __dirname, FILES = ["index.html", "feeds.opml", "icon.png", "vendor/readability-0.5.0.js", "vendor/dompurify-3.5.2.js"];
 const MIME = { ".html": "text/html; charset=utf-8", ".opml": "text/xml; charset=utf-8", ".js": "text/javascript", ".png": "image/png" };
 const cache = new Map();
 const MAX_BYTES=6*1024*1024, CACHE_BYTES=48*1024*1024;let cachedBytes=0;
@@ -21,11 +21,11 @@ async function get(u, hops = 0) {
     headers: { "user-agent": "Mozilla/5.0 (compatible; Zulse/1.0)", accept: "text/html, application/xhtml+xml, application/rss+xml, application/atom+xml, application/xml, text/xml, */*;q=0.5" } });
   const loc = r.headers.get("location");
   if (r.status >= 300 && r.status < 400 && loc && hops < 5) { await r.body?.cancel(); return get(new URL(loc, u).href, hops + 1); }
-  if (!r.ok) { await r.body?.cancel(); throw new Error("status " + r.status); }
+  if (!r.ok) { await r.body?.cancel(); throw Object.assign(new Error("upstream status " + r.status),{upstreamStatus:r.status}); }
   // Limit decompressed bytes while streaming, not after buffering the entire
   // response. Some legitimate article pages exceed the old 3 MB limit.
   const chunks=[];let size=0;
-  if(r.body){for await(const chunk of r.body){size+=chunk.byteLength;if(size>MAX_BYTES)throw new Error("too large");chunks.push(Buffer.from(chunk))}}
+  if(r.body){for await(const chunk of r.body){size+=chunk.byteLength;if(size>MAX_BYTES)throw Object.assign(new Error("too large"),{fetchReason:"large"});chunks.push(Buffer.from(chunk))}}
   const b=Buffer.concat(chunks,size);
   const type = r.headers.get("content-type") || "";
   let text;
@@ -40,6 +40,22 @@ async function get(u, hops = 0) {
   const ancestors=[...csp.matchAll(/(?:^|[;,])\s*frame-ancestors\s+([^;,]+)/gi)];
   const framePolicy=xfo||ancestors.some(m=>m[1].trim()!=="*")?"blocked":"allowed";
   return {body:text,finalURL:r.url||u,framePolicy};
+}
+
+// Do not forward upstream authorization status as our own access-key 401.
+// The client only needs a coarse category; never expose response bodies,
+// credentials, URLs or network internals to the reader UI.
+function fetchFailure(e){
+  const status=e?.upstreamStatus;
+  if(status===401)return "publisher-auth";
+  if(status===403||status===451)return "publisher-denied";
+  if(status===404||status===410)return "not-found";
+  if(status===429)return "rate-limited";
+  if(status>=500)return "upstream";
+  if(e?.fetchReason==="large")return "large";
+  if(["TimeoutError","AbortError"].includes(e?.name)||["ETIMEDOUT","UND_ERR_CONNECT_TIMEOUT","UND_ERR_HEADERS_TIMEOUT","UND_ERR_BODY_TIMEOUT"].includes(e?.cause?.code))return "timeout";
+  if(["ECONNRESET","ECONNREFUSED","EAI_AGAIN","UND_ERR_SOCKET"].includes(e?.cause?.code||e?.code))return "network";
+  return "unknown";
 }
 
 const crypto = require("crypto");
@@ -277,7 +293,7 @@ http.createServer(async (req, res) => {
       if (url.searchParams.get("fresh")!=="1" && hit && Date.now() - hit.t < 5 * 60e3) value = hit;
       else { value=await get(target);cachePut(target,value); }
       res.writeHead(200, { "content-type": "text/plain; charset=utf-8", "x-zulse-url":encodeURIComponent(value.finalURL),"x-zilo-frame":value.framePolicy||"unknown","cache-control":"no-store" }); return res.end(value.body);
-    } catch (e) { res.writeHead(502); return res.end("fetch failed"); }
+    } catch (e) { res.writeHead(502,{"x-zilo-fetch-error":fetchFailure(e),"cache-control":"no-store"}); return res.end("fetch failed"); }
   }
   if(url.pathname==="/api/config")return json(res,200,{ino:configured(providers.inoreader),fdl:configured(providers.feedly)});
   if(url.pathname.startsWith("/api/import/")){
