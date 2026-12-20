@@ -49,5 +49,5 @@ rs.scrollTop=70;scrollHandler();clock.find(x=>x.ms===0).fn();clock=clock.filter(
 assert.match(html,/RD.addEventListener\("touchmove",[\s\S]*?passive:false/);
 assert.match(html,/function activateTab\(v\)/);
 assert.match(html,/NV.addEventListener\("touchend"/);
-assert.match(html,/\.filter\(vis\)\.slice\(0,10\)\.map\(\(a,i\)=>\{\s*const card=S\.layout==="mosaic"\?mosaicTile/);assert.match(html,/\.strip\{[^}]*overflow-x:auto/);
+assert.match(html,/\.filter\(vis\)\.sort\(newestStoryFirst\)\.slice\(0,10\)\.map\(\(a,i\)=>\{\s*const card=S\.layout==="mosaic"\?mosaicTile/);assert.match(html,/\.strip\{[^}]*overflow-x:auto/);
 console.log('PASS: clipped card geometry, uniform scaling, identical full animation for all swipe/button paths, canceled swipes, scroll-idle Back visibility, coordinated fade/cleanup, delayed read-card sweep and ten-article source limit');

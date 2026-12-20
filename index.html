@@ -704,8 +704,14 @@ async function wallPalette(file){
 }
 const DK={midnight:{bg:"#0B0F1E",s:"#151B30",line:"#262E4A",ink:"#EEF1FA",mute:"#9AA3C2"},black:{bg:"#000000",s:"#121214",line:"#26262A",ink:"#F4F4F5",mute:"#9B9BA3"},graphite:{bg:"#1C1C1E",s:"#2C2C2E",line:"#3A3A3C",ink:"#F2F2F7",mute:"#A1A1A6"}};
 const LT={cool:{bg:"#F2F4F8",s:"#FFFFFF",line:"#DDE1EC",ink:"#0F1630",mute:"#5B6482"},paper:{bg:"#F4EFE6",s:"#FFFBF4",line:"#E3DACA",ink:"#2A2118",mute:"#7A6C58"},white:{bg:"#FFFFFF",s:"#F5F5F7",line:"#E5E5EA",ink:"#111111",mute:"#6E6E73"}};
-let S={paletteSyncCode:"",paletteSyncEnabled:false,paletteSyncRevision:"",paletteSyncLast:0,paletteSource:null,colorStyle:"tonal",seed:null,wallColors:[],colorOrigin:"preset",layout:"modern",sourceTopic:"All",feedOrder:[],taste:{sources:{},topics:{},votes:{},sourcePrefs:{},topicPrefs:{}},v:"home",f:"All",fs:20,serif:true,inlineMedia:true,readerBack:true,saved:{},pref:{},hide:{},mode:"auto",lt:"dyn",dk:"dyn",hue:265,w:0,rd:"hide",read:{},order:[],setup:0,subs:[],off:{},useBundled:false,topics:[],libraryVersion:0,readCutoff:0,sourceReadCutoff:{},feedMigration:0};
+let S={paletteSyncCode:"",paletteSyncEnabled:false,paletteSyncRevision:"",paletteSyncLast:0,paletteSource:null,colorStyle:"tonal",seed:null,wallColors:[],colorOrigin:"preset",layout:"modern",sortModes:{modern:"recommended",magazine:"recommended",mosaic:"latest"},sourceTopic:"All",feedOrder:[],taste:{sources:{},topics:{},votes:{},sourcePrefs:{},topicPrefs:{}},v:"home",f:"All",fs:20,serif:true,inlineMedia:true,readerBack:true,saved:{},pref:{},hide:{},mode:"auto",lt:"dyn",dk:"dyn",hue:265,w:0,rd:"hide",read:{},order:[],setup:0,subs:[],off:{},useBundled:false,topics:[],libraryVersion:0,readCutoff:0,sourceReadCutoff:{},feedMigration:0};
+function normalizeSortModes(raw){
+  const defaults={modern:"recommended",magazine:"recommended",mosaic:"latest"};
+  for(const key of Object.keys(defaults))if(["recommended","latest","balanced"].includes(raw?.[key]))defaults[key]=raw[key];
+  return defaults;
+}
 let existingProfile=false;try{const old=JSON.parse(localStorage.getItem("zulse")||"{}");existingProfile=!!old&&Object.keys(old).length>0;Object.assign(S,old);if(existingProfile&&old.useBundled===undefined)S.useBundled=true}catch(e){}
+S.sortModes=normalizeSortModes(S.sortModes);
 if(!["modern","magazine","mosaic"].includes(S.layout))S.layout="modern";if(S.layout!=="modern"&&S.v==="src")S.v="home";
 if(!S.taste||typeof S.taste!=="object")S.taste={};for(const k of ["sources","topics","votes","sourcePrefs","topicPrefs"])if(!S.taste[k]||typeof S.taste[k]!=="object"||Array.isArray(S.taste[k]))S.taste[k]={};
 if(typeof S.sourceTopic!=="string")S.sourceTopic="All";
@@ -740,7 +746,7 @@ function initializeReadMode(storage){
 }
 S.rd=initializeReadMode();
 let restoringBackup=false;
-const profileData=()=>({layout:S.layout,sourceTopic:S.sourceTopic,taste:S.taste,feedOrder:S.feedOrder,colorStyle:S.colorStyle,seed:S.seed,wallColors:S.wallColors,colorOrigin:S.colorOrigin,paletteSyncCode:S.paletteSyncCode,paletteSyncEnabled:S.paletteSyncEnabled,paletteSyncRevision:S.paletteSyncRevision,paletteSyncLast:S.paletteSyncLast,paletteSource:S.paletteSource,fs:S.fs,serif:S.serif,inlineMedia:S.inlineMedia,readerBack:S.readerBack,saved:S.saved,pref:S.pref,hide:S.hide,mode:S.mode,lt:S.lt,dk:S.dk,hue:S.hue,w:S.w,rd:readStoredMode()||S.rd,read:S.read,readCutoff:S.readCutoff,sourceReadCutoff:S.sourceReadCutoff,feedMigration:S.feedMigration,order:S.order,setup:S.setup,subs:S.subs,off:S.off,useBundled:S.useBundled,topics:S.topics,libraryVersion:S.libraryVersion});
+const profileData=()=>({layout:S.layout,sourceTopic:S.sourceTopic,taste:S.taste,feedOrder:S.feedOrder,sortModes:S.sortModes,colorStyle:S.colorStyle,seed:S.seed,wallColors:S.wallColors,colorOrigin:S.colorOrigin,paletteSyncCode:S.paletteSyncCode,paletteSyncEnabled:S.paletteSyncEnabled,paletteSyncRevision:S.paletteSyncRevision,paletteSyncLast:S.paletteSyncLast,paletteSource:S.paletteSource,fs:S.fs,serif:S.serif,inlineMedia:S.inlineMedia,readerBack:S.readerBack,saved:S.saved,pref:S.pref,hide:S.hide,mode:S.mode,lt:S.lt,dk:S.dk,hue:S.hue,w:S.w,rd:readStoredMode()||S.rd,read:S.read,readCutoff:S.readCutoff,sourceReadCutoff:S.sourceReadCutoff,feedMigration:S.feedMigration,order:S.order,setup:S.setup,subs:S.subs,off:S.off,useBundled:S.useBundled,topics:S.topics,libraryVersion:S.libraryVersion});
 const persist=()=>{if(restoringBackup)return false;try{return writeCriticalStorage("zulse",JSON.stringify(profileData()))}catch(e){return false}};
 let CM={};
 function theme(){
@@ -1093,44 +1099,61 @@ function ratingButtons(a,reader=false,tune=true){
   return `<div class="${cls}" role="group" aria-label="Personalize recommendations"><button type="button" data-rate="1" data-story="${esc(a.id)}" title="More like this" aria-label="Recommend more stories like this" aria-pressed="${vote===1}">${thumbIcon(true)}${reader?"More like this":""}</button><button type="button" data-rate="-1" data-story="${esc(a.id)}" title="Less like this" aria-label="Recommend fewer stories like this" aria-pressed="${vote===-1}">${thumbIcon(false)}${reader?"Less like this":""}</button>${tune?`<button class="tune-button" data-tune-story="${esc(a.id)}" title="Tune recommendations" aria-label="Tune publisher and section recommendations">${tuneIcon}${reader?"Tune":""}</button>`:""}</div>`;
 }
 let magazinePublisher="";
-function magazineRank(rows,now=Date.now(),topic=S.f,publisher=magazinePublisher){
-  const seen=new Set(),counts=new Map();
-  const ranked=rows.filter(a=>{
-    if(seen.has(a.id)||!a.ts||!vis(a)||(topic!=="All"&&topic!==a.f))return false;
-    seen.add(a.id);return true;
-  }).map(a=>({a,score:-Math.max(0,now-a.ts)/36e5+(Number(S.pref[a.f])||0)*6+tasteScore("sources",a.src)*6+tasteScore("topics",a.f)*4+ratingOf(a)*12+preferenceOf("sourcePrefs",a.src)*36+preferenceOf("topicPrefs",a.f)*24}))
-    .sort((x,y)=>y.score-x.score||y.a.ts-x.a.ts);
-  if(topic!=="All"||publisher){
-    return ranked.filter(({a})=>{const key=a.src,ct=(counts.get(key)||0)+1;counts.set(key,ct);return ct<=(publisher?15:3)}).slice(0,36).map(x=>x.a);
-  }
-  // All topics compete for the lead by relevance. Then give each nonempty
-  // topic a turn before returning to topics that already have a story.
-  // Source caps apply to the selected stories, not to the candidate pool.
-  // Thus prolific or highly rated topics cannot fill every slot on Top Stories.
-  const groups=new Map();
-  for(let rank=0;rank<ranked.length;rank++){
-    const a=ranked[rank].a;
-    if(!groups.has(a.f))groups.set(a.f,{items:[],index:0});
-    groups.get(a.f).items.push({a,rank});
-  }
-  const result=[];
-  while(result.length<36&&groups.size){
-    const round=[];
-    for(const [key,g] of groups){
-      while(g.index<g.items.length&&(counts.get(g.items[g.index].a.src)||0)>=3)g.index++;
-      if(g.index===g.items.length){groups.delete(key);continue}
-      round.push({key,g,...g.items[g.index]});
+const SORT_CHOICES=[["recommended","Recommended"],["latest","Latest"],["balanced","Balanced"]];
+function storySortMode(layout=S.layout){
+  const value=S.sortModes?.[layout];
+  return SORT_CHOICES.some(x=>x[0]===value)?value:layout==="mosaic"?"latest":"recommended";
+}
+function storyHasDate(a){return !a.dateUnknown&&Number.isFinite(a.ts)&&a.ts>0}
+function newestStoryFirst(a,b){
+  return Number(storyHasDate(b))-Number(storyHasDate(a))||(Number(b.ts)||0)-(Number(a.ts)||0);
+}
+function storyBand(a,now){return !storyHasDate(a)?2:now-a.ts>72*36e5?1:0}
+function boundedCredit(value,limit){const n=Number(value)||0;return Math.max(-limit,Math.min(limit,n))}
+function storyRanked(rows,mode,policy,now=Date.now()){
+  const scored=rows.filter(vis).map(a=>{
+    const age=storyHasDate(a)?Math.max(0,now-a.ts)/36e5:0;
+    const topicCredit=boundedCredit(Number(S.pref?.[a.f]||0)*(policy==="modern"?10:6),policy==="modern"?18:24);
+    const interest=policy==="modern"?topicCredit:topicCredit+tasteScore("sources",a.src)*6+tasteScore("topics",a.f)*4+ratingOf(a)*12+preferenceOf("sourcePrefs",a.src)*36+preferenceOf("topicPrefs",a.f)*24;
+    return {a,band:storyBand(a,now),score:-age+boundedCredit(interest,policy==="modern"?18:36)};
+  });
+  scored.sort((x,y)=>mode==="recommended"?x.band-y.band||y.score-x.score||newestStoryFirst(x.a,y.a):newestStoryFirst(x.a,y.a));
+  const seen=new Set();return scored.filter(({a})=>{if(seen.has(a.id))return false;seen.add(a.id);return true});
+}
+function chooseStories(ranked,{limit=Infinity,publisherLimit=Infinity,balance=false,group=a=>a.f}={}){
+  const result=[],counts=new Map();
+  const take=a=>{const n=counts.get(a.src)||0;if(n>=publisherLimit)return;counts.set(a.src,n+1);result.push(a)};
+  if(!balance){for(const {a} of ranked){if(result.length>=limit)break;take(a)}return result}
+  // Mix topics in each freshness band, so an old or undated story cannot
+  // displace recent news just to fill a topic's slot.
+  for(const band of [0,1,2]){
+    const groups=new Map();
+    for(let rank=0;rank<ranked.length;rank++){
+      const item=ranked[rank];if(item.band!==band)continue;
+      const key=group(item.a);if(!groups.has(key))groups.set(key,{items:[],index:0});
+      groups.get(key).items.push({a:item.a,rank});
     }
-    round.sort((x,y)=>x.rank-y.rank);
-    for(const {g,a} of round){
-      if(result.length>=36)break;
-      g.index++;
-      const count=counts.get(a.src)||0;
-      if(count>=3)continue;
-      counts.set(a.src,count+1);result.push(a);
+    while(result.length<limit&&groups.size){
+      const round=[];
+      for(const [key,g] of groups){
+        while(g.index<g.items.length&&(counts.get(g.items[g.index].a.src)||0)>=publisherLimit)g.index++;
+        if(g.index===g.items.length){groups.delete(key);continue}
+        round.push({g,...g.items[g.index]});
+      }
+      round.sort((x,y)=>x.rank-y.rank);
+      for(const {g,a} of round){if(result.length>=limit)break;g.index++;take(a)}
     }
+    if(result.length>=limit)break;
   }
   return result;
+}
+function magazineRank(rows,now=Date.now(),topic=S.f,publisher=magazinePublisher,mode=storySortMode("magazine")){
+  const ranked=storyRanked(rows.filter(a=>Number.isFinite(a.ts)&&a.ts>0&&(topic==="All"||topic===a.f)),mode,"magazine",now);
+  return chooseStories(ranked,{limit:36,publisherLimit:publisher?15:3,balance:!publisher&&(mode==="balanced"||(topic==="All"&&mode==="recommended")),group:topic==="All"?a=>a.f:a=>a.src});
+}
+function modernRank(rows,now=Date.now(),topic=S.f,mode=storySortMode("modern")){
+  const ranked=storyRanked(rows.filter(a=>Number.isFinite(a.ts)&&a.ts>0&&(topic==="All"||topic===a.f)),mode,"modern",now);
+  return chooseStories(ranked,{limit:50,publisherLimit:2,balance:mode==="balanced",group:topic==="All"?a=>a.f:a=>a.src});
 }
 function magazinePageHTML(topic,publisher="",preview=false){
   const folder=FO().find(fo=>fo.n===topic),publishers=folder?orderedFeeds(folder):[];
@@ -1225,9 +1248,9 @@ function starterHTML(){
   return `<div class="sheet glass"><button class="organizer-back" data-add>‹ Discover sources</button><h2 class="organizer-title">Starter collection</h2><p class="note">Optional collection of ${all.length} news feeds. Add all or select individual sources from Discover.</p><button class="done" data-starter-merge>Add starter collection</button>${BASE.map(fo=>`<b class="ch">${esc(fo.n)}</b><p class="note">${all.filter(f=>f.folder===fo.n).length} feeds</p>`).join("")}<button class="act" data-add>Cancel</button></div>`;
 }
 const TODAY_BATCH=60;let todayLimit=TODAY_BATCH;
-function todayStories(articles=all()){
-  const seen=new Set(),known=a=>!a.dateUnknown&&Number.isFinite(a.ts)&&a.ts>0;
-  return articles.filter(a=>vis(a)).sort((a,b)=>Number(known(b))-Number(known(a))||(Number(b.ts)||0)-(Number(a.ts)||0)).filter(a=>{if(seen.has(a.id))return false;seen.add(a.id);return true});
+function todayStories(articles=all(),mode=storySortMode("mosaic"),now=Date.now()){
+  const ranked=storyRanked(articles,mode,"magazine",now);
+  return chooseStories(ranked,{balance:mode!=="latest"});
 }
 function todayStamp(a){
   const n=Number(a.ts);if(a.dateUnknown||!Number.isFinite(n)||n<=0)return "Publication time unavailable";
@@ -1238,7 +1261,7 @@ function mosaicTodayHTML(){
   const rows=todayStories();
   if(!rows.length&&!FO().some(fo=>fo.feeds.length))return emptyLibrary();
   if(!rows.length)return LOADED?'<p class="empty">You’re all caught up. Pull down for new stories.</p>':'<div class="sk"></div><div class="sk"></div>';
-  return `<div class="list today-feed" aria-label="All stories, newest first">${rows.slice(0,todayLimit).map(a=>{REG[a.id]=a;const stamp=todayStamp(a),unknown=a.dateUnknown||!Number.isFinite(a.ts)||a.ts<=0;return `<div class="card${rdc(a)}"><button class="row" data-o="${esc(a.id)}" aria-label="${esc(a.src+" · "+a.t+" · "+stamp)}" title="${esc(a.t)}"><div class="im" style="--today-color:${col(a.f)}"><span class="mosaic-initial" aria-hidden="true">${esc((a.src||"?")[0])}</span>${bgi(a)}</div><span class="today-publisher">${esc(a.src)}</span><div class="today-info"><h3>${esc(a.t)}</h3><div class="today-meta"><span class="today-topic">${esc(a.f)}</span><time title="${esc(stamp)}"${unknown?"":` datetime="${new Date(a.ts).toISOString()}"`}>${unknown?"Time unknown":esc(stamp)}</time></div></div></button></div>`}).join("")}</div>${rows.length>todayLimit?'<button class="today-more" data-today-more>Show more stories</button>':""}`;
+  return `<div class="list today-feed" aria-label="All stories, ${storySortMode("mosaic")==="latest"?"newest first":storySortMode("mosaic")==="balanced"?"balanced":"recommended"}">${rows.slice(0,todayLimit).map(a=>{REG[a.id]=a;const stamp=todayStamp(a),unknown=a.dateUnknown||!Number.isFinite(a.ts)||a.ts<=0;return `<div class="card${rdc(a)}"><button class="row" data-o="${esc(a.id)}" aria-label="${esc(a.src+" · "+a.t+" · "+stamp)}" title="${esc(a.t)}"><div class="im" style="--today-color:${col(a.f)}"><span class="mosaic-initial" aria-hidden="true">${esc((a.src||"?")[0])}</span>${bgi(a)}</div><span class="today-publisher">${esc(a.src)}</span><div class="today-info"><h3>${esc(a.t)}</h3><div class="today-meta"><span class="today-topic">${esc(a.f)}</span><time title="${esc(stamp)}"${unknown?"":` datetime="${new Date(a.ts).toISOString()}"`}>${unknown?"Time unknown":esc(stamp)}</time></div></div></button></div>`}).join("")}</div>${rows.length>todayLimit?'<button class="today-more" data-today-more>Show more stories</button>':""}`;
 }
 function selectMosaicToday(){
   if(S.layout!=="mosaic")return;
@@ -1246,7 +1269,7 @@ function selectMosaicToday(){
 }
 function sourceDirectoryHTML(){
   const groups=FO().map(fo=>{const feeds=orderedFeeds(fo);return `<section class="directory-group"><h3>${esc(fo.n)}</h3>${feeds.map(f=>`<div class="directory-row"><button class="directory-jump" data-jump-feed="${esc(f.url)}" data-jump-topic="${esc(fo.n)}"><span>${esc(f.name)}</span><span aria-hidden="true">›</span></button></div>`).join("")}</section>`}).join("");
-  return `<div class="sheet glass"><b>My sources</b><button class="directory-today" data-mosaic-today${S.mosaicToday?' aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Today<small>All topics · newest first</small></span><i aria-hidden="true">›</i></button><div class="directory-actions"><button data-add>Add source</button><button data-ord>Organize</button></div>${groups||'<p class="note">No sources yet. Add a feed to get started.</p>'}<button class="act" data-subs>Manage subscriptions</button><button class="done" data-cl>Done</button></div>`;
+  return `<div class="sheet glass"><b>My sources</b><button class="directory-today" data-mosaic-today${S.mosaicToday?' aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Today<small>All topics · ${storySortMode("mosaic")==="latest"?"newest first":storySortMode("mosaic")==="balanced"?"balanced":"recommended"}</small></span><i aria-hidden="true">›</i></button><div class="directory-actions"><button data-add>Add source</button><button data-ord>Organize</button></div>${groups||'<p class="note">No sources yet. Add a feed to get started.</p>'}<button class="act" data-subs>Manage subscriptions</button><button class="done" data-cl>Done</button></div>`;
 }
 function jumpToMosaicFeed(topic,url){
   if(S.layout!=="mosaic"||!FO().some(fo=>fo.n===topic&&fo.feeds.some(f=>f.url===url)))return;
@@ -1314,19 +1337,16 @@ function toggleSourceTray(force){
   panel.hidden=!open;button.setAttribute("aria-expanded",String(open));if(open){toggleReaderAppearance(false);const current=panel.querySelector('[aria-current="true"]');if(current)current.parentElement.scrollLeft=Math.max(0,current.offsetLeft-current.parentElement.offsetLeft-9)}
 }
 function home(){
-  const now=Date.now();
-  let L=all().filter(a=>(S.f==="All"||a.f===S.f)&&vis(a)&&a.ts);
-  L.forEach(a=>a.sc=-(now-a.ts)/36e5+(S.pref[a.f]||0)*10);L.sort((x,y)=>y.sc-x.sc);
-  const c={};L=L.filter(a=>(c[a.src]=(c[a.src]||0)+1)<=2).slice(0,50);
+  const mode=storySortMode("modern"),L=modernRank(all());
   let h=`<div class="chips">${["All",...FO().map(x=>x.n)].map(f=>`<button class="chip ${S.f===f?"on":""}" data-f="${esc(f)}">${esc(f)}</button>`).join("")}<button class="chip" data-add aria-label="Add sources">+</button><button class="chip" data-ord aria-label="Organize topics and sources">✎</button></div>`;
   if(!L.length&&!FO().some(fo=>fo.feeds.length))return h+emptyLibrary();
   if(!L.length)return h+(LOADED?`<p class="empty">You’re all caught up. Pull down for new stories.</p>`:`<div class="sk"></div><div class="sk"></div><div class="sk"></div>`);
-  const hi=Math.max(0,L.slice(0,8).findIndex(a=>a.img)),a=L.splice(hi,1)[0];
-  h+=`<button class="hero${rdc(a)}" data-o="${esc(a.id)}" style="background:linear-gradient(160deg,${col(a.f)},#0F1630)">${bgi(a,1)}${pub(a)}<h2>${esc(a.t)}</h2><span class="meta">${(a.dateUnknown?"Recently found":ago(a.ts))}</span></button><h2 class="sec">Latest</h2><div class="list">`;
+  const hi=mode==="recommended"?Math.max(0,L.slice(0,8).findIndex(a=>a.img)):0,a=L.splice(hi,1)[0];
+  h+=`<button class="hero${rdc(a)}" data-o="${esc(a.id)}" style="background:linear-gradient(160deg,${col(a.f)},#0F1630)">${bgi(a,1)}${pub(a)}<h2>${esc(a.t)}</h2><span class="meta">${(a.dateUnknown?"Recently found":ago(a.ts))}</span></button><h2 class="sec">${mode==="latest"?"Latest":mode==="balanced"?"Stories":"Recommended"}</h2><div class="list">`;
   const card=(b,big,pair=false,pairImages=true)=>`<div class="card ${big||pair?"big":""}${rdc(b)}"><button class="row" data-o="${esc(b.id)}">${big||pair&&pairImages?`<div class="im${b.img?"":" noimg"}" style="background:linear-gradient(150deg,${col(b.f)},#0F1630)">${b.img?bgi(b,!pair):`<span aria-hidden="true">${esc(b.src[0])}</span>`}</div>`:""}<div class="tx">${pub(b)}<h3>${esc(b.t)}</h3><div class="m">${(b.dateUnknown?"Recently found":ago(b.ts))}</div></div>${big||pair?"":`<div class="sq" style="background:${col(b.f)}">${esc(b.src[0])}${bgi(b)}</div>`}</button><button class="mo" data-more="${esc(b.id)}" aria-label="More options">···</button></div>`;
   // Pair nearby stories from the same source/topic while keeping the remaining ranked order.
   for(let i=0;L.length;i++){
-    const b=L.shift(),j=L.slice(0,6).findIndex(x=>x.src===b.src&&x.f===b.f&&x.id!==b.id);
+    const b=L.shift(),j=L.slice(0,mode==="recommended"?6:1).findIndex(x=>x.src===b.src&&x.f===b.f&&x.id!==b.id);
     if(j>=0){const other=L.splice(j,1)[0],images=!!(b.img||other.img);h+=`<div class="pair">${card(b,false,true,images)}${card(other,false,true,images)}</div>`}
     else h+=card(b,i%3===0&&b.img);
   }
@@ -1397,7 +1417,7 @@ function ensureSourcePullZone(strip){
 function hydrateSourceRow(row){
   const fo=row.dataset.fo,strip=row.querySelector(".strip");if(!strip)return;
   const key=sourceShelfKey(fo,row.dataset.u);
-  strip.innerHTML=(ITEMS[row.dataset.u]||[]).filter(vis).slice(0,10).map((a,i)=>{
+  strip.innerHTML=(ITEMS[row.dataset.u]||[]).filter(vis).sort(newestStoryFirst).slice(0,10).map((a,i)=>{
     const card=S.layout==="mosaic"?mosaicTile(a,{topic:fo}):`<button class="tile${rdc(a)}" data-o="${esc(a.id)}" aria-label="${esc(a.t)}" style="background:linear-gradient(150deg,${col(fo)},#0F1630 140%)">${bgi(a)}<span>${esc(short(a.t))}</span></button>`;
     return i===0?card.replace("</button>",'<i class="source-pull-zone" aria-hidden="true"></i></button>'):card;
   }).join("");
@@ -1418,7 +1438,7 @@ const TT={home:"Today",src:"Sources",saved:"Saved"},VI=["home","src","saved"];
 const tabOrder=()=>S.layout==="modern"?VI:["home","saved"];
 const tabTitle=v=>v==="home"&&S.layout==="magazine"?(S.f==="All"?"Top Stories":S.f):v==="home"&&S.layout==="mosaic"?(S.mosaicToday?"Today":S.sourceTopic==="All"?"My News":S.sourceTopic):TT[v];
 const viewCache=new Map(),viewY=new Map();let mountedView=null,viewRevision=0,warmTimer=0,tabFrame=0,tabWanted=null,tabRestoreUntil=0;
-const viewKey=v=>[VER,viewRevision,S.layout,S.rd,S.hue,S.colorStyle,S.colorOrigin,v==="home"?(S.layout==="mosaic"?JSON.stringify([!!S.mosaicToday,S.sourceTopic,S.mosaicToday?todayLimit:0]):S.f+"|"+(S.layout==="magazine"?magazinePublisher:"")):"",(S.order||[]).join(),(S.feedOrder||[]).join()].join("|");
+const viewKey=v=>[VER,viewRevision,S.layout,S.sortModes?.[S.layout]||"",S.rd,S.hue,S.colorStyle,S.colorOrigin,v==="home"?(S.layout==="mosaic"?JSON.stringify([!!S.mosaicToday,S.sourceTopic,S.mosaicToday?todayLimit:0]):S.f+"|"+(S.layout==="magazine"?magazinePublisher:"")):"",(S.order||[]).join(),(S.feedOrder||[]).join()].join("|");
 function makeView(v){
   const node=document.createElement("div"),dt=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}).toUpperCase();let body;
   if(v==="home")body=S.layout==="magazine"?magazineHome():S.layout==="mosaic"?sourceTopicChips()+(S.mosaicToday?mosaicTodayHTML():srcs()):home();
@@ -1491,7 +1511,18 @@ function switchLayout(layout){
   syncReadMode();selOff();S.mosaicToday=false;S.layout=layout;S.v="home";magazinePublisher="";if(layout==="mosaic"&&!FO().some(x=>x.n===S.sourceTopic))S.sourceTopic="All";
   persist();theme();viewCache.clear();viewY.clear();mountedView=null;scrollTo(0,0);lastY=0;VER++;draw(false);replaceSheet(setHTML(),true);
 }
-const VERSION="v39";
+function sortingSettings(){
+  const current=storySortMode(),label=S.layout==="mosaic"?"Today sorting":"Story sorting";
+  const detail=current==="latest"?"Newest available stories first.":current==="balanced"?"Fresh stories first, with a mix of topics and sources.":S.layout==="modern"?"Recent stories with a light boost for preferred topics.":"Recent stories, reading interests and ratings.";
+  return `<b>${label}</b><div class="seg" role="group" aria-label="${label}">${SORT_CHOICES.map(([key,name])=>`<button class="sg ${key===current?"on":""}" data-story-sort="${key}" aria-pressed="${key===current}">${name}</button>`).join("")}</div><p class="note">${detail}${S.layout==="mosaic"?" Source shelves always stay in newest-first order.":""} Each layout remembers its own choice.</p>`;
+}
+function setStorySort(mode){
+  if(restoringBackup||!SORT_CHOICES.some(x=>x[0]===mode)||mode===storySortMode())return false;
+  const previous=S.sortModes;S.sortModes={...normalizeSortModes(previous),[S.layout]:mode};
+  if(!persist()){S.sortModes=previous;toast("Could not save your sorting preference.");return false}
+  VER++;return true;
+}
+const VERSION="v40";
 window.addEventListener("pagehide",persist);
 function settingsIcon(name){
   const paths={backup:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 9h8M8 13h8M8 16h3"/>',add:'<path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="10"/>',manage:'<path d="M5 6h14M5 12h14M5 18h14M8 3v6M16 9v6M10 15v6"/>',export:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',refresh:'<path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/>',photo:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 6-5 4 3 4-5 4 4"/>',color:'<circle cx="12" cy="12" r="8"/><path d="M12 4c4 4 4 12 0 16M4 12h16"/>',nature:'<path d="m3 18 7-11 5 7 3-4 3 8H3Z"/><circle cx="17" cy="6" r="2"/>',shortcut:'<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>',tune:'<path d="M5 6h14M5 12h14M5 18h14M9 4v4M15 10v4M10 16v4"/>',history:'<path d="M3 11a9 9 0 1 1 2.5 7M3 4v7h7M12 7v5l3 2"/>'};
@@ -1620,7 +1651,7 @@ function chooseColorSeed(seed,origin){
 }
 function setHTML(){
   const seg=(k,a)=>a.map(([v,l])=>`<button class="sg ${S[k]===v?"on":""}" data-${k}="${v}" aria-pressed="${S[k]===v}">${l}</button>`).join("");
-  return `<div class="sheet glass"><b>Sources</b><div class="settings-actions" role="group" aria-label="Sources">${settingsAction("add","Add sources","data-add","",true)}${settingsAction("manage","Manage topics &amp; subscriptions","data-ord","",true)}${settingsAction("export","Export OPML","data-export-opml")}${settingsAction("refresh","Refresh feeds","data-refresh-feeds")}</div><b>Backup &amp; restore</b><div class="settings-actions">${settingsAction("backup","Local backup &amp; restore","data-backup","Sources, settings, saved articles &amp; Shortcut",true)}</div><b>App layout</b>${layoutChoices()}${S.layout==="magazine"?`<div class="settings-actions" style="margin-top:8px">${settingsAction("tune","Personalization","data-recommendations","",true)}</div>`:""}<b>Appearance</b><div class="seg">${seg("mode",[["auto","Auto"],["light","Light"],["dark","Dark"]])}</div>${colorSettings()}<p class="palette-note">Dynamic surfaces follow your theme color. Fixed light and dark surfaces keep their chosen tone.</p><b>Light style</b><div class="seg">${seg("lt",[["dyn","Dynamic"],["cool","Cool"],["paper","Paper"],["white","White"]])}</div><b>Dark style</b><div class="seg">${seg("dk",[["dyn","Dynamic"],["midnight","Midnight"],["black","Black"],["graphite","Graphite"]])}</div><b>Article reader</b><label class="setting-label" id="embeddedMediaLabel">Embedded media</label><div class="seg" role="group" aria-labelledby="embeddedMediaLabel"><button class="sg ${S.inlineMedia!==false?"on":""}" data-inline-media="auto" aria-pressed="${S.inlineMedia!==false}">Auto</button><button class="sg ${S.inlineMedia===false?"on":""}" data-inline-media="tap" aria-pressed="${S.inlineMedia===false}">Tap to load</button></div><label class="setting-label" id="readerBackLabel">Back button</label><div class="seg" role="group" aria-labelledby="readerBackLabel"><button class="sg ${S.readerBack!==false?"on":""}" data-reader-back="show" aria-pressed="${S.readerBack!==false}">Show</button><button class="sg ${S.readerBack===false?"on":""}" data-reader-back="gesture" aria-pressed="${S.readerBack===false}">Gesture only</button></div><p class="note">Magazine view loads public text and supported videos or posts. Web opens the publisher; Safari Reader can be enabled in iPhone Settings → Apps → Safari → Reader.</p><b>Read stories before refresh</b><div class="seg">${seg("rd",[["hide","Hide"],["dim","Dim"],["show","Show"]])}</div><p class="note">One preference for all layouts. Refreshing or hiding already-read articles removes them from the feed without changing this setting; saved articles stay.</p><div class="settings-actions">${settingsAction("history","Clear read history","data-clr")}</div><p class="ver">Zilo ${VERSION}</p><button class="done" data-cl>Done</button></div>`;
+  return `<div class="sheet glass"><b>Sources</b><div class="settings-actions" role="group" aria-label="Sources">${settingsAction("add","Add sources","data-add","",true)}${settingsAction("manage","Manage topics &amp; subscriptions","data-ord","",true)}${settingsAction("export","Export OPML","data-export-opml")}${settingsAction("refresh","Refresh feeds","data-refresh-feeds")}</div><b>Backup &amp; restore</b><div class="settings-actions">${settingsAction("backup","Local backup &amp; restore","data-backup","Sources, settings, saved articles &amp; Shortcut",true)}</div><b>App layout</b>${layoutChoices()}${S.layout==="magazine"?`<div class="settings-actions" style="margin-top:8px">${settingsAction("tune","Personalization","data-recommendations","",true)}</div>`:""}${sortingSettings()}<b>Appearance</b><div class="seg">${seg("mode",[["auto","Auto"],["light","Light"],["dark","Dark"]])}</div>${colorSettings()}<p class="palette-note">Dynamic surfaces follow your theme color. Fixed light and dark surfaces keep their chosen tone.</p><b>Light style</b><div class="seg">${seg("lt",[["dyn","Dynamic"],["cool","Cool"],["paper","Paper"],["white","White"]])}</div><b>Dark style</b><div class="seg">${seg("dk",[["dyn","Dynamic"],["midnight","Midnight"],["black","Black"],["graphite","Graphite"]])}</div><b>Article reader</b><label class="setting-label" id="embeddedMediaLabel">Embedded media</label><div class="seg" role="group" aria-labelledby="embeddedMediaLabel"><button class="sg ${S.inlineMedia!==false?"on":""}" data-inline-media="auto" aria-pressed="${S.inlineMedia!==false}">Auto</button><button class="sg ${S.inlineMedia===false?"on":""}" data-inline-media="tap" aria-pressed="${S.inlineMedia===false}">Tap to load</button></div><label class="setting-label" id="readerBackLabel">Back button</label><div class="seg" role="group" aria-labelledby="readerBackLabel"><button class="sg ${S.readerBack!==false?"on":""}" data-reader-back="show" aria-pressed="${S.readerBack!==false}">Show</button><button class="sg ${S.readerBack===false?"on":""}" data-reader-back="gesture" aria-pressed="${S.readerBack===false}">Gesture only</button></div><p class="note">Magazine view loads public text and supported videos or posts. Web opens the publisher; Safari Reader can be enabled in iPhone Settings → Apps → Safari → Reader.</p><b>Read stories before refresh</b><div class="seg">${seg("rd",[["hide","Hide"],["dim","Dim"],["show","Show"]])}</div><p class="note">One preference for all layouts. Refreshing or hiding already-read articles removes them from the feed without changing this setting; saved articles stay.</p><div class="settings-actions">${settingsAction("history","Clear read history","data-clr")}</div><p class="ver">Zilo ${VERSION}</p><button class="done" data-cl>Done</button></div>`;
 }
 const RD=$("#rd"),MN=$("#main"),SC=$("#sc"),P=$("#ptr"),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
 let closing=false,readerHistoryPending=false,OPENED=[],ORG=null,openedAt=0,g=null,WEL=false,pt=null,toastT=0,undoFn=null;
@@ -2568,7 +2599,7 @@ function validateBackup(p){
   if(!backupObject(p)||p.format!==BACKUP_FORMAT||p.version!==BACKUP_VERSION||!Number.isFinite(Date.parse(p.createdAt)))fail();
   if(p.origin!==location.origin)throw Error("This backup belongs to a different Zilo address. Open that address to restore its connection securely.");
   const raw=p.profile;if(!backupObject(raw)||typeof p.accessKey!=="string"||p.accessKey.length>4096)fail();
-  const profile={};for(const k of Object.keys(profileData())){if(!Object.hasOwn(raw,k))fail();profile[k]=raw[k]}
+  const profile={};for(const k of Object.keys(profileData())){if(k==="sortModes"){if(Object.hasOwn(raw,k)&&(!backupObject(raw[k])||Object.values(raw[k]).some(v=>!["recommended","latest","balanced"].includes(v))))fail();profile[k]=normalizeSortModes(raw[k]);continue}if(!Object.hasOwn(raw,k))fail();profile[k]=raw[k]}
   for(const k of ["saved","pref","hide","read","off","sourceReadCutoff","taste"])if(!backupObject(profile[k]))fail();
   for(const k of ["sources","topics","votes","sourcePrefs","topicPrefs"])if(!backupObject(profile.taste[k]))fail();
   for(const k of ["order","topics","feedOrder"])if(!backupStrings(profile[k]))fail();
@@ -3197,6 +3228,7 @@ document.addEventListener("click",e=>{
   if((magazineTransition||Date.now()<magazineClickUntil)&&e.target.closest(".mag-grid,.mag-empty")){e.preventDefault();return}
   const t=e.target.closest("button");if(!t)return;const d=t.dataset;
   if(d.layoutChoice){switchLayout(d.layoutChoice)}
+  else if(d.storySort){if(setStorySort(d.storySort)){if(S.layout==="mosaic")todayLimit=TODAY_BATCH;draw(false)}replaceSheet(setHTML(),true)}
   else if(d.magSections!==undefined){sheet(magazineSectionsHTML(),"side")}
   else if(d.magTopic){shut();selectFeedTopic(d.magTopic)}
   else if(d.magPublisher!==undefined){magazinePublisher=d.magPublisher;scrollTo(0,0);draw(false)}

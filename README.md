@@ -4,6 +4,14 @@ Formerly Zulse. **v27** changes the app’s display name, install title, package
 
 A mobile-friendly news reader with a publisher-led editorial reading view. Zilo loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Supported third-party media loads near the viewport by default; switch to tap-to-load in Settings. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
 
+### Independent layout ranking and sort choices (v40)
+
+- Modern defaults to **Recommended**: recency with a light, bounded boost for manually preferred topics, at most two stories per publisher. Magazine defaults to **Recommended**: reading interests, ratings, explicit preferences, recency and cross-topic diversity, with its existing 36-story/three-per-publisher limit. Mosaic keeps its user-ordered source shelves and defaults to **Latest** in the combined Today view.
+- Settings → Story sorting (Today sorting in Mosaic) offers Recommended, Latest (strict date order among eligible stories), or Balanced (freshness and alternating topics; within a single topic, alternating publishers). Mosaic Today retains all available stories and pagination, whichever mode is selected. Source shelves in Mosaic and Modern Sources remain newest first, independent of the selected combined-feed algorithm.
+- Personalized score boosts are capped at 18 hours for Modern and 36 hours for Magazine. In Recommended and Balanced, dated stories up to 72 hours old precede older dated stories, and undated articles come last. Older stories are not deleted. The existing read visibility, refresh cutoffs, source caps, gestures and animations stay in place.
+- Each layout remembers its own sort choice. The existing encrypted local backup includes it; older backups without the field restore to the layout-specific defaults.
+- Regression checks: `tests/sorting.test.cjs`, `tests/top-stories.test.cjs`, `tests/backup.test.cjs`, and the mobile-browser paging/preferences test.
+
 ### Balanced cross-topic Top Stories (v39)
 
 - Magazine Top Stories ranks available stories by freshness and existing reading interests, ratings, and publisher/topic preferences. It then selects them in cross-topic rounds, giving each eligible topic a chance before adding another story from the same topic. The most relevant story still leads.

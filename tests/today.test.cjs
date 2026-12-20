@@ -6,6 +6,7 @@ let closed=0,drawn=0,persisted=0;
 const FOLD=[{n:'Sport',feeds:[{url:'a',name:'ESPN'}]},{n:'Technology',feeds:[{url:'b',name:'Wired'}]},{n:'Today',feeds:[]}];
 const ctx=vm.createContext({Date,Set,Map,JSON,REG:{},S:{layout:'mosaic',v:'home',sourceTopic:'Sport',f:'All',order:[],feedOrder:[]},FO:()=>FOLD,orderedFeeds:g=>g.feeds,all:()=>rows,vis:a=>a.id!=='hidden',LOADED:true,rdc:()=>'',esc:s=>String(s),pub:a=>a.src,col:()=>'#123456',bgi:()=>'',emptyLibrary:()=>'',shut(){closed++},selOff(){},scrollTo(){},draw(){drawn++},lastY:0,scrollY:0,persist(){persisted++},magazinePublisher:'',VER:1,viewRevision:0});
 function slice(a,b){vm.runInContext(js.slice(js.indexOf(a),js.indexOf(b)),ctx)}
+slice('const tasteKey=','function magazinePageHTML(');
 slice('const TODAY_BATCH=','// Keep the publisher');
 slice('function sourceShelfView(','function sourceShelfKey(');
 slice('const TT=','const viewCache=');

@@ -6,7 +6,7 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:ass
  const topics=['News','Technology','Sport','Culture','Science','World affairs','Photography','Empty'];const subs=topics.slice(0,-1).flatMap((t,i)=>Array.from({length:3},(_,j)=>({name:t+' '+(j+1),url:'https://news.test/'+i+'/'+j,folder:t})));const now=Date.now();
  await ctx.route('**/*',async r=>{const u=new URL(r.request().url());if(u.origin!=='https://zilo.test')return r.abort();if(u.pathname==='/api/fetch'){const feed=u.searchParams.get('url')||subs[0].url;const src=subs.find(s=>s.url===feed)||subs[0];return r.fulfill({body:'<rss><channel>'+Array.from({length:8},(_,i)=>'<item><title>'+src.name+' article '+i+' with a detailed news headline</title><link>'+src.url+'/'+i+'</link><description>Summary of story, some additional details</description><pubDate>'+new Date(now-i*60000).toUTCString()+'</pubDate></item>').join('')+'</channel></rss>',contentType:'text/xml'})}if(u.pathname==='/feeds.opml')return r.fulfill({body:'<opml><body/></opml>',contentType:'text/xml'});if(u.pathname==='/')return r.fulfill({body:fs.readFileSync('index.html','utf8'),contentType:'text/html'});return r.fulfill({body:'{}',contentType:'application/json'})});
  await ctx.addInitScript(({topics,subs})=>{if(localStorage.getItem('fixture'))return;localStorage.setItem('fixture','1');localStorage.setItem('zulse',JSON.stringify({layout:'magazine',rd:'dim',setup:1,libraryVersion:1,feedMigration:3,topics,order:topics,subs,pref:{News:50}}))},{topics,subs});
- const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('https://zilo.test/?version=39');await page.waitForFunction(()=>typeof LOADED!=='undefined'&&LOADED&&!LP);await page.locator('.mag-grid .mag-card').first().waitFor();await page.waitForTimeout(500);
+ const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('https://zilo.test/?version=40');await page.waitForFunction(()=>typeof LOADED!=='undefined'&&LOADED&&!LP);await page.locator('.mag-grid .mag-card').first().waitFor();await page.waitForTimeout(500);
  const cdp=await ctx.newCDPSession(page);
  const touch=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'||type==='touchCancel'?[]:[{x,y}]});
  async function drag(x,y,moves,{before,finish='touchEnd',pause=0}={}){await touch('touchStart',x,y);for(const [dx,dy] of moves){await touch('touchMove',x+dx,y+dy);await page.waitForTimeout(32)}if(before)await before();if(pause)await page.waitForTimeout(pause);await touch(finish,x,y);if(finish==='touchEnd'){const spec=await page.evaluate(()=>{const t=magazineTransition;return t?.next&&t.g.animation?{duration:t.g.animation.effect.getTiming().duration,easing:t.g.animation.effect.getTiming().easing}:null});if(spec)assert.deepEqual(spec,{duration:255,easing:'cubic-bezier(0.32, 0.24, 0.28, 1)'})}await page.waitForFunction(()=>!magazineTransition&&!magazineGesture);await page.waitForTimeout(70)}
@@ -44,7 +44,26 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:ass
  // Opening articles still works after a transition. Preserve button/back behavior.
  await page.evaluate(()=>scrollTo(0,0));await page.waitForTimeout(100);await page.locator('.mag-card .row').first().tap();await page.waitForTimeout(500);assert.equal(await page.evaluate(()=>RD.classList.contains('open')),true);
  await page.locator('#rd [data-x]').tap();await page.waitForTimeout(550);assert.equal(await page.evaluate(()=>RD.classList.contains('open')),false);
- assert.equal(await page.evaluate(()=>S.rd),'dim');assert.deepEqual(errors,[]);
- console.log('PASS: mobile touch and tap shared compositor motion, moving indicator and synchronized titles, cached preview, preserved DOM, rapid tap queue, caught gesture, reduced motion, cancellation, boundaries, vertical scroll, reader and preferences');
+ assert.equal(await page.evaluate(()=>S.rd),'dim');
+ // Sorting controls are real per-layout settings and survive a reload.
+ await page.locator('#hd [data-set]').click();await page.locator('[data-story-sort="latest"]').click();
+ assert.equal(await page.evaluate(()=>storySortMode()),'latest');
+ await page.locator('[data-layout-choice="modern"]').click();
+ assert.equal(await page.locator('[data-story-sort="recommended"]').getAttribute('aria-pressed'),'true');
+ await page.locator('[data-story-sort="balanced"]').click();
+ await page.locator('[data-layout-choice="mosaic"]').click();
+ assert.equal(await page.locator('[data-story-sort="latest"]').getAttribute('aria-pressed'),'true');
+ await page.locator('[data-story-sort="recommended"]').click();
+ await page.locator('#set .sheet-close').click();await page.locator('[data-mosaic-today]').click();
+ assert.match(await page.locator('.today-feed').getAttribute('aria-label'),/recommended/);
+ await page.reload();await page.waitForFunction(()=>LOADED&&!LP);
+ assert.deepEqual(await page.evaluate(()=>S.sortModes),{modern:'balanced',magazine:'latest',mosaic:'recommended'});
+ assert.equal(await page.evaluate(()=>S.rd),'dim');
+ await page.locator('#hd [data-set]').click();await page.locator('[data-layout-choice="magazine"]').click();
+ assert.equal(await page.locator('[data-story-sort="latest"]').getAttribute('aria-pressed'),'true');
+ await page.locator('#set .sheet-close').click();await tapTopic('All');
+ assert.equal(await page.locator('.mag-page .mag-card .row').evaluateAll(nodes=>{const dates=nodes.map(n=>REG[n.dataset.o].ts);return dates.every((t,i)=>!i||t<=dates[i-1])}),true);
+ assert.deepEqual(errors,[]);
+ console.log('PASS: mobile touch and tap shared compositor motion, moving indicator and synchronized titles, cached preview, preserved DOM, rapid tap queue, caught gesture, reduced motion, cancellation, boundaries, vertical scroll, reader and preferences, independent persisted sorting and chronological Magazine mode');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
