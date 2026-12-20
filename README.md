@@ -4,6 +4,15 @@ Formerly Zulse. **v27** changes the app’s display name, install title, package
 
 A mobile-friendly news reader with a publisher-led editorial reading view. Zilo loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Supported third-party media loads near the viewport by default; switch to tap-to-load in Settings. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
 
+### Cross-publisher reader quality audit (v43)
+
+- Audited one current entry from 179 publisher/feed families across the catalog and bundled OPML; 158 parseable feeds and 144 linked HTML responses. Replayed the same public HTML through the old and new parser. See [the audit report](docs/reader-audit-v43.md) for the scope, outcomes and limitations.
+- Article selection now prioritizes coherent, explicitly marked bodies over broad page wrappers, joins neighbouring article-text fragments safely, penalizes link-heavy page chrome and removes more precise related-story/ad blocks. Real inline links, fact boxes, photos and supported media are retained.
+- Verified narrow article roots for Croatian and international publishers including HRT, Telegram, N1, Index, Večernji, Slobodna, Jutarnji, HCL, Nature, Crash.net, MacRumors, RaceFans and CBS Sports. HRT’s separated text fragments stay together; HCL’s public video is retained.
+- Telegram’s hidden generic subscription dialog is ignored only if its publisher state explicitly marks the exact article slug as never paywalled; genuine/visible access gates remain intact. Access metadata is case-insensitive, including declared restricted article sections. Browser challenges, client-only pages and inaccessible publishers still use honest previews.
+- Atom rich content now precedes summaries and preserves XHTML. Rich public RSS editions remain available if the website provides only a stub or cannot be fetched, and are labelled accurately. Extra lazy-image variants are recognized and known ad-frame links discarded.
+- No feeds or subscriptions were removed based on one transient response. Existing Page/Magazine switching, reactions, topic gestures, local data and backup remain in place.
+
 ### Animated reactions, reader mode switch, and Croatian publisher extraction (v42)
 
 - More/less feedback now uses a solid theme-accent fill, a quick selection bounce, and a restrained pressed state in both the feed and reader. Reduced Motion removes the bounce; ratings still update in place.

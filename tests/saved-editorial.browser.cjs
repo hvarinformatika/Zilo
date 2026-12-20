@@ -90,6 +90,31 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:ass
  },{para});
  assert.equal(check.full,true);assert.match(check.news,/Last paragraph/);assert.doesNotMatch(check.news,/Unrelated homepage/);assert.equal(check.photos,2);assert.equal(check.galleryFull,true);assert.equal(check.tpFull,true);assert.match(check.tp,/Final public paragraph/);assert.doesNotMatch(check.tp,/Unrelated/);
 
- console.log('PASS: saved timestamps and legacy fallback, sorting/search/topic/source, swipe reveal/full delete, Undo, hold menu, reload, real DOMPurify editorial block normalization, preserved links/captions/video/table, duplicate hero removal, restricted preview, solid reactions, exclusive Page/Magazine and sandboxed frame, Croatian publisher roots and gallery');
+ const broad=await page.evaluate(({para})=>{
+  const make=(body,base,fh="")=>extractEditorial({html:body,base},{link:base,t:"Fixture",src:"Fixture",fh});
+  const hrt=make('<div class="a-body"><div class="articleText"><p>'+para+' FIRST.</p></div><div class="related-news"><p>Noise.</p></div><div class="articleText"><p>'+para+' SECOND.</p></div><div class="articleText"><p>'+para+' THIRD.</p></div></div>',"https://vijesti.hrt.hr/story");
+  const telBody='<article><div id="article-content" itemprop="articleBody"><p>'+para+' TELEGRAM PUBLIC.</p><p>'+para+'</p></div></article>';
+  const publicState='<script>window.__TELEGRAM__=(function(){return {paywall:"never",updated:"100",slug:"story"}})()</script>';
+  const hidden='<div class="paywall" style="display:none">Subscribe</div>';
+  const tel=make(telBody+hidden+publicState,"https://www.telegram.hr/news/story");
+  const telLocked=make(telBody+hidden+publicState,"https://www.telegram.hr/news/another-story");
+  const visible=make(telBody+'<div class="paywall">Subscribe</div>'+publicState,"https://www.telegram.hr/news/story");
+  const uppercase=make('<script type="application/ld+json">{"@type":"NewsArticle","isAccessibleForFree":"False"}</script>'+telBody,"https://publisher.test/story","<p>RSS summary.</p>");
+  const partial=make('<script type="application/ld+json">{"@type":"NewsArticle","hasPart":{"isAccessibleForFree":false}}</script>'+telBody,"https://publisher.test/story");
+  const generic=make('<article><div class="articleText"><p>'+para+' SECTION ONE.</p><p>'+para+'</p></div><div class="related-news"><p>UNRELATED CARDS '+para+'</p></div><div class="articleText"><p>'+para+' SECTION TWO.</p><p>'+para+'</p></div></article><main>'+Array.from({length:20},()=>'<p>DO NOT CHOOSE HOMEPAGE '+para+'</p>').join('')+'</main>',"https://publisher.test/story");
+  const feedOnly=make('<article><p>Brief website stub.</p></article>',"https://publisher.test/story",Array.from({length:10},()=>para).join(" "));
+  const hcl=make('<div class="main"><div class="article"><p>Video introduction.</p><iframe src="https://www.youtube.com/embed/uc0qjGA3PpY"></iframe></div></div>',"https://www.hcl.hr/story");
+  const atom='<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Rich article</title><link href="https://publisher.test/article"/><summary>Short summary</summary><content type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml"><p>Full <strong>rich</strong> content</p><p>Final paragraph</p></div></content></entry></feed>';
+  const parsed=parse(atom,{name:"Atom",url:"https://publisher.test/feed"},"News")[0];
+  return {hrt:hrt.ch,tel:tel.ch,telRestricted:!!tel.restricted,telLocked:!!telLocked.restricted,visible:!!visible.restricted,locked:!!uppercase.restricted,lockedText:uppercase.ch,partial:!!partial.restricted,generic:generic.ch,feedOnly:feedOnly.feedEdition,feedLen:feedOnly.len,hcl:hcl.ch,hclPreview:hcl.preview,atom:parsed.fh};
+ },{para});
+ assert.match(broad.hrt,/FIRST/);assert.match(broad.hrt,/SECOND/);assert.match(broad.hrt,/THIRD/);assert.doesNotMatch(broad.hrt,/Noise/);
+ assert.equal(broad.telRestricted,false);assert.match(broad.tel,/TELEGRAM PUBLIC/);assert.equal(broad.telLocked,true);assert.equal(broad.visible,true);
+ assert.equal(broad.locked,true);assert.match(broad.lockedText,/RSS summary/);assert.doesNotMatch(broad.lockedText,/TELEGRAM PUBLIC/);assert.equal(broad.partial,true);
+ assert.match(broad.generic,/SECTION ONE/);assert.match(broad.generic,/SECTION TWO/);assert.doesNotMatch(broad.generic,/UNRELATED CARDS|DO NOT CHOOSE HOMEPAGE/);
+ assert.equal(broad.feedOnly,true);assert.ok(broad.feedLen>1000);
+ assert.match(broad.hcl,/data-z-embed/);assert.equal(broad.hclPreview,false);
+ assert.match(broad.atom,/<strong>rich<\/strong>/);assert.match(broad.atom,/Final paragraph/);assert.doesNotMatch(broad.atom,/Short summary/);
+ console.log('PASS: saved timestamps and legacy fallback, sorting/search/topic/source, swipe reveal/full delete, Undo, hold menu, reload, real DOMPurify editorial block normalization, preserved links/captions/video/table, duplicate hero removal, restricted preview, solid reactions, exclusive Page/Magazine and sandboxed frame, Croatian publisher roots and gallery, fragmented public articles, access-gate controls, RSS/Atom edition and rich media');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
