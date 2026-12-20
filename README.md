@@ -4,6 +4,14 @@ Formerly Zulse. **v27** changes the app’s display name, install title, package
 
 A mobile-friendly news reader with a publisher-led editorial reading view. Zilo loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Supported third-party media loads near the viewport by default; switch to tap-to-load in Settings. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
 
+### Organized Saved library and editorial reading (v41)
+
+- **Recommended** is the default for new profiles in every layout: Modern uses a fresh, lightly personalized feed, Magazine adds stronger interest ranking and topic diversity, and Mosaic Today uses chronology. Each layout retains its own explicitly saved choice; Latest remains strict chronological sorting, including in Mosaic. Upgrading does not overwrite existing preferences. Read visibility is still shared.
+- Saved is shared across layouts and can be searched by title, source, topic or summary, filtered by topic and publisher, and sorted by date saved or published, newest or oldest first. New saves record the time; legacy saves preserve their relative order without inventing timestamps. Saved sort preferences and dates are included in local backups.
+- Swipe left to reveal Delete, swipe farther to remove, or long-press / tap the options button. Removal offers Undo. The Saved list retains its filters while reading.
+- All layouts use a shared, restrained editorial article template: stable lead photography, consistent typography, clean semantic paragraphs, headings, lists, quotations, captions, tables and supported media. Publisher grids, positional styles, promotional blocks and duplicated leading images are removed; links and supported video/social content are kept. Imageless stories are supported, and fallback/restricted previews identify their limitations.
+- Tests: Node regression suites, the mobile-browser Magazine paging test, and `tests/saved-editorial.browser.cjs` (Playwright, with optional local `DOMPURIFY_JS` and `READABILITY_JS` script paths).
+
 ### Independent layout ranking and sort choices (v40)
 
 - Modern defaults to **Recommended**: recency with a light, bounded boost for manually preferred topics, at most two stories per publisher. Magazine defaults to **Recommended**: reading interests, ratings, explicit preferences, recency and cross-topic diversity, with its existing 36-story/three-per-publisher limit. Mosaic keeps its user-ordered source shelves and defaults to **Latest** in the combined Today view.

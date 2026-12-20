@@ -9,7 +9,7 @@ slice('let S={','let existingProfile=');slice('const tasteKey=','function magazi
 const run=x=>vm.runInContext(x,ctx),ids=x=>Array.from(run(x),a=>a.id);
 assert.equal(run('storySortMode("modern")'),'recommended');
 assert.equal(run('storySortMode("magazine")'),'recommended');
-assert.equal(run('storySortMode("mosaic")'),'latest');
+assert.equal(run('storySortMode("mosaic")'),'recommended');
 assert.deepEqual(ids('modernRank(rows,now,"All")').slice(0,4),['fresh','oldernews','sport','tech']);
 assert.deepEqual(ids('todayStories(rows,"latest",now)'),['fresh','oldernews','sport','tech','old','undated']);
 run('S.taste.sourcePrefs["$Sports"]=1;S.taste.topicPrefs["$Culture"]=1;S.pref.Culture=1e6');
@@ -18,13 +18,13 @@ assert.equal(ids('magazineRank(rows,now,"All","")')[0],'sport','Magazine respect
 assert.deepEqual(ids('magazineRank(rows,now,"All","","latest")'),['fresh','oldernews','sport','tech','old','undated']);
 assert.deepEqual(ids('magazineRank(rows,now,"All","","balanced")'),['fresh','sport','tech','oldernews','old','undated']);
 assert.deepEqual(ids('todayStories(rows,"balanced",now)'),['fresh','sport','tech','oldernews','old','undated']);
-assert.equal(ids('todayStories(rows,"recommended",now)')[0],'sport');
+assert.equal(ids('todayStories(rows,"recommended",now)')[0],'fresh');
 assert.ok(ids('magazineRank(rows,now,"All","")').indexOf('old')>=4,'stale favorite cannot displace recent news');
 assert.equal(run('setStorySort("latest")'),true);assert.equal(run('storySortMode("modern")'),'latest');
 run('S.layout="magazine"');assert.equal(run('storySortMode()'),'recommended');assert.equal(run('setStorySort("balanced")'),true);
-run('S.layout="mosaic"');assert.equal(run('storySortMode()'),'latest');assert.equal(run('setStorySort("recommended")'),true);
-assert.equal(run('storySortMode("modern")'),'latest');assert.equal(run('storySortMode("magazine")'),'balanced');assert.equal(run('storySortMode("mosaic")'),'recommended');
-assert.match(run('sortingSettings()'),/Today sorting/);assert.match(run('sortingSettings()'),/data-story-sort="recommended" aria-pressed="true"/);
-canPersist=false;assert.equal(run('setStorySort("latest")'),false);assert.equal(run('storySortMode()'),'recommended');assert.match(messages[0],/Could not save/);
-assert.equal(run('setStorySort("invalid")'),false);assert.deepEqual(JSON.parse(run('JSON.stringify(normalizeSortModes({modern:"bad",magazine:"latest"}))')),{modern:'recommended',magazine:'latest',mosaic:'latest'});
+run('S.layout="mosaic"');assert.equal(run('storySortMode()'),'recommended');assert.equal(run('setStorySort("balanced")'),true);
+assert.equal(run('storySortMode("modern")'),'latest');assert.equal(run('storySortMode("magazine")'),'balanced');assert.equal(run('storySortMode("mosaic")'),'balanced');
+assert.match(run('sortingSettings()'),/Today sorting/);assert.match(run('sortingSettings()'),/data-story-sort="balanced" aria-pressed="true"/);
+canPersist=false;assert.equal(run('setStorySort("latest")'),false);assert.equal(run('storySortMode()'),'balanced');assert.match(messages[0],/Could not save/);
+assert.equal(run('setStorySort("invalid")'),false);assert.deepEqual(JSON.parse(run('JSON.stringify(normalizeSortModes({modern:"bad",magazine:"latest"}))')),{modern:'recommended',magazine:'latest',mosaic:'recommended'});
 console.log('PASS: independent defaults and persisted sorting, strict chronology, fresh-first balance, bounded personalization, deduplication, old/undated handling, invalid choice and storage rollback');
