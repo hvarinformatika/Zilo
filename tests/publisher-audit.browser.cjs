@@ -1,0 +1,47 @@
+const fs=require("node:fs"),assert=require("node:assert/strict"),{chromium}=require("playwright");
+(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:["--no-sandbox","--disable-dev-shm-usage"]});
+try{
+ const page=await browser.newPage();
+ await page.route("**/*",route=>{const u=new URL(route.request().url());if(u.hostname==="zilo.test"&&u.pathname==="/")return route.fulfill({body:fs.readFileSync("index.html","utf8"),contentType:"text/html"});if(u.hostname==="zilo.test"&&u.pathname.startsWith("/vendor/"))return route.fulfill({body:fs.readFileSync("."+u.pathname),contentType:"application/javascript"});return route.fulfill({body:"<opml><body/></opml>",contentType:"text/xml"})});
+ await page.goto("https://zilo.test/");await page.waitForFunction(()=>window.DOMPurify&&window.Readability&&typeof extractEditorial==="function");
+ const result=await page.evaluate(()=>{
+  const p="This public editorial paragraph contains a substantial amount of meaningful text and several words for the reader.";
+  const make=(body,base,extra={})=>extractEditorial({html:body,base},{link:base,t:"Fixture story about a public news event",src:"Fixture",...extra});
+  const index=make('<article class="article-container"><div class="text-holder"><section class="text"><p>'+p+' LEAD.</p></section><section class="article-live-details-container"><p>'+p+' DETAILS.</p></section><section class="article-live-content-container"><article><p>'+p+' FIRST UPDATE.</p></article><article><p>'+p+' LAST UPDATE.</p></article></section><div class="article-report-container">REPORT JUNK</div></div></article>','https://www.index.hr/sport/story');
+  const vec=make('<article class="single-article"><div class="js-articleContent"><div class="single-article__row"><div class="text--large"><p>'+p+' DECK.</p></div></div><div class="single-article__content"><div id="js_content"><p>'+p+' FIRST.</p><iframe src="https://www.youtube.com/embed/uc0qjGA3PpY"></iframe><p>'+p+' LAST.</p></div></div></div><article class="card"><p>UNRELATED CARD '+p.repeat(15)+'</p></article></article>','https://www.vecernji.hr/news/story');
+  const crash=make('<article><header><div class="summary body"><p>'+p+' DECK.</p></div></header><div class="body"><p>'+p+' MAIN BODY.</p><p>'+p+' LAST.</p></div></article>','https://www.crash.net/motogp/news/story');
+  const tnw=make('<article id="articleOutput"><div class="author">AUTHOR PROMPT</div><div id="article-main-content"><p>'+p+' MAIN.</p><p>'+p+' LAST.</p></div><div>NEWSLETTER JUNK '+p.repeat(20)+'</div></article>','https://thenextweb.com/news/story');
+  const ld=obj=>'<script type="application/ld+json">'+JSON.stringify(obj)+'</script>';
+  const title="Fixture story about a public news event",desc="Public video description";
+  const media=ld({"@type":"VideoObject",name:title,description:desc,contentUrl:"https://video.euronews.com/mp4/story.mp4"})+'<main>'+Array.from({length:20},()=>'<p>PLAYLIST JUNK '+p+'</p>').join("")+'</main>';
+  const video=make(media,'https://www.euronews.com/video/story'),locked=make(ld({"@type":"NewsArticle",isAccessibleForFree:false})+media,'https://www.euronews.com/video/story',{fh:"RSS only"});
+  const aj=make(ld({"@type":"VideoObject",name:title,description:desc,embedUrl:"https://players.brightcove.net/665003303001/abc_default/index.html?videoId=123456789"})+'<main>NOISE</main>','https://www.aljazeera.com/video/story');
+  const fake=make(ld({"@type":"VideoObject",name:title,description:desc,contentUrl:"https://other.example/clip.mp4"}),'https://www.euronews.com/video/story');
+  const live=make(ld({"@type":"LiveBlogPosting",description:"Live description"})+'<meta name="description" content="Live introduction"><main><div id="liveblog-body"><p class="ui-liveblog-error">LIVE ERROR</p></div><p>UNRELATED '+p.repeat(10)+'</p></main>','https://www.skysports.com/football/a/live/123');
+  const bbc=make('<main><p>PLAYLIST '+p.repeat(20)+'</p></main>','https://www.bbc.co.uk/iplayer/episode/story',{sum:"Programme preview"});
+  const feedText=Array.from({length:25},(_,i)=>'<p data-junk="'+("x".repeat(3000))+'">'+p+' Block '+i+'</p>').join("")+'<p>FINAL RSS PARAGRAPH</p>';
+  const xml='<rss><channel><item><title>Fixture</title><link>https://news.test/story</link><description><![CDATA['+feedText+']]></description></item></channel></rss>';
+  const parsed=parse(xml,{url:"https://news.test/feed",name:"Feed"},"News")[0];
+  const short='<article><p>'+p.repeat(10)+'</p></article>',rich='<p>'+p.repeat(10)+'</p><p>'+p.repeat(15)+' LONGER RSS END.</p>';
+  const chosen=make(short,'https://news.test/story',{fh:rich});
+  const relative=parse('<rss><channel><item><title>Fixture</title><link>story.html</link><description>Summary</description></item></channel></rss>',{url:"https://feeds.test/old",name:"Feed"},"News","https://publisher.test/news/feed.xml")[0];
+  return {index,vec,crash,tnw,video,locked,aj,fake,live,bbc,parsed,chosen,relative,logo:photoCandidate("https://media.thenextweb.com/2026/10/amazon-logo-smartphone-wooden-table-1.jpg"),google:photoCandidate("https://www.24sata.hr/static/img/icon/google_icon.png")};
+ });
+ assert.match(result.index.ch,/FIRST UPDATE/);assert.match(result.index.ch,/LAST UPDATE/);assert.doesNotMatch(result.index.ch,/REPORT JUNK/);
+ assert.match(result.vec.ch,/DECK/);assert.match(result.vec.ch,/LAST/);assert.match(result.vec.ch,/data-z-embed/);assert.doesNotMatch(result.vec.ch,/UNRELATED CARD/);
+ assert.match(result.crash.ch,/MAIN BODY/);assert.match(result.crash.ch,/DECK/);assert.match(result.crash.ch,/LAST/);
+ assert.match(result.tnw.ch,/LAST/);assert.doesNotMatch(result.tnw.ch,/NEWSLETTER JUNK/);
+ assert.match(result.video.ch,/https:\/\/video.euronews.com\/mp4\/story.mp4/);assert.doesNotMatch(result.video.ch,/PLAYLIST JUNK/);assert.equal(result.video.preview,false);
+ assert.equal(result.locked.restricted,true);assert.doesNotMatch(result.locked.ch,/story.mp4/);assert.match(result.locked.ch,/RSS only/);
+ assert.match(result.aj.ch,/players.brightcove.net/);assert.equal(result.aj.preview,false);
+ assert.equal(result.fake.preview,true);assert.doesNotMatch(result.fake.ch,/other.example/);
+ assert.equal(result.live.livePreview,true);assert.match(result.live.ch,/Live introduction/);assert.doesNotMatch(result.live.ch,/LIVE ERROR|UNRELATED/);
+ assert.equal(result.bbc.mediaPreview,true);assert.match(result.bbc.ch,/Programme preview/);assert.doesNotMatch(result.bbc.ch,/PLAYLIST/);
+ assert.match(result.parsed.fh,/FINAL RSS PARAGRAPH/);assert.doesNotMatch(result.parsed.fh,/data-junk/);assert.equal(result.chosen.feedEdition,true);assert.match(result.chosen.ch,/LONGER RSS END/);
+ assert.equal(result.relative.link,"https://publisher.test/news/story.html");assert.equal(result.relative.feedURL,"https://feeds.test/old");
+ assert.ok(result.logo);assert.equal(result.google,"");
+ const direct=await page.evaluate(async()=>{const link="https://www.youtube.com/watch?v=uc0qjGA3PpY",a={id:link,link,t:"Video fixture",src:"Video feed",f:"News",ts:Date.now(),sum:"Short intro",fh:"<p>"+("Public video description. ".repeat(40))+" FINAL VIDEO DESCRIPTION.</p>"};REG[a.id]=a;await openR(a,null,0,[a.id]);return {body:document.querySelector("#body").textContent,embed:!!document.querySelector("#body .embed-card")};});
+ assert.match(direct.body,/FINAL VIDEO DESCRIPTION/);assert.equal(direct.embed,true);
+
+ console.log("PASS: verified publisher scopes, live updates, related-card removal, public metadata video with exact title, access gate preservation, unsupported media preview, long RSS edition, relative redirect links and editorial photography");
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});

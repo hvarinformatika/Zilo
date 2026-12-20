@@ -44,6 +44,7 @@ const sandbox={process:{env:{}},console,URL,URLSearchParams,Buffer,TextDecoder,A
   if(url.endsWith('/csp-frame'))return new Response('<article>Public story</article>',{headers:{'Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'"}});
   if(url.endsWith('/timeout'))throw Object.assign(Error('request expired'),{name:'TimeoutError'});
   if(url.endsWith('/rate-limit'))return new Response('rate limited',{status:429});
+  if(url.endsWith('/payment'))return new Response('subscription required',{status:402});
   if(url.endsWith('/subscriber'))return new Response('sign in',{status:401});
   if(url.endsWith('/blocked'))return new Response('blocked',{status:403});
   return new Response('<article><img src="relative.jpg"><p>Public story</p></article>',{headers:{'content-type':'text/html'}});
@@ -58,7 +59,7 @@ assert.equal((await invoke('/api/fetch?url=https%3A%2F%2Fnews.example%2Fcsp-fram
 assert.equal(r.headers['x-zilo-frame'],'allowed');
 assert.equal((await invoke('/api/fetch?url=https%3A%2F%2Fnews.example%2Ftoo-large')).status,502);
 const blocked=await invoke('/api/fetch?url=https%3A%2F%2Fnews.example%2Fblocked');assert.equal(blocked.status,502);assert.equal(blocked.headers['x-zilo-fetch-error'],'publisher-denied');
-for(const [target,reason] of [['timeout','timeout'],['rate-limit','rate-limited'],['subscriber','publisher-auth'],['too-large','large']]){
+for(const [target,reason] of [['timeout','timeout'],['rate-limit','rate-limited'],['subscriber','publisher-auth'],['payment','publisher-payment'],['too-large','large']]){
  const failure=await invoke('/api/fetch?url='+encodeURIComponent('https://news.example/'+target));assert.equal(failure.status,502);assert.equal(failure.headers['x-zilo-fetch-error'],reason);assert.equal(failure.body,'fetch failed');
 }
 for(const path of ['vendor/readability-0.5.0.js','vendor/dompurify-3.5.2.js']){assert.ok(html.includes('/'+path));assert.ok(fs.statSync(path).size>10000);const response=await invoke('/'+path);assert.equal(response.status,200);assert.equal(response.headers['content-type'],'text/javascript')}

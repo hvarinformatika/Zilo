@@ -1,0 +1,228 @@
+topic,publisher,feed_url,feed_result,article_links_in_first_15,sample_1_result,sample_2_result,action
+Apple,9to5Mac,https://9to5mac.com/feed/,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Apple,9to5Toys,https://9to5toys.com/feed/,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Apple,AppleInsider,https://appleinsider.com/rss/news,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Apple,Cult of Mac,https://www.cultofmac.com/feed,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Apple,Daring Fireball,https://daringfireball.net/feeds/main,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Apple,"iPhone Hacks | #1 iPhone, iPad, iOS Blog",http://feeds.iphonehacks.com/iphonehacks,HTTP 503,0,,,retained; publisher or network unavailable
+Apple,MacRumors,https://feeds.macrumors.com/MacRumors-Front,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Apple,MacStories,https://www.macstories.net/feed/,ok,15,restricted/RSS,body/media candidate,retained; no feed change
+Apple,Six Colors,https://sixcolors.com/feed/,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Apple,TidBITS,https://tidbits.com/feed/,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Business,CNBC,https://www.cnbc.com/id/100003114/device/rss/rss.html,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Business,Financial Times,https://www.ft.com/rss/home/international,ok,9,HTTP 403,HTTP 403,retained; no feed change
+Business,MarketWatch,https://feeds.content.dowjones.io/public/rss/mw_topstories,ok,10,restricted/RSS,restricted/RSS,retained; no feed change
+CRO VIJESTI,24sata,https://www.24sata.hr/feeds/najnovije.xml,ok,15,body/media candidate,body/media candidate,retained; no feed change
+CRO VIJESTI,24sata Sport,https://www.24sata.hr/feeds/sport.xml,ok,15,body/media candidate,body/media candidate,retained; no feed change
+CRO VIJESTI,24sata Tech,https://www.24sata.hr/feeds/tech.xml,ok,15,body/media candidate,body/media candidate,retained; no feed change
+CRO VIJESTI,Dnevnik.hr,https://dnevnik.hr/assets/feed/articles,ok,10,body/media candidate,body/media candidate,retained; no feed change
+CRO VIJESTI,HRT Rijeka,https://feed.hrt.hr/rijeka/latest.xml,ok,15,body/media candidate,body/media candidate,retained; no feed change
+CRO VIJESTI,HRT Split,https://feed.hrt.hr/split/latest.xml,ok,15,body/media candidate,body/media candidate,retained; no feed change
+CRO VIJESTI,HRT Sport,https://feed.hrt.hr/sport/page.xml,ok,15,body/media candidate,body/media candidate,retained; no feed change
+CRO VIJESTI,HRT Vijesti,https://feed.hrt.hr/vijesti/page.xml,ok,15,body/media candidate,body/media candidate,retained; no feed change
+CRO VIJESTI,Index Vijesti,https://www.index.hr/rss/vijesti,ok,15,body/media candidate,body/media candidate,retained; no feed change
+CRO VIJESTI,Index – Hrvatska,https://www.index.hr/rss/vijesti-hrvatska,ok,15,body/media candidate,body/media candidate,retained; no feed change
+CRO VIJESTI,Index – Sport,https://www.index.hr/rss/sport,ok,15,body/media candidate,body/media candidate,retained; no feed change
+CRO VIJESTI,Index – Svijet,https://www.index.hr/rss/vijesti-svijet,ok,15,body/media candidate,body/media candidate,retained; no feed change
+CRO VIJESTI,Index – Tenis,https://www.index.hr/rss/sport-tenis,ok,15,body/media candidate,body/media candidate,retained; no feed change
+CRO VIJESTI,Index.hr RSS Feed,https://www.index.hr/rss,ok,15,body/media candidate,body/media candidate,retained; no feed change
+CRO VIJESTI,Jutarnji list,https://www.jutarnji.hr/feed,ok,15,body/media candidate,body/media candidate,retained; no feed change
+CRO VIJESTI,N1 Hrvatska,https://n1info.hr/feed/,ok,15,body/media candidate,body/media candidate,retained; no feed change
+CRO VIJESTI,Net.hr,https://net.hr/najnovije/rss.xml,ok,15,body/media candidate,body/media candidate,retained; no feed change
+CRO VIJESTI,Novi list,https://www.novilist.hr/feed/,ok,10,body/media candidate,body/media candidate,retained; no feed change
+CRO VIJESTI,Poslovni dnevnik,https://www.poslovni.hr/feed/,ok,15,body/media candidate,body/media candidate,retained; no feed change
+CRO VIJESTI,Slobodna Dalmacija,https://slobodnadalmacija.hr/feed,ok,15,body/media candidate,body/media candidate,retained; no feed change
+CRO VIJESTI,Telegram.hr,https://www.telegram.hr/feed/,ok,10,restricted/RSS,restricted/RSS,retained; no feed change
+CRO VIJESTI,tportal.hr,https://www.tportal.hr/rss-najnovije.xml,ok,15,body/media candidate,body/media candidate,retained; no feed change
+CRO VIJESTI,Večernji list,https://www.vecernji.hr/feeds/latest,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Culture,Le Monde – Books,https://www.lemonde.fr/en/books/rss_full.xml,ok,15,restricted/RSS,restricted/RSS,retained; no feed change
+Culture,Le Monde – Cinema,https://www.lemonde.fr/en/cinema/rss_full.xml,ok,15,restricted/RSS,restricted/RSS,retained; no feed change
+Culture,Le Monde – Culture,https://www.lemonde.fr/en/culture/rss_full.xml,ok,15,restricted/RSS,restricted/RSS,retained; no feed change
+Cycling,BikeRumor,https://bikerumor.com/feed/,ok,10,HTTP 403,HTTP 403,retained; no feed change
+Cycling,Cycling Weekly,https://www.cyclingweekly.com/feeds.xml,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Cycling,Cyclingnews,https://www.cyclingnews.com/feeds.xml,ok,15,restricted/RSS,restricted/RSS,retained; no feed change
+Cycling,Cyclist,https://www.cyclist.co.uk/feed,ok,10,restricted/RSS,restricted/RSS,retained; no feed change
+Cycling,DC Rainmaker,https://www.dcrainmaker.com/feed,ok,8,body/media candidate,body/media candidate,retained; no feed change
+Cycling,Escape Collective,https://escapecollective.com/rss/,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Cycling,Le Monde – Cycling,https://www.lemonde.fr/en/cycling/rss_full.xml,ok,15,restricted/RSS,restricted/RSS,retained; no feed change
+Cycling,Pinkbike,https://www.pinkbike.com/pinkbike_xml_feed.php,ok,15,HTTP 403,HTTP 403,retained; no feed change
+Cycling,Road.cc,https://road.cc/feed,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Cycling,Singletracks,https://www.singletracks.com/feed/,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Entertainment,Collider,https://collider.com/feed/,ok,10,body/media candidate,body/media candidate,retained; no feed change
+Entertainment,Deadline,https://deadline.com/feed/,ok,12,restricted/RSS,restricted/RSS,retained; no feed change
+Entertainment,Screen Rant,https://screenrant.com/feed/,ok,10,body/media candidate,body/media candidate,retained; no feed change
+Entertainment,The Hollywood Reporter,https://www.hollywoodreporter.com/feed/,ok,10,restricted/RSS,restricted/RSS,retained; no feed change
+Entertainment,Variety,https://variety.com/feed/,ok,10,body/media candidate,body/media candidate,retained; no feed change
+Gaming,Adventure Gamers,https://adventuregamers.com/feed,ok,10,body/media candidate,body/media candidate,retained; no feed change
+Gaming,Destructoid,https://www.destructoid.com/feed/,ok,15,HTTP 403,HTTP 403,retained; no feed change
+Gaming,Eurogamer,https://www.eurogamer.net/feed,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Gaming,GameSpot,https://www.gamespot.com/feeds/mashup/,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Gaming,GamesRadar,https://www.gamesradar.com/all-platforms/news/rss/,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Gaming,Gematsu,https://www.gematsu.com/feed,ok,15,HTTP 403,HTTP 403,retained; no feed change
+Gaming,Gizmodo,https://gizmodo.com/tag/nintendo/index.xml,HTTP 403,0,,,retained; publisher or network unavailable
+Gaming,HCL.hr,https://www.hcl.hr/feed/,ok,10,body/media candidate,body/media candidate,retained; no feed change
+Gaming,IGN,https://www.ign.com/rss/articles/feed,HTTP 403,0,,,retained; publisher or network unavailable
+Gaming,IGN Adria,https://adria.ign.com/feed.xml,HTTP 403,0,,,retained; publisher or network unavailable
+Gaming,IGN News,http://feeds.ign.com/ign/news,HTTP 403,0,,,retained; publisher or network unavailable
+Gaming,Kotaku,https://kotaku.com/feed,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Gaming,Nintendo Life,https://www.nintendolife.com/feed,HTTP 403,0,,,retained; publisher or network unavailable
+Gaming,PC Gamer,https://www.pcgamer.com/rss/,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Gaming,PlayStation Blog,https://feeds.feedburner.com/psblog,ok,10,body/media candidate,body/media candidate,retained; no feed change
+Gaming,Polygon,https://www.polygon.com/feed/,ok,10,body/media candidate,body/media candidate,retained; no feed change
+Gaming,Pure Xbox,https://www.purexbox.com/feed,HTTP 403,0,,,retained; publisher or network unavailable
+Gaming,Push Square,https://www.pushsquare.com/feed,HTTP 403,0,,,retained; publisher or network unavailable
+Gaming,Rock Paper Shotgun,https://www.rockpapershotgun.com/feed,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Gaming,The Gamer,https://www.thegamer.com/feed/,ok,10,body/media candidate,body/media candidate,retained; no feed change
+Gaming,Xbox Live's Major Nelson,https://feeds.feedburner.com/MajorNelson,ok,10,body/media candidate,body/media candidate,retained; no feed change
+Gaming,Xbox Wire,https://news.xbox.com/en-us/feed/,ok,10,body/media candidate,body/media candidate,retained; no feed change
+History,Archaeology Magazine,https://archaeology.org/feed/,ok,10,body/media candidate,body/media candidate,retained; no feed change
+More,Bleacher Report,https://www.youtube.com/feeds/videos.xml?channel_id=UC9-OpMMVoNP5o10_Iyq7Ndw,ok,15,direct video (runtime),direct video (runtime),retained; no feed change
+Motorsport,Autosport – All,https://www.autosport.com/rss/all/news/,ok,15,HTTP 403,HTTP 403,retained; no feed change
+Motorsport,Autosport – F1,https://www.autosport.com/rss/f1/news/,ok,15,HTTP 403,HTTP 403,retained; no feed change
+Motorsport,Autosport – MotoGP,https://www.autosport.com/rss/motogp/news/,ok,15,HTTP 403,HTTP 403,retained; no feed change
+Motorsport,BBC Formula 1,https://feeds.bbci.co.uk/sport/formula1/rss.xml,ok,15,body/media candidate,preview,retained; no feed change
+Motorsport,Crash.net F1,https://www.crash.net/rss/f1,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Motorsport,Crash.net MotoGP,https://www.crash.net/rss/motogp,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Motorsport,F1 Technical,https://www.f1technical.net/rss/news.xml,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Motorsport,Formula 1 – Latest,https://www.formula1.com/en/latest/all.xml,ok,10,body/media candidate,body/media candidate,retained; no feed change
+Motorsport,GP1.hr,https://www.gp1.hr/feed/,ok,10,body/media candidate,body/media candidate,retained; no feed change
+Motorsport,MotoGP (via Google News),https://news.google.com/rss/search?q=when:7d+site:motogp.com&hl=en-US&gl=US&ceid=US:en,ok,15,preview,preview,retained; no feed change
+Motorsport,Motorsport.com – All,https://www.motorsport.com/rss/all/news/,ok,15,HTTP 403,HTTP 403,retained; no feed change
+Motorsport,Motorsport.com – MotoGP,https://www.motorsport.com/rss/motogp/news/,ok,15,HTTP 403,HTTP 403,retained; no feed change
+Motorsport,Motorsport.com – Rally,https://www.motorsport.com/rss/category/rally/news/,ok,15,HTTP 403,HTTP 403,retained; no feed change
+Motorsport,Pitpass,https://www.pitpass.com/fes_php/fes_usr_sit_newsfeed.php,ok,14,body/media candidate,body/media candidate,retained; no feed change
+Motorsport,RaceFans,https://www.racefans.net/feed/,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Motorsport,Racer,https://racer.com/feed,ok,10,HTTP 429,HTTP 429,retained; no feed change
+Motorsport,Sky Sports – F1,https://www.skysports.com/rss/12433,ok,15,preview,body/media candidate,retained; no feed change
+Motorsport,Speedcafe,https://speedcafe.com/feed/,ok,10,body/media candidate,body/media candidate,retained; no feed change
+Motorsport,The Race,https://www.the-race.com/rss/,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Music,Bedroom Producers Blog,https://bedroomproducersblog.com/feed/,ok,15,HTTP 403,HTTP 403,retained; no feed change
+Music,Billboard,https://www.billboard.com/feed/,ok,10,restricted/RSS,restricted/RSS,retained; no feed change
+Music,Consequence,https://consequence.net/feed/,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Music,Create Digital Music,https://cdm.link/feed/,ok,10,body/media candidate,body/media candidate,retained; no feed change
+Music,Guitar World,https://www.guitarworld.com/feeds.xml,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Music,Le Monde – Music,https://www.lemonde.fr/en/music/rss_full.xml,ok,15,restricted/RSS,restricted/RSS,retained; no feed change
+Music,Metal Injection,https://metalinjection.net/feed,ok,15,HTTP 403,HTTP 403,retained; no feed change
+Music,MetalSucks,https://www.metalsucks.net/feed/,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Music,NME,https://www.nme.com/feed,ok,10,body/media candidate,body/media candidate,retained; no feed change
+Music,Pitchfork,https://pitchfork.com/feed/feed-news/rss,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Music,Pitchfork – Album reviews,https://pitchfork.com/feed/feed-album-reviews/rss,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Music,Pitchfork – All,https://pitchfork.com/feed/rss,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Music,Rolling Stone,https://www.rollingstone.com/feed/,ok,10,restricted/RSS,restricted/RSS,retained; no feed change
+Music,"SPIN - Music News, Album Reviews, Concert Photos, MP3s, Videos and More",https://www.spin.com/feed,HTTP 403,0,,,retained; publisher or network unavailable
+Music,Stereogum,https://stereogum.com/feed,ok,15,body/media candidate,body/media candidate,retained; no feed change
+News,ABC News,https://abcnews.com/abcnews/topstories,ok,15,body/media candidate,body/media candidate,retained; no feed change
+News,Al Jazeera,https://www.aljazeera.com/xml/rss/all.xml,ok,15,body/media candidate,preview,retained; no feed change
+News,Associated Press (via Google News),https://news.google.com/rss/search?q=when:7d+site:apnews.com&hl=en-US&gl=US&ceid=US:en,ok,15,preview,preview,retained; no feed change
+News,BBC News,https://feeds.bbci.co.uk/news/rss.xml,ok,15,body/media candidate,body/media candidate,retained; no feed change
+News,CNN (via Google News),https://news.google.com/rss/search?q=when:7d+site:cnn.com&hl=en-US&gl=US&ceid=US:en,ok,15,preview,preview,retained; no feed change
+News,DW,https://rss.dw.com/rdf/rss-en-all,ok,15,body/media candidate,The read operation timed out,retained; no feed change
+News,Euronews,https://www.euronews.com/rss?level=theme&name=news,ok,15,body/media candidate,body/media candidate,retained; no feed change
+News,Forbes – Business (via Google News),https://news.google.com/rss/search?q=when:7d+site:forbes.com&hl=en-US&gl=US&ceid=US:en,ok,15,preview,preview,retained; no feed change
+News,Fox News,https://feeds.feedburner.com/foxnews/latest,ok,15,body/media candidate,body/media candidate,retained; no feed change
+News,FOX News,https://moxie.foxnews.com/google-publisher/tech.xml,ok,15,body/media candidate,body/media candidate,retained; no feed change
+News,France 24,https://www.france24.com/en/rss,ok,15,body/media candidate,body/media candidate,retained; no feed change
+News,Huffington Post,https://www.huffpost.com/section/front-page/feed,empty,0,,,official US/world/politics section fallback
+News,HuffPost – World News,https://www.huffpost.com/section/world-news/feed,ok,6,body/media candidate,body/media candidate,retained; no feed change
+News,NBC News,https://feeds.nbcnews.com/nbcnews/public/news,ok,15,body/media candidate,body/media candidate,retained; no feed change
+News,NPR,https://feeds.npr.org/1001/rss.xml,ok,10,body/media candidate,body/media candidate,retained; no feed change
+News,Politico Europe,https://www.politico.eu/feed/,ok,10,body/media candidate,body/media candidate,retained; no feed change
+News,Reuters (via Google News),https://news.google.com/rss/search?q=when:7d+site:reuters.com&hl=en-US&gl=US&ceid=US:en,ok,15,preview,preview,retained; no feed change
+News,Sky News,https://feeds.skynews.com/feeds/rss/home.xml,ok,10,body/media candidate,body/media candidate,retained; no feed change
+News,TED,https://www.youtube.com/feeds/videos.xml?channel_id=UCAuUUnT6oDeKwE6v1NGQxug,ok,15,direct video (runtime),direct video (runtime),retained; no feed change
+News,The Conversation,https://theconversation.com/global/articles.atom,ok,15,body/media candidate,body/media candidate,retained; no feed change
+News,The Guardian,https://www.theguardian.com/world/rss,ok,15,body/media candidate,body/media candidate,retained; no feed change
+News,The Guardian World News,https://www.theguardian.com/uk/rss,ok,15,body/media candidate,body/media candidate,retained; no feed change
+News,The Huffington Post | Full News Feed,http://feeds.huffingtonpost.com/huffingtonpost/LatestNews,HTTP 503,0,,,official US/world/politics section fallback
+News,The New York Times,https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml,HTTP 403,0,,,retained; publisher or network unavailable
+News,"The Telegraph - Telegraph online, Daily Telegraph, Sunday Telegraph",https://www.telegraph.co.uk/rss,ok,15,HTTP 402,HTTP 402,retained; no feed change
+News,The Washington Post,https://feeds.washingtonpost.com/rss/world,ok,7,restricted/RSS,restricted/RSS,retained; no feed change
+News,Vox,https://www.vox.com/rss/index.xml,ok,10,restricted/RSS,body/media candidate,retained; no feed change
+News,World news | The Guardian,https://feeds.theguardian.com/theguardian/world/rss,ok,15,body/media candidate,body/media candidate,retained; no feed change
+News,Yahoo News,https://news.yahoo.com/rss/topstories,ok,10,body/media candidate,restricted/RSS,retained; no feed change
+Science,Le Monde – Archaeology,https://www.lemonde.fr/en/archeology/rss_full.xml,ok,15,restricted/RSS,restricted/RSS,retained; no feed change
+Science,Le Monde – Science,https://www.lemonde.fr/en/science/rss_full.xml,ok,15,restricted/RSS,restricted/RSS,retained; no feed change
+Science,Le Monde – Space & Astronomy,https://www.lemonde.fr/en/space-and-astronomy/rss_full.xml,ok,15,restricted/RSS,restricted/RSS,retained; no feed change
+Science,Live Science,https://www.livescience.com/feeds.xml,ok,15,restricted/RSS,restricted/RSS,retained; no feed change
+Science,NASA,https://www.nasa.gov/news-release/feed/,ok,10,body/media candidate,body/media candidate,retained; no feed change
+Science,Nature,https://www.nature.com/nature.rss,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Science,New Scientist,https://www.newscientist.com/feed/,ok,10,restricted/RSS,restricted/RSS,retained; no feed change
+Science,Phys.org,https://phys.org/rss-feed/,ok,15,HTTP 403,HTTP 403,retained; no feed change
+Science,Quanta Magazine,https://www.quantamagazine.org/feed/,ok,5,body/media candidate,body/media candidate,retained; no feed change
+Science,ScienceDaily,https://www.sciencedaily.com/rss/all.xml,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Science,Smithsonian Magazine,https://www.smithsonianmag.com/rss/latest_articles/,ok,10,body/media candidate,body/media candidate,retained; no feed change
+Science,Space.com,https://www.space.com/feeds.xml,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Sport,ATP Tour (via Google News),https://news.google.com/rss/search?q=when:7d+site:atptour.com&hl=en-US&gl=US&ceid=US:en,ok,15,preview,preview,retained; no feed change
+Sport,BBC Football,https://feeds.bbci.co.uk/sport/football/rss.xml,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Sport,BBC Sport,https://feeds.bbci.co.uk/sport/rss.xml,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Sport,BBC Tennis,https://feeds.bbci.co.uk/sport/tennis/rss.xml,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Sport,Bleacher Report,https://feeds.bleacherreport.com/articles,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Sport,CBS Sports,https://www.cbssports.com/rss/headlines/,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Sport,CBS Sports – MLB,https://www.cbssports.com/rss/headlines/mlb/,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Sport,CBS Sports – NBA,https://www.cbssports.com/rss/headlines/nba/,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Sport,CBS Sports – NFL,https://www.cbssports.com/rss/headlines/nfl/,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Sport,CBS Sports – NHL,https://www.cbssports.com/rss/headlines/nhl/,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Sport,CBS Sports – Soccer,https://www.cbssports.com/rss/headlines/soccer/,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Sport,Deadspin,https://deadspin.com/rss/,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Sport,ESPN,https://www.espn.com/espn/rss/news,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Sport,ESPN (via Google News),https://news.google.com/rss/search?q=when:7d+site:espn.com&hl=en-US&gl=US&ceid=US:en,ok,15,HTTP 429,preview,retained; no feed change
+Sport,ESPN – NHL,https://www.espn.com/espn/rss/nhl/news,ok,13,body/media candidate,body/media candidate,retained; no feed change
+Sport,Football Italia,https://football-italia.net/feed/,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Sport,FOXSports.com News,http://msn.foxsports.com/feedout/syndicatedContent?categoryId=0,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Sport,Guardian Sport,https://feeds.theguardian.com/theguardian/uk/sport/rss,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Sport,Le Monde – Tennis,https://www.lemonde.fr/en/tennis/rss_full.xml,ok,15,restricted/RSS,restricted/RSS,retained; no feed change
+Sport,MLB,https://www.mlb.com/feeds/news/rss.xml,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Sport,MotoGP,https://www.youtube.com/feeds/videos.xml?channel_id=UC8pYaQzbBBXg9GIOHRvTmDQ,ok,15,direct video (runtime),direct video (runtime),retained; no feed change
+Sport,Motorsport.com F1,https://www.motorsport.com/rss/f1/news/,ok,15,HTTP 403,HTTP 403,retained; no feed change
+Sport,Sky Sports,https://www.skysports.com/rss/12040,ok,15,preview,preview,retained; no feed change
+Sport,Sky Sports – Football,https://www.skysports.com/rss/11095,ok,15,preview,preview,retained; no feed change
+Sport,Sky Sports – NFL,https://www.skysports.com/rss/12118,ok,15,body/media candidate,preview,retained; no feed change
+Sport,Sky Sports – Premier League,https://www.skysports.com/rss/11661,ok,15,preview,preview,retained; no feed change
+Sport,Sky Sports – Tennis,https://www.skysports.com/rss/12110,ok,15,body/media candidate,preview,retained; no feed change
+Sport,SkySports | News,https://www.skysports.com/feeds/12433/news.xml,ok,15,preview,body/media candidate,retained; no feed change
+Sport,Sports Illustrated,https://www.si.com/feed,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Sport,Tennis Majors,https://www.tennismajors.com/feed,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Sport,Tennis365,https://www.tennis365.com/feed,ok,10,body/media candidate,body/media candidate,retained; no feed change
+Sport,The Athletic – Football,https://www.nytimes.com/athletic/rss/football/,HTTP 403,0,,,retained; publisher or network unavailable
+Sport,The Athletic – Latest,https://www.nytimes.com/athletic/rss/news/,HTTP 403,0,,,retained; publisher or network unavailable
+Sport,The Athletic – MLB,https://www.nytimes.com/athletic/rss/mlb/,HTTP 403,0,,,retained; publisher or network unavailable
+Sport,The Athletic – NBA,https://www.nytimes.com/athletic/rss/nba/,HTTP 403,0,,,retained; publisher or network unavailable
+Sport,The Athletic – NFL,https://www.nytimes.com/athletic/rss/nfl/,HTTP 403,0,,,retained; publisher or network unavailable
+Sport,The Athletic – NHL,https://www.nytimes.com/athletic/rss/nhl/,HTTP 403,0,,,retained; publisher or network unavailable
+Sport,The Athletic – Premier League,https://www.nytimes.com/athletic/rss/premier-league/,HTTP 403,0,,,retained; publisher or network unavailable
+Sport,Yahoo Sports,https://sports.yahoo.com/rss/,ok,15,RSS edition,RSS edition,retained; no feed change
+Sport,Yahoo Sports – NHL,https://sports.yahoo.com/nhl/rss/,ok,15,RSS edition,RSS edition,retained; no feed change
+Tech,9to5Google,https://9to5google.com/feed/,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Tech,Android Authority,https://www.androidauthority.com/feed/,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Tech,Android Central,https://www.androidcentral.com/feeds.xml,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Tech,"Android News, Rumours, and Updates",https://www.talkandroid.com/feed/,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Tech,Android Police,https://www.androidpolice.com/feed/,ok,10,body/media candidate,body/media candidate,retained; no feed change
+Tech,Ars Technica,https://feeds.arstechnica.com/arstechnica/index,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Tech,BleepingComputer,https://www.bleepingcomputer.com/feed/,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Tech,Bug.hr,https://www.bug.hr/rss,ok,15,HTTP 503,restricted/RSS,retained; no feed change
+Tech,CNET,https://www.cnet.com/rss/news/,HTTP 403,0,,,retained; publisher or network unavailable
+Tech,Droid Life,https://feeds.feedburner.com/DroidLife,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Tech,Engadget,https://www.engadget.com/rss.xml,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Tech,Gizmodo,https://gizmodo.com/rss,HTTP 403,0,,,retained; publisher or network unavailable
+Tech,Google AI,https://blog.google/innovation-and-ai/technology/ai/rss/,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Tech,Hacker News – Official,https://news.ycombinator.com/rss,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Tech,How-To Geek,https://www.howtogeek.com/feed/,ok,10,body/media candidate,body/media candidate,retained; no feed change
+Tech,IEEE Spectrum,https://spectrum.ieee.org/feeds/feed.rss,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Tech,Lifehacker,https://lifehacker.com/feed,HTTP 403,0,,,retained; publisher or network unavailable
+Tech,Lobsters,https://lobste.rs/rss,ok,15,direct video (runtime),body/media candidate,retained; no feed change
+Tech,Mashable,https://mashable.com/feeds/rss/entertainment,HTTP 403,0,,,retained; publisher or network unavailable
+Tech,MIT Technology Review,https://www.technologyreview.com/feed/,ok,10,body/media candidate,body/media candidate,retained; no feed change
+Tech,NYT Technology,https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml,HTTP 403,0,,,retained; publisher or network unavailable
+Tech,OpenAI News,https://openai.com/news/rss.xml,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Tech,TechCrunch,https://techcrunch.com/feed/,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Tech,TechCrunch – AI,https://techcrunch.com/category/artificial-intelligence/feed/,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Tech,TechRadar,https://www.techradar.com/feeds.xml,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Tech,The Next Web,https://thenextweb.com/feed,ok,10,body/media candidate,body/media candidate,retained; no feed change
+Tech,The Register,https://www.theregister.com/headlines.atom,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Tech,The Verge,https://www.theverge.com/rss/index.xml,ok,10,restricted/RSS,restricted/RSS,retained; no feed change
+Tech,Tom's Hardware,https://www.tomshardware.com/feeds.xml,ok,15,RSS edition,RSS edition,retained; no feed change
+Tech,Windows Central,https://www.windowscentral.com/feeds.xml,ok,15,body/media candidate,body/media candidate,retained; no feed change
+Tech,WIRED,https://www.wired.com/feed/rss,ok,15,restricted/RSS,restricted/RSS,retained; no feed change
+Tech,XDA,https://www.xda-developers.com/feed/,ok,10,body/media candidate,body/media candidate,retained; no feed change
+News,HuffPost us-news,https://www.huffpost.com/section/us-news/feed,ok (additional follow-up),15,body/media candidate,body/media candidate,added verified official section
+News,HuffPost politics,https://www.huffpost.com/section/politics/feed,ok (additional follow-up),15,body/media candidate,body/media candidate,added verified official section

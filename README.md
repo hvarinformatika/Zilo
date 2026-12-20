@@ -4,6 +4,13 @@ Formerly Zulse. **v27** changes the app’s display name, install title, package
 
 A mobile-friendly news reader with a publisher-led editorial reading view. Zilo loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Supported third-party media loads near the viewport by default; switch to tap-to-load in Settings. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
 
+### All built-in sources: address and reader audit (v46)
+
+- Checked all 225 distinct feed addresses in the v45 catalog and bundled OPML, and 385 distinct linked article requests. Replayed 348 HTML responses in Chromium. See [the detailed report](docs/reader-audit-v46.md) and [per-feed results](docs/source-audit-v46.csv).
+- Restores complete public Index live-update sections, fixes Večernji and Crash.net article body selection, and removes The Next Web's unrelated controls. Prefers substantially more complete matching RSS content when a web body is incomplete; compacts very large feed editions instead of cutting them prematurely.
+- Uses verified public story video metadata for Al Jazeera, Euronews and NBC News, with a publisher-link fallback. Labels dynamic Sky Sports/Al Jazeera live coverage and BBC programmes honestly. Keeps public YouTube RSS descriptions and improves two verified editorial cover-image patterns.
+- Empty legacy HuffPost feed falls back to active official sections, without silently dropping the user's subscription; adds US News and Politics to the discovery catalog. Resolves relative article URLs against the redirected feed address. Existing restricted/blocked feeds are retained without circumventing publisher policy.
+
 ### More reliable public article retrieval (v45)
 
 - Net.hr now has a dedicated body selector for its classic articles and gallery stories. Related-story cards, advertisement shells and video-player boilerplate are removed while actual article text, photos, links, video and social embeds remain.

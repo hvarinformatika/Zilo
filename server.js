@@ -48,6 +48,7 @@ async function get(u, hops = 0) {
 function fetchFailure(e){
   const status=e?.upstreamStatus;
   if(status===401)return "publisher-auth";
+  if(status===402)return "publisher-payment";
   if(status===403||status===451)return "publisher-denied";
   if(status===404||status===410)return "not-found";
   if(status===429)return "rate-limited";
