@@ -4,6 +4,20 @@ Formerly Zulse. **v27** changes the app’s display name, install title, package
 
 A mobile-friendly news reader with a publisher-led editorial reading view. Zilo loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Supported third-party media loads near the viewport by default; switch to tap-to-load in Settings. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
 
+### Separate web editions (v49)
+
+The existing Render service now serves three entry points from one shared core:
+
+- `/` — original universal Zilo web app; existing platform detection, appearance and storage keys remain.
+- `/ios` — iPhone/iPad web edition with a translucent, rounded interface, its own install name and wallpaper Shortcut integration. Open in Safari and use Share → Add to Home Screen.
+- `/android` — Android web edition with more solid, tonal surfaces and Material-inspired rounded controls, its own install name and wallpaper-derived colors. Open in Chrome and use Install app / Add to Home screen when offered. In Settings → Design & appearance → Match wallpaper select a wallpaper or screenshot; color extraction runs locally. Browsers cannot directly read the current Android wallpaper or the OS Monet palette; the native bridge remains unchanged.
+
+Both edition routes have distinct manifest IDs, start URLs and scopes, original Zilo icon assets in installable sizes, and a network-first service worker scoped to their edition. The cached app shell and previously stored feed state can open offline; new feed/article requests, OAuth, and Shortcut sync require the network and are never cached by the worker. Future releases should bump the cache version when necessary. OAuth returns to the edition that initiated the import, with the established callback URIs unchanged.
+
+The same scheme, host, port and browser storage profile share subscriptions, read state, saved articles, preferences and Shortcut credentials across paths. No new storage namespace or data migration is needed. This is not cloud sync: different devices, browsers, private windows and installed web apps using isolated storage may require the existing encrypted backup / restore. Avoid editing settings in multiple simultaneously open editions; reload before switching after a change. Switch editions in Settings → About Zilo. No additional Render service or environment variables are necessary.
+
+Regression: `node --test tests/*.test.cjs`; run `tests/pwa-editions.browser.cjs` with Playwright/Chromium installed. The fixture starts the actual HTTP service and tests all three routes, manifests and icons, OAuth return validation, same-origin storage, wallpaper upload, offline shell and API cache exclusion.
+
 ### Publisher-first reader and native editions (v48)
 
 - Google News entries retain their original article IDs and subscription URLs. When the feed or public intermediary page explicitly provides an article link on the expected publisher domain, the reader and share/original actions use it. Standard HTTP redirects still work. Ambiguous links, unrelated domains and Google wrapper artwork are not treated as an article. Opaque wrappers and access restrictions can still produce a labelled feed preview.

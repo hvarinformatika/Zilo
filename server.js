@@ -2,8 +2,26 @@
 // No dependencies. Needs Node 18+. Optional: set ACCESS_KEY to require a key.
 const http = require("http"), fs = require("fs"), path = require("path"), dns = require("dns").promises;
 const PORT = process.env.PORT || 3000, KEY = process.env.ACCESS_KEY || "";
-const PUB = __dirname, FILES = ["index.html", "feeds.opml", "icon.png", "vendor/readability-0.5.0.js", "vendor/dompurify-3.5.2.js"];
+const PUB = __dirname, FILES = ["index.html", "feeds.opml", "icon.png", "pwa-icon-192.png", "pwa-icon-512.png", "pwa-maskable-512.png", "pwa-worker.js", "vendor/readability-0.5.0.js", "vendor/dompurify-3.5.2.js"];
 const MIME = { ".html": "text/html; charset=utf-8", ".opml": "text/xml; charset=utf-8", ".js": "text/javascript", ".png": "image/png" };
+const WEB_EDITIONS = {ios:{name:"Zilo for iPhone",short:"Zilo iPhone",theme:"#F2F4F8"},android:{name:"Zilo for Android",short:"Zilo Android",theme:"#F2F4F8"}};
+function editionPath(edition){return Object.hasOwn(WEB_EDITIONS,edition)?"/"+edition:"/"}
+function editionManifest(edition){
+  const e=WEB_EDITIONS[edition],start=editionPath(edition);
+  return {id:start,name:e.name,short_name:e.short,description:"Your personal RSS reader",start_url:start,scope:start,display:"standalone",background_color:e.theme,theme_color:e.theme,icons:[
+    {src:"/pwa-icon-192.png",sizes:"192x192",type:"image/png",purpose:"any"},
+    {src:"/pwa-icon-512.png",sizes:"512x512",type:"image/png",purpose:"any"},
+    {src:"/pwa-maskable-512.png",sizes:"512x512",type:"image/png",purpose:"maskable"}
+  ]};
+}
+function editionHTML(data,edition){
+  const e=WEB_EDITIONS[edition];
+  return data.toString("utf8").replace('<html lang="en">','<html lang="en" data-edition="'+edition+'">')
+    .replace("<title>Zilo</title>","<title>"+e.name+"</title>")
+    .replace('name="application-name" content="Zilo"','name="application-name" content="'+e.short+'"')
+    .replace('name="apple-mobile-web-app-title" content="Zilo"','name="apple-mobile-web-app-title" content="'+e.short+'"')
+    .replace("</head>",'<link rel="manifest" href="/manifest-'+edition+'.webmanifest"></head>');
+}
 const cache = new Map();
 const MAX_BYTES=6*1024*1024, CACHE_BYTES=48*1024*1024;let cachedBytes=0;
 function cachePut(key,value){if(cache.has(key)){cachedBytes-=cache.get(key).bytes;cache.delete(key)}const bytes=Buffer.byteLength(value.body);cache.set(key,{...value,bytes,t:Date.now()});cachedBytes+=bytes;while(cache.size>600||cachedBytes>CACHE_BYTES){const old=cache.keys().next().value;cachedBytes-=cache.get(old).bytes;cache.delete(old)}}
@@ -301,7 +319,7 @@ http.createServer(async (req, res) => {
     if(KEY&&(req.headers["x-key"]||"").trim().toLowerCase()!==KEY.trim().toLowerCase())return json(res,401,{error:"Access key needed"});
     if(url.pathname==="/api/import/start"&&req.method==="POST"){
       const kind=url.searchParams.get("provider"),p=providers[kind];if(!Object.hasOwn(providers,kind)||!configured(p))return json(res,400,{error:"Provider not configured"});
-      try{const base=publicBase(req),redirect=base+`/auth/${kind}/callback`,state=nonce();prune(pendingAuth);pendingAuth.set(state,{kind,redirect,until:Date.now()+10*60e3});
+      try{const base=publicBase(req),redirect=base+`/auth/${kind}/callback`,state=nonce();prune(pendingAuth);pendingAuth.set(state,{kind,redirect,returnPath:editionPath(url.searchParams.get("edition")),until:Date.now()+10*60e3});
         const auth=p.auth+"?"+new URLSearchParams({client_id:p.id,redirect_uri:redirect,response_type:"code",scope:p.scope,state});
         return json(res,200,{url:auth},{"set-cookie":cookie("zulse_oauth",state,`/auth/${kind}/callback`,600,base.startsWith("https:"))});
       }catch(e){return json(res,400,{error:"Invalid public URL"})}
@@ -319,20 +337,23 @@ http.createServer(async (req, res) => {
   if(callback){
     const kind=callback[1],p=providers[kind],state=url.searchParams.get("state"),session=pendingAuth.get(state),held=cookies(req).zulse_oauth;
     if(!configured(p)||!state||held!==state||session?.kind!==kind||session.until<Date.now())return json(res,400,{error:"Sign-in expired. Return to Zilo and try again."});
-    pendingAuth.delete(state);const secure=session.redirect.startsWith("https:"),clear=cookie("zulse_oauth","",`/auth/${kind}/callback`,0,secure);
-    if(url.searchParams.has("error")||!url.searchParams.get("code")){res.writeHead(303,{location:"/#import=denied","set-cookie":clear});return res.end()}
+    pendingAuth.delete(state);const returnPath=editionPath(String(session.returnPath||"/").slice(1)),secure=session.redirect.startsWith("https:"),clear=cookie("zulse_oauth","",`/auth/${kind}/callback`,0,secure);
+    if(url.searchParams.has("error")||!url.searchParams.get("code")){res.writeHead(303,{location:returnPath+"#import=denied","set-cookie":clear});return res.end()}
     try{
       const j=await providerJSON(p.token,"",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({code:url.searchParams.get("code"),client_id:p.id,client_secret:p.secret,redirect_uri:session.redirect,grant_type:"authorization_code"})});
       if(!j.access_token)throw Error("no token");const list=await getSubscriptions(kind,j.access_token),ticket=nonce();prune(imports);imports.set(ticket,{list,provider:kind==="feedly"?"Feedly":"Inoreader",secure,until:Date.now()+5*60e3});
-      res.writeHead(303,{location:"/#import=ready","cache-control":"no-store","set-cookie":[clear,cookie("zulse_import",ticket,"/api/import/result",300,secure)]});return res.end();
-    }catch(e){res.writeHead(303,{location:"/#import=error","cache-control":"no-store","set-cookie":clear});return res.end()}
+      res.writeHead(303,{location:returnPath+"#import=ready","cache-control":"no-store","set-cookie":[clear,cookie("zulse_import",ticket,"/api/import/result",300,secure)]});return res.end();
+    }catch(e){res.writeHead(303,{location:returnPath+"#import=error","cache-control":"no-store","set-cookie":clear});return res.end()}
   }
-  const name = url.pathname === "/" ? "index.html" : url.pathname.slice(1);
+  const edition=/^\/(ios|android)\/?$/.exec(url.pathname)?.[1];
+  const manifest=/^\/manifest-(ios|android)\.webmanifest$/.exec(url.pathname)?.[1];
+  if(manifest){res.writeHead(200,{"content-type":"application/manifest+json; charset=utf-8","cache-control":"no-cache"});return res.end(JSON.stringify(editionManifest(manifest)))}
+  const name = url.pathname === "/" || edition ? "index.html" : url.pathname.slice(1);
   if (!FILES.includes(name)) { res.writeHead(404); return res.end("Not found"); }
   const p = path.join(PUB, name);
   fs.readFile(p, (err, data) => {
     if (err) { res.writeHead(404); return res.end("Not found"); }
-    res.writeHead(200, { "content-type": MIME[path.extname(p)] || "application/octet-stream", "cache-control": "no-cache" }); res.end(data);
+    res.writeHead(200, { "content-type": MIME[path.extname(p)] || "application/octet-stream", "cache-control": "no-cache" }); res.end(edition?editionHTML(data,edition):data);
   });
 }).listen(PORT, () => console.log("Zilo running on port " + PORT));
 
