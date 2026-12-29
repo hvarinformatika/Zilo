@@ -4,6 +4,14 @@ Formerly Zulse. **v27** changes the app’s display name, install title, package
 
 A mobile-friendly news reader with a publisher-led editorial reading view. Zilo loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Supported third-party media loads near the viewport by default; switch to tap-to-load in Settings. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
 
+### Stable reader opening and faster live refresh (v52)
+
+- Open the reader shell and headline immediately, then reveal a single normalized article or explicitly labelled feed fallback. Reader typeface is selected once at open; cover geometry is determined before reveal and is not changed by a late image load. Empty social-share menus are removed without affecting ordinary editorial lists.
+- RSS refresh uses up to ten concurrent workers, prioritizes the selected topic, publishes completed feeds in short batches instead of waiting for the slowest publisher, keeps previous stories on failure, and avoids redrawing an unchanged list. Cached feed state opens immediately after initialization; the app checks on launch, on returning to the foreground, on reconnection, and every two minutes while active.
+- The server keeps a separate size-limited RSS cache; conditionally validates documents using publisher ETag/Last-Modified headers, coalesces duplicate upstream requests, and warms recently requested public catalog/starter feeds for up to 24 hours while the process remains awake. Custom/private feeds are fetched on demand only. iOS PWA suspension and sleeping/restarting Render services prevent a guarantee of always-current background data; no additional service or credentials are required.
+- Existing manual and source-specific refresh, read cutoffs, saved stories, Page/Magazine modes, themes, wallpaper Shortcut, and all three web routes are retained. The PWA shell cache is bumped to v52.
+- Regression: `node --test tests/*.test.cjs`; the new `tests/reader-refresh.browser.cjs` uses delayed fixture responses to check progressive feeds, stable headline and cover geometry, and the absence of a preview flash.
+
 ### Cleaner topic/source management and Sports Illustrated artwork (v50)
 
 - The exact Minute Media Google Discover CTA asset (`assets.minutemediacdn.com/platform/google_discover_icon.svg`) and narrowly scoped icon/badge filename variants are rejected from reader text, RSS, metadata, thumbnails and cached story images. Standalone preferred-source prompts are removed without discarding adjacent article text or real photography. The exact asset was identified on a public Sports Illustrated article; the regression uses synthetic article prose and that URL rather than depending on a live publisher request.

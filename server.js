@@ -33,12 +33,14 @@ async function check(u) {
   const r = await dns.lookup(x.hostname, { all: true });
   if (r.some(a => isPrivate(a.address))) throw new Error("blocked");
 }
-async function get(u, hops = 0) {
+async function get(u, hops = 0, previous = null) {
   await check(u);
-  const r = await fetch(u, { redirect: "manual", signal: AbortSignal.timeout(10000),
-    headers: { "user-agent": "Mozilla/5.0 (compatible; Zulse/1.0)", accept: "text/html, application/xhtml+xml, application/rss+xml, application/atom+xml, application/xml, text/xml, */*;q=0.5" } });
+  const headers={ "user-agent": "Mozilla/5.0 (compatible; Zulse/1.0)", accept: "text/html, application/xhtml+xml, application/rss+xml, application/atom+xml, application/xml, text/xml, */*;q=0.5" };
+  if(previous?.finalURL===u){if(previous.etag)headers["if-none-match"]=previous.etag;if(previous.modified)headers["if-modified-since"]=previous.modified}
+  const r = await fetch(u, { redirect: "manual", signal: AbortSignal.timeout(10000), headers });
+  if(r.status===304&&previous?.finalURL===u){await r.body?.cancel();return previous}
   const loc = r.headers.get("location");
-  if (r.status >= 300 && r.status < 400 && loc && hops < 5) { await r.body?.cancel(); return get(new URL(loc, u).href, hops + 1); }
+  if (r.status >= 300 && r.status < 400 && loc && hops < 5) { await r.body?.cancel(); return get(new URL(loc, u).href, hops + 1, previous); }
   if (!r.ok) { await r.body?.cancel(); throw Object.assign(new Error("upstream status " + r.status),{upstreamStatus:r.status}); }
   // Limit decompressed bytes while streaming, not after buffering the entire
   // response. Some legitimate article pages exceed the old 3 MB limit.
@@ -57,7 +59,51 @@ async function get(u, hops = 0) {
   const xfo=(r.headers.get("x-frame-options")||"").trim(),csp=r.headers.get("content-security-policy")||"";
   const ancestors=[...csp.matchAll(/(?:^|[;,])\s*frame-ancestors\s+([^;,]+)/gi)];
   const framePolicy=xfo||ancestors.some(m=>m[1].trim()!=="*")?"blocked":"allowed";
-  return {body:text,finalURL:r.url||u,framePolicy};
+  return {body:text,finalURL:r.url||u,framePolicy,etag:r.headers.get("etag")||"",modified:r.headers.get("last-modified")||""};
+}
+
+// A separate bounded feed cache keeps frequently checked RSS documents hot
+// even when a phone's PWA is suspended. Only explicitly catalogued public
+// URLs are eligible for background polling, never custom/private feeds.
+const FEED_TTL=3*60e3, FEED_RETRY=2*60e3, FEED_ACTIVE=24*60*60e3;
+const feedCache=new Map(), feedInFlight=new Map(), warmFeeds=new Map();let feedBytes=0, warming=0;
+const canonicalPublicURL=raw=>{try{const u=new URL(raw.replace(/&amp;/g,"&"));return /^https?:$/.test(u.protocol)&&!u.username&&!u.password?u.href:""}catch{return ""}};
+const publicFeeds=new Set();
+for(const m of fs.readFileSync(path.join(PUB,"feeds.opml"),"utf8").matchAll(/xmlUrl="([^"]+)"/g)){const u=canonicalPublicURL(m[1]);if(u)publicFeeds.add(u)}
+const catalog=fs.readFileSync(path.join(PUB,"index.html"),"utf8").split("const CAT=[")[1]?.split("];")[0]||"";
+for(const m of catalog.matchAll(/\["[^"]*","[^"]*","(https?:[^"]+)"\]/g)){const u=canonicalPublicURL(m[1]);if(u)publicFeeds.add(u)}
+function isFeedDocument(body){return /<(?:rss\b|(?:[\w.-]+:)?feed\b|rdf:RDF\b)/i.test(body.slice(0,2000))}
+function feedPut(key,value){
+  if(feedCache.has(key)){feedBytes-=feedCache.get(key).bytes;feedCache.delete(key)}
+  const bytes=Buffer.byteLength(value.body);feedCache.set(key,{...value,bytes,t:Date.now()});feedBytes+=bytes;
+  while(feedCache.size>180||feedBytes>24*1024*1024){const old=feedCache.keys().next().value;feedBytes-=feedCache.get(old).bytes;feedCache.delete(old)}
+}
+function noteWarmFeed(target){
+  if(!publicFeeds.has(target))return;
+  const previous=warmFeeds.get(target),now=Date.now();warmFeeds.delete(target);warmFeeds.set(target,{seen:now,attempt:previous?.attempt||now});
+  while(warmFeeds.size>128)warmFeeds.delete(warmFeeds.keys().next().value)
+}
+async function cachedFeed(target,fresh=false,background=false){
+  const hit=feedCache.get(target),active=warmFeeds.get(target);
+  if(!background&&active)noteWarmFeed(target);
+  if(!fresh&&hit&&Date.now()-hit.t<FEED_TTL)return hit;
+  if(feedInFlight.has(target))return feedInFlight.get(target);
+  if(warmFeeds.has(target))warmFeeds.get(target).attempt=Date.now();
+  const task=(async()=>{const value=await get(target,0,hit);
+    // Keep an HTML error page from becoming a long-lived RSS cache entry.
+    if(isFeedDocument(value.body)){feedPut(target,value);if(!background)noteWarmFeed(target)}
+    return value;
+  })().finally(()=>feedInFlight.delete(target));
+  feedInFlight.set(target,task);return task
+}
+function warmTick(){
+  const now=Date.now();
+  for(const [target,info] of warmFeeds){
+    if(now-info.seen>FEED_ACTIVE){warmFeeds.delete(target);continue}
+    if(warming>=8)break;
+    if(feedInFlight.has(target)||now-info.attempt<FEED_RETRY||now-(feedCache.get(target)?.t||0)<FEED_RETRY)continue;
+    info.attempt=now;warming++;cachedFeed(target,true,true).catch(()=>{}).finally(()=>warming--);
+  }
 }
 
 // Do not forward upstream authorization status as our own access-key 401.
@@ -309,7 +355,8 @@ http.createServer(async (req, res) => {
     const hit = cache.get(target);
     try {
       let value;
-      if (url.searchParams.get("fresh")!=="1" && hit && Date.now() - hit.t < 5 * 60e3) value = hit;
+      if(url.searchParams.get("kind")==="feed")value=await cachedFeed(target,url.searchParams.get("fresh")==="1");
+      else if (url.searchParams.get("fresh")!=="1" && hit && Date.now() - hit.t < 5 * 60e3) value = hit;
       else { value=await get(target);cachePut(target,value); }
       res.writeHead(200, { "content-type": "text/plain; charset=utf-8", "x-zulse-url":encodeURIComponent(value.finalURL),"x-zilo-frame":value.framePolicy||"unknown","cache-control":"no-store" }); return res.end(value.body);
     } catch (e) { res.writeHead(502,{"x-zilo-fetch-error":fetchFailure(e),"cache-control":"no-store"}); return res.end("fetch failed"); }
@@ -356,4 +403,4 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { "content-type": MIME[path.extname(p)] || "application/octet-stream", "cache-control": "no-cache" }); res.end(edition?editionHTML(data,edition):data);
   });
 }).listen(PORT, () => console.log("Zilo running on port " + PORT));
-
+if(typeof setInterval==="function")setInterval(warmTick,10000).unref();
