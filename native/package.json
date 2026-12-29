@@ -5,14 +5,20 @@
   "scripts": {
     "prepare:android": "node prepare-android.cjs",
     "open:android": "cap open android",
-    "build:android": "cd android && ./gradlew assembleDebug"
+    "build:android": "cd android && ./gradlew assembleDebug",
+    "prepare:ios": "node prepare-ios.cjs",
+    "open:ios": "cap open ios",
+    "sync:ios": "cap sync ios"
   },
   "dependencies": {
     "@capacitor/core": "^7.0.0",
-    "@capacitor/android": "^7.0.0"
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/ios": "^7.0.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.0.0"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }

@@ -4,6 +4,12 @@ Formerly Zulse. **v27** changes the app’s display name, install title, package
 
 A mobile-friendly news reader with a publisher-led editorial reading view. Zilo loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Supported third-party media loads near the viewport by default; switch to tap-to-load in Settings. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
 
+### Publisher-first reader and native editions (v48)
+
+- Google News entries retain their original article IDs and subscription URLs. When the feed or public intermediary page explicitly provides an article link on the expected publisher domain, the reader and share/original actions use it. Standard HTTP redirects still work. Ambiguous links, unrelated domains and Google wrapper artwork are not treated as an article. Opaque wrappers and access restrictions can still produce a labelled feed preview.
+- Discover offers AP politics and world search feeds (via Google News), BBC World, BBC Business, PBS NewsHour, and three NASA science feeds. They are optional subscriptions, not silently added to existing libraries. The new endpoints are marked not verified in the live audit.
+- Separate Android and iOS Capacitor development projects share the website core. Monet is Android-only; the iOS wallpaper Shortcut remains available. The [native instructions](native/README.md) describe SDK and signing requirements. Neither signed binaries nor production bundling are included.
+
 ### Platform-specific settings and article reading (v47)
 
 - Eight dedicated settings categories replace the long settings sheet. Appearance includes theme, wallpaper palette, and color personality. Layout, article reader, feed behavior, subscriptions, account imports, and data management are separate.

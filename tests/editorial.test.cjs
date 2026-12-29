@@ -9,7 +9,7 @@ assert.equal(eq('/one/feature-portrait.jpg','/two/different-portrait.jpg'),false
 assert.match(html,/#hd\{position:sticky/);assert.doesNotMatch(html,/(?:^|\n)header\{/);
 assert.match(html,/:is\(#body,\.reader-old-body\)\{display:flow-root/);assert.match(html,/FORBID_ATTR:\["style","class","id","width","height","align"/);
 assert.match(html,/ALLOW_DATA_ATTR:false/);assert.match(html,/role"\)==="presentation"/);assert.match(html,/privateFlag\(o.isAccessibleForFree\)/);
-assert.match(html,/articleHTML\(a.link,fresh\)/);
+assert.match(html,/articleHTML\(a.link,fresh,a\)/);
 vm.runInContext(js.match(/const safeURL=.*?;\n/)[0],context);
 vm.runInContext(js.slice(js.indexOf('function embedInfo('),js.indexOf('function mediaLink(')),context);
 assert.match(vm.runInContext('embedInfo("https://www.youtube.com/watch?v=uc0qjGA3PpY").src',context),/youtube-nocookie\.com/);
