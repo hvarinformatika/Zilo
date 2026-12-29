@@ -4,6 +4,14 @@ Formerly Zulse. **v27** changes the app’s display name, install title, package
 
 A mobile-friendly news reader with a publisher-led editorial reading view. Zilo loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Supported third-party media loads near the viewport by default; switch to tap-to-load in Settings. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
 
+### Platform-specific settings and article reading (v47)
+
+- Eight dedicated settings categories replace the long settings sheet. Appearance includes theme, wallpaper palette, and color personality. Layout, article reader, feed behavior, subscriptions, account imports, and data management are separate.
+- iPhone/iPad and desktop web preserve Wallpaper Shortcut sync. Android browser installations get custom palettes; native Android 12+ uses actual Material You system tones with an optional custom override. The saved custom palette and existing Shortcut credentials are not overwritten by native colors.
+- Existing storage keys and backup schema remain compatible. Older backups default to the new system-color preference; existing read mode, sources, saved articles, and per-layout sorting are preserved.
+- The article text reader (not the Magazine feed layout) uses calmer publisher attribution, stronger headline hierarchy, improved text spacing and image captions. Google News wrapper navigation and known branding URLs are rejected as editorial content; when no genuine photo is available, the story stays text-only rather than substituting a logo. Actual publisher access restrictions are unchanged.
+- See [Android preview build and limitations](native/README.md). Run `node --test tests/*.test.cjs` and the Playwright `tests/platform-settings.browser.cjs` regression with Chromium installed.
+
 ### All built-in sources: address and reader audit (v46)
 
 - Checked all 225 distinct feed addresses in the v45 catalog and bundled OPML, and 385 distinct linked article requests. Replayed 348 HTML responses in Chromium. See [the detailed report](docs/reader-audit-v46.md) and [per-feed results](docs/source-audit-v46.csv).

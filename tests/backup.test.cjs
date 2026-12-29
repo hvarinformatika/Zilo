@@ -31,9 +31,10 @@ class Storage{
  c.broken={...envelope,rounds:1e10};await assert.rejects(run('openBackup(broken,"backup-password")'),/not a supported/);
  c.location.origin='https://different.test';await assert.rejects(run('openBackup(envelope,"backup-password")'),/different Zilo address/);c.location.origin=origin;
  assert.throws(()=>run('backupJSON(\'{"__proto__":{}}\')'),/Invalid backup/);
- c.legacy={...restored,profile:{...restored.profile}};delete c.legacy.profile.sortModes;delete c.legacy.profile.savedSort;
+ c.legacy={...restored,profile:{...restored.profile}};delete c.legacy.profile.sortModes;delete c.legacy.profile.savedSort;delete c.legacy.profile.androidColors;
  assert.deepEqual(JSON.parse(JSON.stringify(run('validateBackup(legacy).profile.sortModes'))),{modern:"recommended",magazine:"recommended",mosaic:"recommended"});
  assert.equal(run('validateBackup(legacy).profile.savedSort'),'saved-new');
+ assert.equal(run('validateBackup(legacy).profile.androidColors'),'system');
  c.bad={...restored,profile:{...restored.profile,sortModes:{modern:"broken"}}};assert.throws(()=>run('validateBackup(bad)'),/invalid or incomplete/);
  c.bad={...restored,profile:{...restored.profile,subs:[{name:'bad',folder:'News',url:'javascript:alert(1)'}]}};assert.throws(()=>run('validateBackup(bad)'),/invalid or incomplete/);
  const initial={'zulse':'old-profile','zulse-key':'old-key','zulse-read-mode':'hide','zulse-items':'old-items','zulse-thumbs':'old-thumbs',other:'untouched'};

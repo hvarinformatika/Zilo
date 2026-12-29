@@ -46,12 +46,13 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:ass
  await page.locator('#rd [data-x]').tap();await page.waitForTimeout(550);assert.equal(await page.evaluate(()=>RD.classList.contains('open')),false);
  assert.equal(await page.evaluate(()=>S.rd),'dim');
  // Sorting controls are real per-layout settings and survive a reload.
- await page.locator('#hd [data-set]').click();await page.locator('[data-story-sort="latest"]').click();
+ const section=async key=>{await page.locator("[data-settings-home]").first().click();await page.locator('[data-settings-section="'+key+'"]').click()};
+ await page.locator('#hd [data-set]').click();await page.locator('[data-settings-section="feeds"]').click();await page.locator('[data-story-sort="latest"]').click();
  assert.equal(await page.evaluate(()=>storySortMode()),'latest');
- await page.locator('[data-layout-choice="modern"]').click();
+ await section("layout");await page.locator('[data-layout-choice="modern"]').click();await section("feeds");
  assert.equal(await page.locator('[data-story-sort="recommended"]').getAttribute('aria-pressed'),'true');
  await page.locator('[data-story-sort="balanced"]').click();
- await page.locator('[data-layout-choice="mosaic"]').click();
+ await section("layout");await page.locator('[data-layout-choice="mosaic"]').click();await section("feeds");
  assert.equal(await page.locator('[data-story-sort="recommended"]').getAttribute('aria-pressed'),'true');
  await page.locator('[data-story-sort="balanced"]').click();
  await page.locator('#set .sheet-close').click();await page.locator('[data-mosaic-today]').click();
@@ -59,7 +60,7 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:ass
  await page.reload();await page.waitForFunction(()=>LOADED&&!LP);
  assert.deepEqual(await page.evaluate(()=>S.sortModes),{modern:'balanced',magazine:'latest',mosaic:'balanced'});
  assert.equal(await page.evaluate(()=>S.rd),'dim');
- await page.locator('#hd [data-set]').click();await page.locator('[data-layout-choice="magazine"]').click();
+ await page.locator('#hd [data-set]').click();await page.locator('[data-settings-section="layout"]').click();await page.locator('[data-layout-choice="magazine"]').click();await section("feeds");
  assert.equal(await page.locator('[data-story-sort="latest"]').getAttribute('aria-pressed'),'true');
  await page.locator('#set .sheet-close').click();await tapTopic('All');
  assert.equal(await page.locator('.mag-page .mag-card .row').evaluateAll(nodes=>{const dates=nodes.map(n=>REG[n.dataset.o].ts);return dates.every((t,i)=>!i||t<=dates[i-1])}),true);
