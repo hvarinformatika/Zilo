@@ -378,7 +378,15 @@ existing POST integration:
    wallpaper URL, original image URL or six-character ID variable from that run.
 6. Run your Shortcut and open Zilo; or use **Check now** on the sync screen.
    The app checks upon opening, returning to the foreground and about once
-   per minute while active. It defers changes during article reading or scrolling.
+   every 15 seconds while active. It also checks on focus, page restoration,
+   reconnecting to the network, and closing settings. It defers changes during
+   article reading or active scrolling. Check now reapplies the latest palette,
+   even if it was previously received. The sync screen reports connection
+   status separately from the last applied timestamp. If the Shortcut succeeds
+   but the app reports no palette, expand Advanced setup, paste the existing
+   Shortcut's X-Zulse-Palette-Key into Reconnect, and reconnect without
+   regenerating the code. A mismatched or empty channel does not replace the
+   current connection.
 
 A Shortcut that already extracts colors can instead send a JSON body like
 `{"colors":["#316556","#c8dce2"]}`, without a provider request. Up to five

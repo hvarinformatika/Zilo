@@ -1,0 +1,41 @@
+const assert=require("node:assert/strict"),net=require("node:net"),{spawn}=require("node:child_process"),{chromium}=require("playwright"),crypto=require("node:crypto");
+(async()=>{
+ const listener=net.createServer();await new Promise(r=>listener.listen(0,"127.0.0.1",r));const port=listener.address().port;await new Promise(r=>listener.close(r));
+ const origin="http://127.0.0.1:"+port,server=spawn(process.execPath,["server.js"],{env:{...process.env,PORT:String(port),ACCESS_KEY:"fixture"},stdio:["ignore","pipe","inherit"]});
+ const wrong=crypto.randomBytes(32).toString("hex"),right=crypto.randomBytes(32).toString("hex"),empty=crypto.randomBytes(32).toString("hex");
+ const post=async(code,colors)=>{const response=await fetch(origin+"/api/palette/sync",{method:"POST",headers:{"x-key":"fixture","x-zulse-palette-key":code,"content-type":"application/json"},body:JSON.stringify({colors})});assert.equal(response.status,200);return (await response.json()).update};
+ let browser;
+ try{
+  await new Promise((resolve,reject)=>{server.stdout.once("data",resolve);server.once("exit",()=>reject(Error("server exited")))});
+  const first=await post(right,["#bd2450","#f1b6c8"]);
+  browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:["--no-sandbox","--disable-dev-shm-usage"]});
+  const context=await browser.newContext({viewport:{width:393,height:852},isMobile:true,hasTouch:true,colorScheme:"light",userAgent:"Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1"});
+  await context.addInitScript(({wrong})=>{if(!localStorage.getItem("zulse"))localStorage.setItem("zulse",JSON.stringify({setup:1,layout:"modern",libraryVersion:1,feedMigration:3,subs:[],topics:[],paletteSyncCode:wrong,paletteSyncEnabled:true,rd:"dim",saved:{fixture:{id:"fixture",t:"Saved fixture",link:"https://example.test/fixture"}},read:{fixture:1}}));localStorage.setItem("zulse-key","fixture")},{wrong});
+  await context.route("https://**/*",r=>r.abort());
+  const page=await context.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));
+  await page.goto(origin+"/ios");await page.waitForFunction(()=>typeof S!=="undefined"&&typeof settingsSection!=="undefined");await page.evaluate(()=>showShortcutSettings());
+  await page.locator("[data-palette-check]").click();await page.waitForFunction(()=>document.querySelector("#paletteSyncStatus")?.textContent.includes("No palette received"));
+  assert.equal(await page.evaluate(()=>S.paletteSyncCode),wrong);
+  await page.locator(".shortcut-advanced summary").click();await page.locator("#paletteExistingCode").fill(empty);await page.locator("[data-palette-reconnect]").click();
+  await page.waitForFunction(()=>document.querySelector("#paletteSyncStatus")?.textContent.includes("No palette for that code"));assert.equal(await page.evaluate(()=>S.paletteSyncCode),wrong);
+  await page.locator("#paletteExistingCode").fill(right);await page.locator("[data-palette-reconnect]").click();await page.waitForFunction(rev=>S.paletteSyncRevision===rev,first.revision);
+  assert.equal(await page.evaluate(()=>S.paletteSyncCode),right);
+  let current=await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue("--acc"));
+  await page.evaluate(()=>{S.seed={h:230,c:.2,l:.6};S.hue=230;S.w=0;S.colorOrigin="preset";theme();persist()});
+  assert.notEqual(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue("--acc")),current);
+  await page.locator("[data-palette-check]").click();await page.waitForFunction(()=>S.colorOrigin==="wallpaper");
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue("--acc")),current);
+  await new Promise(r=>setTimeout(r,2100));
+  const second=await post(right,["#216fa1","#80bfdb"]);
+  await page.evaluate(()=>window.dispatchEvent(new Event("pageshow")));await page.waitForFunction(rev=>S.paletteSyncRevision===rev,second.revision);
+  assert.notEqual(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue("--acc")),current);
+  assert.match(await page.locator("#paletteSyncStatus").innerText(),/applied/);
+  assert.equal(await page.evaluate(()=>S.saved.fixture.t),"Saved fixture");assert.equal(await page.evaluate(()=>S.read.fixture),1);
+  await page.evaluate(()=>navigator.serviceWorker.ready);await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  const keys=await page.evaluate(async()=>{const out=[];for(const k of await caches.keys())out.push(...(await (await caches.open(k)).keys()).map(r=>new URL(r.url).pathname));return out});
+  assert.ok(!keys.some(k=>k.startsWith("/api/")));
+  await page.reload();await page.waitForFunction(rev=>S.paletteSyncRevision===rev,second.revision);assert.equal(await page.evaluate(()=>S.paletteSyncCode),right);
+  assert.deepEqual(errors,[]);await context.close();
+  console.log("PASS: real POST/GET, mismatch diagnostic, verified reconnect, same-revision reapplication, pageshow auto-sync, dynamic CSS, persistence and service-worker API exclusion");
+ }finally{if(browser)await browser.close();server.kill()}
+})().catch(e=>{console.error(e);process.exit(1)});

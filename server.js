@@ -149,7 +149,7 @@ function wallpaperRecord(data,onlyGeneral=false){
   return {...wallSource(id),colors};
 }
 function channelKey(req){
-  const token=req.headers["x-zulse-palette-key"];
+  const token=typeof req.headers["x-zulse-palette-key"]==="string"?req.headers["x-zulse-palette-key"].trim():"";
   if(typeof token!=="string"||!(/^[a-f0-9]{64}$/i).test(token))return "";
   return crypto.createHash("sha256").update(token.toLowerCase()).digest("hex");
 }
@@ -271,7 +271,7 @@ async function handlePalette(req,res,url){
   if(url.pathname!=="/api/palette/sync")return json(res,404,{error:"Not found"});
   const channel=channelKey(req);if(!channel)return json(res,400,{error:"A valid Zilo palette sync code is required."});
   trimPaletteMap(paletteUpdates,PALETTE_TTL,500);
-  if(req.method==="GET")return json(res,200,{update:paletteUpdates.get(channel)||null});
+  if(req.method==="GET")return json(res,200,{update:paletteUpdates.get(channel)||null},{"vary":"X-Zulse-Palette-Key, X-Key"});
   if(req.method==="DELETE"){paletteUpdates.delete(channel);savePaletteFile();return json(res,200,{ok:true})}
   if(req.method!=="POST")return json(res,405,{error:"Use GET, POST or DELETE"});
   try{

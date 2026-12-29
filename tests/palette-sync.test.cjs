@@ -38,6 +38,9 @@ const run=async()=>{
   assert.equal((await invoke(sync,'POST',{wallpaper:'https://evil.example/w/abc123'})).status,400);assert.equal(requests.length,1);
   const sent=await invoke(sync,'POST',{'wallpaper ':'https://w.wallhaven.cc/full/ab/wallhaven-abc123.jpg'});
   assert.equal(sent.status,200);assert.equal(sent.body.update.id,'abc123');assert.equal(requests[1].pathname,'/api/v1/w/abc123');
+  const read=await invoke(sync+'?_='+Date.now(),'GET',undefined,{...headers,'x-zulse-palette-key':' '+code.toUpperCase()+' '});
+  assert.equal(read.body.update.revision,sent.body.update.revision);
+  assert.equal(read.headers['cache-control'],'no-store');assert.match(read.headers.vary,/X-Zulse-Palette-Key/);
   assert.equal((await invoke(sync)).body.update.revision,sent.body.update.revision);
   assert.equal((await invoke(sync,'GET',undefined,{'x-key':'test','x-zulse-palette-key':other})).body.update,null);
   assert.equal((await invoke(sync,'POST',{wallpaper:'abc123'})).body.update.revision,sent.body.update.revision);
