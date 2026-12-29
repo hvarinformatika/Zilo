@@ -4,6 +4,13 @@ Formerly Zulse. **v27** changes the app’s display name, install title, package
 
 A mobile-friendly news reader with a publisher-led editorial reading view. Zilo loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Supported third-party media loads near the viewport by default; switch to tap-to-load in Settings. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
 
+### Cleaner topic/source management and Sports Illustrated artwork (v50)
+
+- The exact Minute Media Google Discover CTA asset (`assets.minutemediacdn.com/platform/google_discover_icon.svg`) and narrowly scoped icon/badge filename variants are rejected from reader text, RSS, metadata, thumbnails and cached story images. Standalone preferred-source prompts are removed without discarding adjacent article text or real photography. The exact asset was identified on a public Sports Illustrated article; the regression uses synthetic article prose and that URL rather than depending on a live publisher request.
+- Settings → Sources & topics, Modern Sources, Magazine Sections and Mosaic My sources all use the same library organizer. Counts, search, clearly labelled edit and add actions, visible reorder mode with up/down buttons, drag handles and existing swipe/hold editing are available. Mosaic also has a direct Manage button for every topic. Feed health and OPML export remain available under Subscription tools.
+- Discover offers category and destination topic selectors, source search and website/RSS lookup; import/export/starter collection controls are grouped together. Existing subscriptions, topic/feed order, saved stories, read history and platform-specific settings remain in the shared storage namespace.
+- The PWA shell cache version has been advanced to v50. Tests: `node --test tests/*.test.cjs` plus `tests/library-organizer.browser.cjs` and the existing browser suites.
+
 ### Separate web editions (v49)
 
 The existing Render service now serves three entry points from one shared core:

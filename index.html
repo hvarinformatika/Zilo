@@ -722,6 +722,42 @@ html[data-edition="android"] #set.side-menu .sheet-frame{border-radius:0 24px 24
 html[data-edition="android"] .sg{border-radius:99px;min-height:44px}
 html[data-edition="android"] .done{border-radius:24px}
 @media(prefers-reduced-transparency:reduce){html[data-edition="ios"] #nav.glass,html[data-edition="ios"] #rd .tb.glass{background:var(--s);backdrop-filter:none;-webkit-backdrop-filter:none}}
+
+/* v50 — one consistent library organizer across all layouts and editions. */
+.library-organizer .organizer-title,.discover-sheet .organizer-title{font-size:25px;margin-bottom:3px}
+.library-summary{font-size:13px;color:var(--mute);margin:0 0 14px}
+.library-actions{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.library-actions button{flex:1;min-height:44px;padding:8px 12px;border-radius:15px;background:var(--acc);color:var(--onacc);font-weight:750;font-size:13px;text-align:center}
+.library-actions button.secondary{background:var(--s);color:var(--ink);border:1px solid var(--line)}
+.library-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:9px 0}
+.library-heading b{margin:0;font-size:15px}
+.library-heading button{font-size:13px;font-weight:750;color:var(--ac);padding:8px;min-height:40px}
+.library-search{width:100%;min-height:44px;border:1px solid var(--line);border-radius:14px;background:var(--s);color:var(--ink);font:500 16px system-ui;padding:9px 12px}
+.library-organizer .organizer-list{gap:4px}
+.library-organizer .organizer-row[hidden]{display:none}
+.library-organizer .organizer-row{border-radius:15px}
+.library-organizer .organizer-face{min-height:60px;padding:4px 8px 4px 12px}
+.library-organizer .organizer-label i{width:11px;height:11px}
+.library-organizer .organizer-label small{margin-top:3px;font-size:12px}
+.library-organizer .organizer-more{color:var(--ac);font-size:13px;min-width:44px}
+.library-organizer .organizer-grip{min-width:40px}
+.library-organizer.is-filtering .organizer-grip{visibility:hidden}
+.library-organizer .organizer-help{margin:7px 0 10px}
+.library-move{display:flex;gap:2px;flex:none}
+.library-move button{display:grid;place-items:center;min-height:44px;min-width:34px;border-radius:10px;background:var(--acc);color:var(--onacc);font-size:19px}
+.library-move button:disabled{opacity:.3}
+.library-tools{margin:16px 0 12px;border:1px solid var(--line);border-radius:13px;background:var(--s);padding:0 12px}
+.library-tools summary{cursor:pointer;min-height:44px;padding:12px 0;font-weight:700;color:var(--ink)}
+.library-tools .act{margin:5px 0 9px}
+.library-empty-result{font-size:13px;color:var(--mute);padding:12px 0;text-align:center}
+.discover-filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.discover-filters label{flex:1;min-width:125px;margin:0}
+.discover-sheet .ch{margin-top:14px}
+.discover-sheet .cr{min-height:48px}
+.library-entry-actions{display:flex;gap:8px;flex-wrap:wrap;padding:6px 16px 12px}
+.library-entry-actions .chip{flex:1;text-align:center;min-height:44px}
+.directory-group h3{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.directory-group h3 button{color:var(--ac);font-size:12px;font-weight:750;min-height:40px;padding:0 4px}
 </style></head><body>
 <header id="hd"><button class="ib glass" id="magazineSectionsButton" data-mag-sections aria-label="Magazine sections" aria-expanded="false" hidden><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h10M4 19h16"/></svg><span>Sections</span></button><span id="ht">Today</span><div class="hb"><button class="ib glass" id="sourceDirectoryButton" data-source-directory aria-label="Source directory" hidden><svg viewBox="0 0 24 24"><path d="M9 5h11M9 12h11M9 19h11"/><circle cx="4" cy="5" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="19" r="1"/></svg></button><button class="ib glass" data-set aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div></header>
 <main id="main"></main>
@@ -1186,6 +1222,10 @@ function photoCandidate(raw,base){
   // context, while retaining normal Google-hosted photography on other sites.
   const googleHosted=/(?:^|\.)(?:googleusercontent\.com|gstatic\.com|google\.[a-z.]+)$/.test(host);
   if(googleNewsPage(u)||googleNewsPage(base)&&googleHosted)return "";
+  // Minute Media (Sports Illustrated and other publishers) inserts a Google
+  // Discover CTA SVG between real article paragraphs, sometimes unlabelled.
+  if(/(?:^|\.)minutemediacdn\.com$/.test(host)&&/\/(?:google[_-]discover[_-]icon|google[_-]preferred[_-]source(?:[_-]icon)?)(?:\.[a-z0-9]+)?$/i.test(path))return "";
+  if(/(?:^|\/)(?:google[_-]discover[_-](?:icon|badge|button)|google[_-]preferred[_-]source[_-](?:icon|badge|button))\.(?:svg|png|webp|gif)$/i.test(path))return "";
   if(/(?:^|\.)gstatic\.com$/.test(host)&&/\/(?:news|products?)(?:\/|$)|\/images\/icons\//i.test(path))return "";
   if(/(?:^|[\/_.-])(?:google[ _-]*news|googlenews|news[-_]google|google[-_]follow|follow[-_]google)(?:[._/\s-]|$)/i.test(path)&&!/\/\d{4}\/\d{2}\//.test(path))return "";
   // Verified editorial photography may depict a company's logo; accept these
@@ -1204,13 +1244,21 @@ function publisherPromotion(raw,label="",base){
 }
 function promoImage(el,base){
   const a=el.closest?.("a"),label=[el.getAttribute("alt"),el.getAttribute("title"),el.getAttribute("class")].filter(Boolean).join(" ");
-  return !!(a&&publisherPromotion(a.getAttribute("href"),a.textContent,base)||/\b(?:logo|avatar|favicon|google[ _-]?(?:g|icon|logo|preferred source|news))\b/i.test(label)||el.closest?.(".logo,.site-logo,.brand,.author-avatar,.avatar"));
+  return !!(a&&publisherPromotion(a.getAttribute("href"),a.textContent,base)||/\b(?:logo|avatar|favicon|google[ _-]?(?:g|icon|logo|preferred source|news|discover icon))\b/i.test(label)||el.closest?.(".logo,.site-logo,.brand,.author-avatar,.avatar"));
 }
 function stripPromotions(root,base){
   const rejected=new Set();
-  const remember=img=>{for(const attr of ["src","data-src","data-lazy-src","data-original"]){const u=safeURL(img.getAttribute(attr),base);if(u)rejected.add(u)}};
+  const remember=img=>{for(const attr of ["src","data-src","data-lazy-src","data-original","data-actualsrc","data-image-src"]){const u=safeURL(img.getAttribute(attr),base);if(u)rejected.add(u)}};
+  // Remove a standalone CTA even if it is rendered without a hyperlink.
+  // Never discard a parent that contains editorial prose or other media.
+  const standaloneCTA=t=>/^(?:add|set|choose|make)\s+(?:us|this (?:site|publisher|source)|sports illustrated)\s+as\s+(?:a |your )?(?:preferred|favou?rite)\s+(?:news\s+)?source\s+on\s+google(?: news| discover)?[.!]?$/i.test(String(t||"").replace(/\s+/g," ").trim());
+  for(const n of [...root.querySelectorAll("p,div,figure,span")].reverse()){
+    if(!root.contains(n)||!standaloneCTA(n.textContent)||n.querySelector("video,audio,table,[data-z-embed]"))continue;
+    const images=[...n.querySelectorAll("img")];if(images.some(i=>photoCandidate(i.getAttribute("data-src")||i.getAttribute("src"),base)&&!promoImage(i,base)))continue;
+    images.forEach(remember);n.remove();
+  }
   root.querySelectorAll("a[href]").forEach(a=>{if(!publisherPromotion(a.getAttribute("href"),a.textContent,base))return;const block=a.closest("p,figure"),only=block&&block.textContent.trim()===a.textContent.trim()&&!block.querySelector("video,audio");a.querySelectorAll("img").forEach(remember);if(only){block.querySelectorAll("img").forEach(remember);block.remove()}else a.remove()});
-  root.querySelectorAll("img").forEach(i=>{const raw=i.getAttribute("data-src")||i.getAttribute("data-lazy-src")||i.getAttribute("data-original")||i.getAttribute("data-actualsrc")||i.getAttribute("data-image-src")||i.getAttribute("src");const rawBad=raw&&!photoCandidate(raw,base)&&safeURL(raw,base);const alternative=rawBad&&[i.getAttribute("data-srcset"),i.getAttribute("data-lazy-srcset"),i.getAttribute("srcset"),...[...(i.closest("picture")?.querySelectorAll("source")||[])].flatMap(x=>[x.getAttribute("data-srcset"),x.getAttribute("srcset")])].some(ss=>srcsetImages(ss,base).length);if(promoImage(i,base)||rawBad&&!alternative){remember(i);i.remove()}});
+  root.querySelectorAll("img").forEach(i=>{const raw=i.getAttribute("data-src")||i.getAttribute("data-lazy-src")||i.getAttribute("data-original")||i.getAttribute("data-actualsrc")||i.getAttribute("data-image-src")||i.getAttribute("src");const rawBad=raw&&!photoCandidate(raw,base)&&safeURL(raw,base);const alternative=rawBad&&[i.getAttribute("data-srcset"),i.getAttribute("data-lazy-srcset"),i.getAttribute("srcset"),...[...(i.closest("picture")?.querySelectorAll("source")||[])].flatMap(x=>[x.getAttribute("data-srcset"),x.getAttribute("srcset")])].some(ss=>srcsetImages(ss,base).length);if(promoImage(i,base)||rawBad&&!alternative){remember(i);const figure=i.closest("figure");i.remove();if(figure&&!figure.querySelector("img,video,audio,table,[data-z-embed]")&&(!figure.textContent.trim()||standaloneCTA(figure.textContent)))figure.remove()}});
   return [...rejected];
 }
 function articlePhoto(raw,base,rejected=[]){
@@ -1373,7 +1421,7 @@ function recommendationsHTML(){
 }
 function magazineSectionsHTML(){
   const topics=[{n:"All"},...FO()];
-  return `<div class="sheet glass mag-sections"><h2>Sections</h2><div class="mag-section-list">${topics.map(fo=>`<button class="mag-section" data-mag-topic="${esc(fo.n)}"${S.f===fo.n?' aria-current="page"':""}><i style="background:${fo.n==="All"?"var(--ac)":col(fo.n)}"></i><span>${esc(fo.n==="All"?"Top Stories":fo.n)}</span>${S.f===fo.n?'<span class="mag-section-check" aria-hidden="true">✓</span>':""}</button>`).join("")}</div><button class="act" data-ord>Reorder topics & sources</button><button class="act" data-add>Add sources</button><button class="act" data-recommendations>Personalization</button></div>`;
+  return `<div class="sheet glass mag-sections"><h2>Sections</h2><div class="library-actions"><button data-ord data-library-origin="magazine">Manage topics</button><button class="secondary" data-add>Add sources</button></div><div class="mag-section-list">${topics.map(fo=>`<button class="mag-section" data-mag-topic="${esc(fo.n)}"${S.f===fo.n?' aria-current="page"':""}><i style="background:${fo.n==="All"?"var(--ac)":col(fo.n)}"></i><span>${esc(fo.n==="All"?"Top Stories":fo.n)}</span>${S.f===fo.n?'<span class="mag-section-check" aria-hidden="true">✓</span>':""}</button>`).join("")}</div><button class="act" data-recommendations>Personalization</button></div>`;
 }
 function ratingButtons(a,reader=false,tune=true){
   const vote=ratingOf(a),cls=reader?"reader-rating":"mag-feedback";
@@ -1475,14 +1523,34 @@ function commitOrganizerOrder(topic,keys){
   else S.feedOrder=FO().flatMap(fo=>fo.n===topic?keys:orderedFeeds(fo).map(f=>f.url));
   persist();VER++;return true;
 }
-let organizerTopic=null;
+let organizerTopic=null,organizerReorder=false,organizerOrigin="";
 function healthLabel(url){
   const h=feedHealth.get(url);return !h?"Not checked":h.state==="checking"?"Checking…":h.state==="ok"?"Feed available":h.state==="stale"?"No recent articles":h.state==="empty"?"Empty feed":"Unavailable · retry";
 }
+function libraryCounts(){
+  const groups=FO(),count=groups.reduce((n,f)=>n+f.feeds.length,0);
+  return groups.length+" "+(groups.length===1?"topic":"topics")+" · "+count+" "+(count===1?"source":"sources");
+}
 function organizerHTML(topic=null){
-  const fo=topic===null?null:FO().find(f=>f.n===topic),items=topic===null?FO().map(f=>({key:f.n,label:f.n,count:f.feeds.length})):fo?orderedFeeds(fo).map(f=>({key:f.url,label:f.name,status:healthLabel(f.url)})):[];
+  const fo=topic===null?null:FO().find(f=>f.n===topic),items=topic===null?FO().map(f=>({key:f.n,label:f.n,count:f.feeds.length,search:f.n+" "+f.feeds.map(x=>x.name).join(" ")})):fo?orderedFeeds(fo).map(f=>({key:f.url,label:f.name,status:healthLabel(f.url),search:f.name+" "+f.url})):[];
   const grip='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14"/></svg>';
-  return `<div class="sheet glass">${topic!==null?'<button class="organizer-back" data-organize-back>‹ All topics</button>':""}<h2 class="organizer-title">${topic===null?"Topics &amp; subscriptions":esc(topic)}</h2><div class="manager-actions">${topic===null?'<button class="act" data-new-topic>+ New topic</button><button class="act" data-add>+ Add source</button>':`<button class="act" data-add data-add-topic="${esc(topic)}">+ Add source</button><button class="act" data-manage-topic="${esc(topic)}">Edit topic</button>`}</div><p class="organizer-help">Drag handles to reorder. Swipe right to edit, left to remove, or tap and hold for options.</p><div class="organizer-list" data-organizer-list>${items.map(f=>`<div class="organizer-row" data-sort-key="${esc(f.key)}"><div class="organizer-face">${topic===null?`<button class="organizer-label" data-organize-topic="${esc(f.key)}"><i style="background:${col(f.key)}"></i><span>${esc(f.label)}<small>${f.count} ${f.count===1?"source":"sources"}</small></span><span aria-hidden="true">›</span></button><button class="organizer-more" data-manage-topic="${esc(f.key)}" aria-label="Edit ${esc(f.label)}">•••</button>`:`<button class="organizer-label" data-manage-feed="${esc(f.key)}"><span>${esc(f.label)}<small data-feed-health="${esc(f.key)}">${esc(f.status)}</small></span><span aria-hidden="true">›</span></button>`}<button class="organizer-grip" data-sort-handle aria-label="Reorder ${esc(f.label)}; drag or use up and down arrow keys">${grip}</button></div></div>`).join("")}</div>${items.length?"":'<p class="note">Nothing here yet. Add your own sources or topics.</p>'}<div class="manager-actions manager-footer"><button class="act" data-check-feeds>Check ${topic===null?"all":"topic"} feeds</button><button class="act" data-export-opml>Export OPML</button></div><button class="done" data-cl>Done</button></div>`;
+  const parent=topic!==null?'<button class="organizer-back" data-organize-back>‹ All topics</button>':organizerOrigin?'<button class="organizer-back" data-organizer-exit>‹ '+(organizerOrigin==="settings"?"Settings":organizerOrigin==="magazine"?"Sections":"My sources")+'</button>':"";
+  const actions=topic===null?'<button data-new-topic>+ New topic</button><button class="secondary" data-add>+ Add source</button>':`<button data-add data-add-topic="${esc(topic)}">+ Add source</button><button class="secondary" data-manage-topic="${esc(topic)}">Edit topic</button>`;
+  return `<div class="sheet glass library-organizer">${parent}<h2 class="organizer-title">${topic===null?"Topics &amp; sources":esc(topic)}</h2><p class="library-summary">${topic===null?libraryCounts():items.length+" "+(items.length===1?"source":"sources")}</p><div class="library-actions">${actions}</div>${items.length?'<div class="library-heading"><b>'+(topic===null?"Your topics":"Your sources")+'</b><button data-toggle-reorder aria-pressed="'+organizerReorder+'"'+(items.length<2?" disabled":"")+'>'+ (organizerReorder?"Finish reordering":"Reorder")+'</button></div>':""}${items.length&&!organizerReorder?`<input type="search" class="library-search" id="organizerSearch" placeholder="Search ${topic===null?"topics or sources":"sources"}" aria-label="Search ${topic===null?"topics or sources":"sources"}">`:""}${items.length>1?`<p class="organizer-help">${organizerReorder?"Drag or use the arrow buttons to change order.":"Drag the handles to reorder, or choose Reorder."}</p>`:""}<div class="organizer-list" data-organizer-list>${items.map((f,i)=>`<div class="organizer-row" data-sort-key="${esc(f.key)}" data-library-search="${esc(f.search.toLowerCase())}"><div class="organizer-face">${topic===null?`<button class="organizer-label" data-organize-topic="${esc(f.key)}"><i style="background:${col(f.key)}"></i><span>${esc(f.label)}<small>${f.count} ${f.count===1?"source":"sources"}</small></span><span aria-hidden="true">›</span></button>`:`<button class="organizer-label" data-manage-feed="${esc(f.key)}"><span>${esc(f.label)}<small data-feed-health="${esc(f.key)}">${esc(f.status)}</small></span></button>`}${organizerReorder?`<div class="library-move"><button data-move-organizer="-1" aria-label="Move ${esc(f.label)} up"${i===0?" disabled":""}>↑</button><button data-move-organizer="1" aria-label="Move ${esc(f.label)} down"${i===items.length-1?" disabled":""}>↓</button></div>`:`<button class="organizer-more" ${topic===null?"data-manage-topic":"data-manage-feed"}="${esc(f.key)}" aria-label="Edit ${esc(f.label)}">Edit</button>`}<button class="organizer-grip" data-sort-handle aria-label="Reorder ${esc(f.label)}; drag or use up and down arrow keys">${grip}</button></div></div>`).join("")}</div><p class="library-empty-result" id="organizerNoResult" hidden>No matching topics or sources.</p>${items.length?"":'<p class="note">'+(topic===null?"Create a topic or add a source to get started.":"Add sources to this topic.")+'</p>'}<details class="library-tools"><summary>Subscription tools</summary><button class="act" data-check-feeds>Check ${topic===null?"all":"topic"} feeds</button><button class="act" data-export-opml>Export OPML</button></details><button class="done" data-cl>Done</button></div>`;
+}
+function openOrganizer(topic=null,origin=""){
+  organizerTopic=FO().some(f=>f.n===topic)?topic:null;organizerReorder=false;organizerOrigin=origin;sheet(ordHTML());
+}
+function moveOrganizerBy(key,delta){
+  const keys=currentOrganizerKeys(organizerTopic),i=keys.indexOf(key),j=i+delta;if(i<0||j<0||j>=keys.length)return false;
+  [keys[i],keys[j]]=[keys[j],keys[i]];if(!commitOrganizerOrder(organizerTopic,keys))return false;
+  draw(false);replaceSheet(ordHTML(),true);const row=[...document.querySelectorAll("[data-sort-key]")].find(el=>el.dataset.sortKey===key);(row?.querySelector(`[data-move-organizer="${delta}"]:not(:disabled)`)||row?.querySelector("[data-move-organizer]:not(:disabled)"))?.focus({preventScroll:true});return true;
+}
+function filterOrganizer(query){
+  const root=$(".library-organizer");if(!root)return;
+  const q=query.trim().toLowerCase();root.classList.toggle("is-filtering",!!q);let visible=0;
+  root.querySelectorAll("[data-sort-key]").forEach(row=>{row.hidden=!!q&&!row.dataset.librarySearch.includes(q);if(!row.hidden)visible++;row.querySelector("[data-sort-handle]").disabled=!!q});
+  $("#organizerNoResult").hidden=visible>0;
 }
 function topicEditor(name=null){
   const f=name===null?null:FO().find(g=>g.n===name);if(name!==null&&!f)return ordHTML();
@@ -1550,8 +1618,8 @@ function selectMosaicToday(){
   shut();selOff();S.mosaicToday=true;todayLimit=TODAY_BATCH;S.v="home";scrollTo(0,0);draw(false);scrollTo(0,0);lastY=0;
 }
 function sourceDirectoryHTML(){
-  const groups=FO().map(fo=>{const feeds=orderedFeeds(fo);return `<section class="directory-group"><h3>${esc(fo.n)}</h3>${feeds.map(f=>`<div class="directory-row"><button class="directory-jump" data-jump-feed="${esc(f.url)}" data-jump-topic="${esc(fo.n)}"><span>${esc(f.name)}</span><span aria-hidden="true">›</span></button></div>`).join("")}</section>`}).join("");
-  return `<div class="sheet glass"><b>My sources</b><button class="directory-today" data-mosaic-today${S.mosaicToday?' aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Today<small>All topics · ${storySortMode("mosaic")==="balanced"?"balanced":"newest first"}</small></span><i aria-hidden="true">›</i></button><div class="directory-actions"><button data-add>Add source</button><button data-ord>Organize</button></div>${groups||'<p class="note">No sources yet. Add a feed to get started.</p>'}<button class="act" data-subs>Manage subscriptions</button><button class="done" data-cl>Done</button></div>`;
+  const groups=FO().map(fo=>{const feeds=orderedFeeds(fo);return `<section class="directory-group"><h3><span>${esc(fo.n)}</span><button data-ord data-organizer-open-topic="${esc(fo.n)}" data-library-origin="directory" aria-label="Manage ${esc(fo.n)}">Manage</button></h3>${feeds.map(f=>`<div class="directory-row"><button class="directory-jump" data-jump-feed="${esc(f.url)}" data-jump-topic="${esc(fo.n)}"><span>${esc(f.name)}</span><span aria-hidden="true">›</span></button></div>`).join("")}</section>`}).join("");
+  return `<div class="sheet glass source-directory"><h2 class="organizer-title">My sources</h2><p class="library-summary">${libraryCounts()}</p><button class="directory-today" data-mosaic-today${S.mosaicToday?' aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Today<small>All topics · ${storySortMode("mosaic")==="balanced"?"balanced":"newest first"}</small></span><i aria-hidden="true">›</i></button><div class="library-actions"><button data-add>+ Add source</button><button class="secondary" data-subs data-library-origin="directory">Manage topics</button></div>${groups||'<p class="note">No sources yet. Add a feed to get started.</p>'}<button class="done" data-cl>Done</button></div>`;
 }
 function jumpToMosaicFeed(topic,url){
   if(S.layout!=="mosaic"||!FO().some(fo=>fo.n===topic&&fo.feeds.some(f=>f.url===url)))return;
@@ -1620,7 +1688,7 @@ function toggleSourceTray(force){
 }
 function home(){
   const mode=storySortMode("modern"),L=modernRank(all());
-  let h=`<div class="chips">${["All",...FO().map(x=>x.n)].map(f=>`<button class="chip ${S.f===f?"on":""}" data-f="${esc(f)}">${esc(f)}</button>`).join("")}<button class="chip" data-add aria-label="Add sources">+</button><button class="chip" data-ord aria-label="Organize topics and sources">✎</button></div>`;
+  let h=`<div class="chips">${["All",...FO().map(x=>x.n)].map(f=>`<button class="chip ${S.f===f?"on":""}" data-f="${esc(f)}">${esc(f)}</button>`).join("")}<button class="chip" data-add aria-label="Add sources">+</button><button class="chip" data-ord aria-label="Manage topics and sources">Manage</button></div>`;
   if(!L.length&&!FO().some(fo=>fo.feeds.length))return h+emptyLibrary();
   if(!L.length)return h+(LOADED?`<p class="empty">You’re all caught up. Pull down for new stories.</p>`:`<div class="sk"></div><div class="sk"></div><div class="sk"></div>`);
   const hi=mode==="recommended"?Math.max(0,L.slice(0,8).findIndex(a=>a.img)):0,a=L.splice(hi,1)[0];
@@ -1766,7 +1834,7 @@ const viewKey=v=>[VER,viewRevision,S.layout,S.sortModes?.[S.layout]||"",S.rd,S.h
 function makeView(v){
   const node=document.createElement("div"),dt=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}).toUpperCase();let body;
   if(v==="home")body=S.layout==="magazine"?magazineHome():S.layout==="mosaic"?sourceTopicChips()+(S.mosaicToday?mosaicTodayHTML():srcs()):home();
-  else if(v==="src")body=`<div class="chips" style="padding-bottom:6px"><button class="chip on" data-add>+ Add sources</button><button class="chip" data-ord>Organize topics &amp; sources</button></div>`+srcs();
+  else if(v==="src")body=`<div class="library-entry-actions"><button class="chip on" data-add>+ Add sources</button><button class="chip" data-ord>Manage topics &amp; sources</button></div>`+srcs();
   else body=saved();
   node.className="view";node.innerHTML=`<div class="lt"><small>${esc(dt)}<span id="stat">${ST?" · "+esc(ST):""}</span></small><h1>${esc(tabTitle(v))}</h1></div>`+body;
   const entry={key:viewKey(v),node};viewCache.set(v,entry);return entry;
@@ -1847,7 +1915,7 @@ function setStorySort(mode){
   if(!persist()){S.sortModes=previous;toast("Could not save your sorting preference.");return false}
   VER++;return true;
 }
-const VERSION="v49";
+const VERSION="v50";
 window.addEventListener("pagehide",persist);
 function settingsIcon(name){
   const paths={backup:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 9h8M8 13h8M8 16h3"/>',add:'<path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="10"/>',manage:'<path d="M5 6h14M5 12h14M5 18h14M8 3v6M16 9v6M10 15v6"/>',export:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',refresh:'<path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/>',photo:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 6-5 4 3 4-5 4 4"/>',color:'<circle cx="12" cy="12" r="8"/><path d="M12 4c4 4 4 12 0 16M4 12h16"/>',nature:'<path d="m3 18 7-11 5 7 3-4 3 8H3Z"/><circle cx="17" cy="6" r="2"/>',shortcut:'<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>',tune:'<path d="M5 6h14M5 12h14M5 18h14M9 4v4M15 10v4M10 16v4"/>',history:'<path d="M3 11a9 9 0 1 1 2.5 7M3 4v7h7M12 7v5l3 2"/>'};
@@ -2000,7 +2068,7 @@ function setHTML(){
   else if(settingsSection==="layout")body=`<b>App layout</b>${layoutChoices()}`;
   else if(settingsSection==="reader")body=`<b>Article reader</b><label class="setting-label" id="embeddedMediaLabel">Embedded media</label><div class="seg" role="group" aria-labelledby="embeddedMediaLabel"><button class="sg ${S.inlineMedia!==false?"on":""}" data-inline-media="auto" aria-pressed="${S.inlineMedia!==false}">Auto</button><button class="sg ${S.inlineMedia===false?"on":""}" data-inline-media="tap" aria-pressed="${S.inlineMedia===false}">Tap to load</button></div><label class="setting-label" id="readerBackLabel">Back button</label><div class="seg" role="group" aria-labelledby="readerBackLabel"><button class="sg ${S.readerBack!==false?"on":""}" data-reader-back="show" aria-pressed="${S.readerBack!==false}">Show</button><button class="sg ${S.readerBack===false?"on":""}" data-reader-back="gesture" aria-pressed="${S.readerBack===false}">Gesture only</button></div><p class="note">Magazine view loads public text and supported videos or posts. Web opens the publisher.${ziloPlatform==="ios"?" Safari Reader can be enabled in iPhone Settings → Apps → Safari → Reader.":""}</p>`;
   else if(settingsSection==="feeds")body=`${sortingSettings()}${S.layout==="magazine"?`<div class="settings-actions" style="margin-top:8px">${settingsAction("tune","Personalization","data-recommendations","",true)}</div>`:""}<div class="settings-actions">${settingsAction("refresh","Refresh feeds","data-refresh-feeds")}</div><b>Read stories before refresh</b><div class="seg">${seg("rd",[["hide","Hide"],["dim","Dim"],["show","Show"]])}</div><p class="note">One preference for all layouts. Refreshing or hiding already-read articles removes them from the feed without changing this setting; saved articles stay.</p><div class="settings-actions">${settingsAction("history","Clear read history","data-clr")}</div>`;
-  else if(settingsSection==="sources")body=`<b>Sources</b><div class="settings-actions" role="group" aria-label="Sources">${settingsAction("add","Add sources","data-add","",true)}${settingsAction("manage","Manage topics &amp; subscriptions","data-ord","",true)}</div>`;
+  else if(settingsSection==="sources")body=`<p class="library-summary">${libraryCounts()}</p><div class="settings-actions" role="group" aria-label="Sources">${settingsAction("manage","Manage topics &amp; sources","data-ord data-library-origin=settings","Create, reorder or edit topics and subscriptions",true)}${settingsAction("add","Discover &amp; add sources","data-add","Search publishers or paste a feed address",true)}</div>`;
   else if(settingsSection==="accounts")body=`<div class="settings-actions">${settingsAction("shortcut","Connect Inoreader","data-ino","Sign in and import subscriptions",true)}${settingsAction("shortcut","Connect Feedly","data-fdl","Sign in and import subscriptions",true)}</div><p class="note">Account connections import subscriptions; they do not sync reading history or saved articles.</p>`;
   else if(settingsSection==="backup")body=`<b>Backup &amp; restore</b><div class="settings-actions">${settingsAction("backup","Local backup &amp; restore","data-backup","Sources, settings, saved articles &amp; Shortcut",true)}</div><b>OPML</b><div class="settings-actions"><label class="settings-action">${settingsIcon("add")}<span class="settings-action-label">Import OPML file</span><input type="file" id="opml" accept=".opml,.xml,text/xml" hidden></label>${settingsAction("export","Export OPML","data-export-opml")}</div>`;
   else body=`<p class="ver">Zilo ${VERSION}</p><p class="note">${ziloPlatform==="android-native"?"Android app":ziloPlatform==="android-web"?"Android browser":ziloPlatform==="ios"?"iPhone / iPad":"Web app"}</p><p class="note">Your personal RSS reader.</p><b>Web edition</b><div class="edition-links" aria-label="Switch web edition">${[["universal","/","Universal"],["ios","/ios","iPhone"],["android","/android","Android"]].map(([key,path,label])=>`<a href="${path}"${key===ziloEdition?' aria-current="page"':""}>${label}${key===ziloEdition?' <span aria-hidden="true">✓</span>':""}</a>`).join("")}</div><p class="note">Same browser profile, same library and settings. Separate installed apps may isolate storage; use Backup &amp; restore to transfer data.</p>`;
@@ -2780,8 +2848,7 @@ function updateEditorial(a,data){
   // Use the higher-quality body photo if it is the same image as the cover,
   // and move its actual caption into the cover's caption slot.
   $("#leadCaption").textContent=data.leadCaption||"";
-  const rejected=data.rejectedImages||[],validPhoto=u=>articlePhoto(u,a.link,rejected);
-  stripPromotions(B,a.link);
+  const rejected=[...(data.rejectedImages||[]),...stripPromotions(B,a.link)],validPhoto=u=>articlePhoto(u,a.link,rejected);
   // Remove stale promotional art from every copy of the story and its cache.
   const scrub=item=>{if(!item)return;for(const key of ["img","leadImg"])if(item[key]&&!validPhoto(item[key]))item[key]=""};
   scrub(a);scrub(REG[a.id]);scrub(S.saved[a.id]);
@@ -3456,10 +3523,17 @@ async function lookup(q){
 function found(list){$("#qres").innerHTML=list.map(x=>`<div class="cr"><span>${esc(x.name)}<small style="display:block;font-weight:500;color:var(--mute);font-size:12px">${esc(x.url.replace(/^https?:\/\//,"").slice(0,46))}</small></span><button data-addf="${esc(JSON.stringify(x))}" class="${isSub(x.url)?"on":""}">${isSub(x.url)?"Subscribed":"Subscribe"}</button></div>`).join("")}
 let addTopicTarget=null;
 function addHTML(){
-  let h=`<div class="sheet glass"><b>Add sources</b><label class="manager-field">Add to topic<select id="addTopicSelect"><option value="">Use suggested topics</option>${FO().map(f=>`<option value="${esc(f.n)}"${addTopicTarget===f.n?" selected":""}>${esc(f.n)}</option>`).join("")}</select></label><div class="srch"><input id="q" type="text" placeholder="Search or paste a website address" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button class="go" data-find>Find</button></div><div id="qres"></div><b>Import sources</b><div class="import-actions"><button data-ino>Connect Inoreader<small>Sign in and import subscriptions</small></button><button data-fdl>Connect Feedly<small>Sign in and import subscriptions</small></button><label>Import OPML file<small>Use an export from any RSS reader</small><input type="file" id="opml" accept=".opml,.xml,text/xml" hidden></label></div><button class="act" data-export-opml>Export my subscriptions (OPML)</button><button class="act" data-starter>Browse starter collection</button><b>Discover sources</b>`;
+  const categories=[...new Set(CAT.map(x=>x[0]))];
+  let h=`<div class="sheet glass discover-sheet"><button class="organizer-back" data-manage-add-back>‹ Topics &amp; sources</button><h2 class="organizer-title">Add sources</h2><div class="srch"><input id="q" type="search" placeholder="Search or paste a website address" aria-label="Search or paste a website address" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button class="go" data-find>Find</button></div><div id="qres"></div><div class="discover-filters"><label class="manager-field">Category<select id="catalogCategory"><option value="">All categories</option>${categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("")}</select></label><label class="manager-field">Add to topic<select id="addTopicSelect"><option value="">Suggested topic</option>${FO().map(f=>`<option value="${esc(f.n)}"${addTopicTarget===f.n?" selected":""}>${esc(f.n)}</option>`).join("")}</select></label></div><details class="library-tools"><summary>Import, export &amp; starter collection</summary><div class="import-actions"><button data-ino>Connect Inoreader<small>Sign in and import subscriptions</small></button><button data-fdl>Connect Feedly<small>Sign in and import subscriptions</small></button><label>Import OPML file<small>Use an export from any RSS reader</small><input type="file" id="opml" accept=".opml,.xml,text/xml" hidden></label></div><button class="act" data-export-opml>Export subscriptions (OPML)</button><button class="act" data-starter>Browse starter collection</button></details><b>Discover sources</b>`;
   let last="";CAT.forEach((c,i)=>{if(c[0]!==last){last=c[0];h+=`<b class="ch" data-c="${esc(c[0])}">${esc(c[0])}</b>`}
     h+=`<div class="cr" data-n="${esc((c[1]+" "+c[0]+" "+new URL(c[2]).hostname).toLowerCase())}" data-c="${esc(c[0])}"><span>${esc(c[1])}${CATALOG_UNVERIFIED.has(c[2])?'<small style="display:block;color:var(--mute);font-size:11px">Not verified in last audit</small>':""}</span><button data-cat="${i}" class="${isSub(c[2])?"on":""}">${isSub(c[2])?"Subscribed":"Subscribe"}</button></div>`});
-  return h+`<button class="act" data-manage-add-back>Manage my subscriptions</button><button class="done" data-cl>Done</button></div>`;
+  return h+`<p class="library-empty-result" id="catalogNoResult" hidden>No matching sources. Paste an RSS address to find another source.</p><button class="done" data-cl>Done</button></div>`;
+}
+function filterDiscover(){
+  const q=($("#q")?.value||"").toLowerCase().trim(),category=$("#catalogCategory")?.value||"";let count=0;
+  document.querySelectorAll(".discover-sheet .cr[data-n]").forEach(r=>{r.hidden=(!!q&&!r.dataset.n.includes(q))||(!!category&&r.dataset.c!==category);if(!r.hidden)count++});
+  document.querySelectorAll(".discover-sheet .ch[data-c]").forEach(h=>h.hidden=![...document.querySelectorAll(`.discover-sheet .cr[data-c="${CSS.escape(h.dataset.c)}"]`)].some(r=>!r.hidden));
+  if($("#catalogNoResult"))$("#catalogNoResult").hidden=count>0;
 }
 const ordHTML=()=>organizerHTML(organizerTopic);
 const fabHTML=()=>`<div class="sheet glass"><b>Mark as read</b><button class="act" data-mk="all">Mark all articles as read</button><button class="act" data-mk="hide">Hide articles I’ve already read</button><button class="act" data-mk="sel">Select articles…</button><button class="done" data-cl>Cancel</button></div>`;
@@ -3535,11 +3609,11 @@ function cancelOrganizer(commit=false){
   const g=organizerDrag;if(!g)return;organizerDrag=null;cancelAnimationFrame(organizerFrame);organizerFrame=0;
   const keys=[...g.list.children].map(el=>el.dataset.sortKey);g.row.classList.remove("sorting");g.ghost.remove();
   if(!commit){g.original.forEach(el=>g.list.append(el));return}
-  if(commitOrganizerOrder(g.topic,keys)){draw(false)}
+  if(commitOrganizerOrder(g.topic,keys)){draw(false);if(organizerReorder)replaceSheet(ordHTML(),true)}
 }
 organizerHost.addEventListener("pointerdown",e=>{
   const handle=e.target.closest("[data-sort-handle]"),row=handle?.closest("[data-sort-key]"),list=row?.parentElement;
-  if(!row||!list?.hasAttribute("data-organizer-list")||!e.isPrimary||e.button!==0||organizerDrag)return;
+  if(!row||handle.disabled||!list?.hasAttribute("data-organizer-list")||!e.isPrimary||e.button!==0||organizerDrag)return;
   const rect=row.getBoundingClientRect(),ghost=row.cloneNode(true);ghost.classList.add("organizer-ghost");ghost.setAttribute("aria-hidden","true");ghost.inert=true;Object.assign(ghost.style,{left:rect.left+"px",top:rect.top+"px",width:rect.width+"px",height:rect.height+"px"});
   document.body.append(ghost);row.classList.add("sorting");organizerDrag={id:e.pointerId,topic:organizerTopic,list,row,ghost,original:[...list.children],y:e.clientY,offset:e.clientY-rect.top};
   organizerHost.setPointerCapture?.(e.pointerId);e.preventDefault();
@@ -3574,7 +3648,7 @@ function gestureAxis(dx,dy){
 }
 function commitRowSwipe(dx,elapsed){return Math.abs(dx)>=56||Math.abs(dx)>=32&&Math.abs(dx)/Math.max(1,elapsed)>.48}
 function startRowGesture(target,id,x,y){
-  if(organizerDrag||!target?.closest||target.closest("[data-sort-handle],.organizer-more"))return;
+  if(organizerDrag||!target?.closest||target.closest("[data-sort-handle],.organizer-more,.library-move"))return;
   const row=target.closest("[data-sort-key]");if(!row)return;
   resetRowGesture();const q={id,x,y,dx:0,row,face:row.querySelector(".organizer-face"),key:row.dataset.sortKey,axis:null,at:Date.now(),timer:0};rowGesture=q;
   q.timer=setTimeout(()=>{if(rowGesture===q&&!q.axis){resetRowGesture();rowSuppressUntil=Date.now()+450;rowAction(q.key)}},540);
@@ -4017,6 +4091,9 @@ document.addEventListener("click",e=>{
   else if(d.todayMore!==undefined){if(S.layout==="mosaic"&&S.mosaicToday){todayLimit+=TODAY_BATCH;draw(false)}}
   else if(d.sourceTopic){selectFeedTopic(d.sourceTopic,true)}
   else if(d.sourceDirectory!==undefined){sheet(sourceDirectoryHTML())}
+  else if(d.organizerExit!==undefined){organizerReorder=false;if(organizerOrigin==="settings"){settingsSection="sources";sheet(setHTML())}else if(organizerOrigin==="magazine")sheet(magazineSectionsHTML(),"side");else if(organizerOrigin==="directory")sheet(sourceDirectoryHTML());else shut()}
+  else if(d.toggleReorder!==undefined){organizerReorder=!organizerReorder;replaceSheet(ordHTML(),true)}
+  else if(d.moveOrganizer!==undefined){moveOrganizerBy(t.closest("[data-sort-key]")?.dataset.sortKey,Number(d.moveOrganizer))}
   else if(d.newTopic!==undefined)replaceSheet(topicEditor())
   else if(d.manageTopic!==undefined)replaceSheet(topicEditor(d.manageTopic))
   else if(d.manageFeed!==undefined)replaceSheet(sourceEditor(d.manageFeed))
@@ -4039,8 +4116,8 @@ document.addEventListener("click",e=>{
   else if(d.checkUrl!==undefined){const raw=$("#sourceURL")?.value;t.disabled=true;managerError("Checking…");checkAddress(raw).then(result=>{if(t.isConnected)managerError(result.state==="ok"?result.count+" recent articles found.":result.state==="empty"?"Valid feed, no articles yet.":"Valid feed, but no recent articles.");if(t.isConnected&&result.final&&result.final!==result.url){const field=$("#sourceURL");if(field?.value===raw)field.value=result.final}}).catch(()=>{if(t.isConnected)managerError("Feed unavailable or not valid RSS/Atom. Check the URL and retry.")}).finally(()=>{if(t.isConnected)t.disabled=false})}
   else if(d.starter!==undefined)replaceSheet(starterHTML())
   else if(d.starterMerge!==undefined){if(confirm("Add the starter collection to your own subscriptions?")){shut();addMany(starterFeeds())}}
-  else if(d.organizeTopic){organizerTopic=d.organizeTopic;replaceSheet(ordHTML())}
-  else if(d.organizeBack!==undefined){organizerTopic=null;replaceSheet(ordHTML())}
+  else if(d.organizeTopic){organizerTopic=d.organizeTopic;organizerReorder=false;replaceSheet(ordHTML())}
+  else if(d.organizeBack!==undefined){organizerTopic=null;organizerReorder=false;replaceSheet(ordHTML())}
   else if(d.jumpFeed){jumpToMosaicFeed(d.jumpTopic,d.jumpFeed)}
   else if(d.rate){const a=REG[d.story]||(S.cur?.id===d.story?S.cur:null);rateStory(a,Number(d.rate))}
   else if(d.resetTaste!==undefined){if(confirm("Clear learned interests, ratings and explicit recommendation preferences? Your sources, saved articles and reading history will stay.")){S.taste={sources:{},topics:{},votes:{},sourcePrefs:{},topicPrefs:{}};persist();VER++;draw();replaceSheet(setHTML(),true);toast("Recommendations reset")}}
@@ -4050,8 +4127,8 @@ document.addEventListener("click",e=>{
   else if(d.v){tapTab(d.v)}
   else if(d.f){if(S.layout==="modern"){S.f=d.f;draw()}else selectFeedTopic(d.f)}
   else if(d.o){if(SEL)pick(t);else{const a=REG[d.o];if(a)openR(a,t,0,RD.classList.contains("open")?null:ctxOf(t))}}
-  else if(d.ord!==undefined){organizerTopic=null;sheet(ordHTML())}
-  else if(d.add!==undefined){addTopicTarget=d.addTopic||null;sheet(addHTML())}
+  else if(d.ord!==undefined){openOrganizer(d.organizerOpenTopic||null,d.libraryOrigin||"")}
+  else if(d.add!==undefined){if(!t.closest(".library-organizer"))organizerOrigin=t.closest(".settings-detail")?"settings":t.closest(".mag-sections")?"magazine":t.closest(".source-directory")?"directory":"";addTopicTarget=d.addTopic||null;sheet(addHTML())}
   else if(d.find!==undefined)lookup($("#q")&&$("#q").value)
   else if(d.cat!==undefined){const c=CAT[+d.cat];togSub({name:c[1],url:c[2],folder:$("#addTopicSelect")?.value||c[0]});const on=isSub(c[2]);t.classList.toggle("on",on);t.textContent=on?"Subscribed":"Subscribe"}
   else if(d.addf){const f=JSON.parse(d.addf);f.folder=$("#addTopicSelect")?.value||"My Sources";togSub(f);const on=isSub(f.url);t.classList.toggle("on",on);t.textContent=on?"Subscribed":"Subscribe"}
@@ -4061,8 +4138,8 @@ document.addEventListener("click",e=>{
   else if(d.submitToken!==undefined)importToken(t)
   else if(d.importMerge!==undefined)applyImport(false)
   else if(d.importReplace!==undefined)applyImport(true)
-  else if(d.manageAddBack!==undefined){organizerTopic=addTopicTarget||null;sheet(ordHTML())}
-  else if(d.subs!==undefined){organizerTopic=null;sheet(ordHTML())}
+  else if(d.manageAddBack!==undefined){openOrganizer(addTopicTarget||null,organizerOrigin)}
+  else if(d.subs!==undefined){openOrganizer(null,d.libraryOrigin||"")}
   else if(t.id==="fab")sheet(fabHTML())
   else if(d.mk){shut();if(d.mk==="all")markIds(all().filter(a=>(S.v==="home"?(S.layout==="mosaic"?(S.mosaicToday||S.sourceTopic==="All"||a.f===S.sourceTopic):(S.f==="All"||a.f===S.f)):true)&&vis(a)&&a.ts).map(a=>a.id));else if(d.mk==="hide"){clearReadOnRefresh();draw();toast("Read articles hidden · preference unchanged")}else selOn()}
   else if(d.selgo!==undefined){if(SEL){markIds([...SEL]);selOff()}}
@@ -4111,13 +4188,14 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("input",e=>{
   if(e.target.id==="savedSearch"){savedQuery=e.target.value;updateSavedList();return}
-  if(e.target.id!=="q")return;const v=e.target.value.toLowerCase().trim();
-  document.querySelectorAll(".sheet .cr[data-n]").forEach(r=>r.hidden=!!v&&!r.dataset.n.includes(v));
-  document.querySelectorAll(".sheet .ch[data-c]").forEach(h=>h.hidden=![...document.querySelectorAll(`.cr[data-c="${CSS.escape(h.dataset.c)}"]`)].some(r=>!r.hidden));
+  if(e.target.id==="organizerSearch"){filterOrganizer(e.target.value);return}
+  if(e.target.id!=="q")return;const v=e.target.value.toLowerCase().trim();filterDiscover();
   $("#qres").innerHTML=v.includes(".")&&!v.includes(" ")?`<button class="act" data-find>Look up “${esc(v)}”</button>`:"";
 });
 document.addEventListener("keydown",e=>{if(e.target.id==="q"&&e.key==="Enter"){e.preventDefault();lookup(e.target.value)}});
 document.addEventListener("change",async e=>{
+  if(e.target.id==="catalogCategory"){filterDiscover();return}
+  if(e.target.id==="addTopicSelect"){addTopicTarget=e.target.value||null;return}
   if(e.target.id==="savedSort"){const prev=S.savedSort;if(validSavedSort(e.target.value)){S.savedSort=e.target.value;if(!persist()){S.savedSort=prev;e.target.value=prev;toast("Could not save sorting preference.");return}updateSavedList()}return}
   if(e.target.id==="savedTopic"){savedTopic=e.target.value;updateSavedList();return}
   if(e.target.id==="savedPublisher"){savedPublisher=e.target.value;updateSavedList();return}

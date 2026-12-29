@@ -1,7 +1,7 @@
-// Zilo v49: network-first app shell only. Never cache articles, account data,
+// Zilo v50: network-first app shell only. Never cache articles, account data,
 // credentials, palette sync, or requests to third parties.
 const edition=new URL(self.registration.scope).pathname.replace(/\/$/,"");
-const CACHE="zilo-pwa-v49"+edition;
+const CACHE="zilo-pwa-v50"+edition;
 const ASSETS=["/feeds.opml","/vendor/readability-0.5.0.js","/vendor/dompurify-3.5.2.js","/icon.png","/pwa-icon-192.png","/pwa-icon-512.png","/pwa-maskable-512.png","/manifest-"+edition.slice(1)+".webmanifest"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{
   if(!["/ios","/android"].includes(edition))throw Error("Invalid Zilo edition");
