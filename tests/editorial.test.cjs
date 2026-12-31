@@ -19,7 +19,7 @@ assert.match(html,/data-reader-magazine data-state="loading" aria-pressed="true"
 assert.match(html,/switchReaderMode\(articleMode==="magazine"\?"page":"magazine"\)/);
 assert.match(html,/readerEmbedObserver=new IntersectionObserver/);
 assert.match(html,/!x.closest\("\.embed-card"\)/);
-assert.match(html,/\.rs\{inset:var\(--reader-top\) 0 var\(--reader-bottom\)/);
+assert.match(html,/\.rs\{inset:var\(--reader-top\) 0 0/);
 assert.match(html,/data-reader-page aria-pressed="false" aria-label="Page view"/);
 // Icon-only actions keep accessible names, titles, saved state and external link.
 context.S={saved:{a:{id:"a"}}};context.esc=x=>String(x);vm.runInContext(js.slice(js.indexOf('function readerIcon('),js.indexOf('function toggleReaderAppearance(')),context);

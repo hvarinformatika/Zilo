@@ -4,6 +4,12 @@ Formerly Zulse. **v27** changes the app’s display name, install title, package
 
 A mobile-friendly news reader with a publisher-led editorial reading view. Zilo loads RSS feeds, presents a personalized feed and horizontally scrollable source rows, and opens an article in a reading view with supported images, captions, hyperlinks, video, audio and social embeds. Supported third-party media loads near the viewport by default; switch to tap-to-load in Settings. The original publisher link is always available; sites that block extraction, require a subscription or rely on JavaScript may only show the RSS preview.
 
+### Floating reader controls (v53)
+
+- The article scrolls behind the bottom action bar in Magazine and text Page views, with fixed end padding and no layout change when controls hide. The toolbar and optional Back button use the feed's existing speed, direction and idle thresholds; they return when scrolling slows, reverses or stops.
+- Translucent themed controls use blur on all three web editions, with reduced-transparency and reduced-motion fallbacks. Embedded publisher pages retain visible controls and their reserved space because cross-origin scrolling cannot be observed by Zilo.
+- The PWA shell cache is bumped to v53.
+
 ### Stable reader opening and faster live refresh (v52)
 
 - Open the reader shell and headline immediately, then reveal a single normalized article or explicitly labelled feed fallback. Reader typeface is selected once at open; cover geometry is determined before reveal and is not changed by a late image load. Empty social-share menus are removed without affecting ordinary editorial lists.
